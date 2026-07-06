@@ -3,7 +3,7 @@ import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 const Page = () => {
   return (
     <div>
-      <AnimatedThemeToggler />
+      <AnimatedThemeToggler mode="switch" />
     </div>
   );
 };
