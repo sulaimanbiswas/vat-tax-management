@@ -1,0 +1,38 @@
+import dbConnect from "@/config/dbConnect";
+import roleServices from "@/modules/role/role.service";
+import { RoleValidation } from "@/modules/role/role.validation";
+import { catchAsync } from "@/shared/catchAsync";
+import sendResponse from "@/shared/sendResponse";
+import { NextRequest } from "next/server";
+
+export const POST = catchAsync(async (request: NextRequest) => {
+  await dbConnect();
+
+  const body = await request.json();
+
+  const validatedData =
+    await RoleValidation.createRoleZodSchema.parseAsync(body);
+
+  const result = await roleServices.createRole(validatedData);
+
+  return sendResponse({
+    statusCode: 201,
+    success: true,
+    message: "Role created successfully",
+    data: result.data,
+  });
+});
+
+export const GET = catchAsync(async () => {
+  await dbConnect();
+
+  const result = await roleServices.getAllRoles();
+
+  return sendResponse({
+    statusCode: 200,
+    success: true,
+    message: "Roles retrieved successfully",
+    meta: result.meta,
+    data: result.data,
+  });
+});

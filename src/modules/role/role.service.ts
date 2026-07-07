@@ -1,0 +1,289 @@
+import { IGenericResponse, IPaginationOptions } from "@/interface/response";
+import { IRole, IRoleFilters } from "./role.interface";
+import Role from "./role.model";
+import { ApiError } from "next/dist/server/api-utils";
+import { calculatePagination } from "@/helpers/paginationHelper";
+import {
+  roleDefaultSelectFields,
+  roleSearchableFields,
+} from "./role.constants";
+import { SortOrder } from "mongoose";
+
+const createRole = async (
+  payload: Partial<IRole>,
+): Promise<IGenericResponse<IRole>> => {
+  const result = await Role.create(payload);
+
+  if (!result) {
+    throw new ApiError(400, "Failed to create role");
+  }
+
+  return {
+    data: result,
+  };
+};
+
+const getAllRoles = async (
+  filter?: IRoleFilters,
+  pagination?: IPaginationOptions,
+): Promise<IGenericResponse<IRole[]>> => {
+  const { searchTerm, ...filters } = filter || {};
+  const { page, skip, limit, sortBy, sortOrder } = calculatePagination(
+    pagination || {},
+  );
+
+  const andConditions = [];
+
+  if (searchTerm) {
+    andConditions.push({
+      $or: roleSearchableFields.map((field) => ({
+        [field]: { $regex: searchTerm, $options: "i" },
+      })),
+    });
+  }
+
+  if (Object.keys(filters).length) {
+    andConditions.push({
+      $and: Object.entries(filters).map(([field, value]) => ({
+        [field]: value,
+      })),
+    });
+  }
+
+  const sortConditions: { [key: string]: SortOrder } = {};
+
+  if (sortBy && sortOrder) {
+    sortConditions[sortBy] = sortOrder;
+  } else {
+    sortConditions["createdAt"] = "desc";
+  }
+
+  const whereConditions =
+    andConditions.length > 0 ? { $and: andConditions } : {};
+
+  const result = await Role.find(whereConditions)
+    .sort(sortConditions)
+    .skip(skip)
+    .limit(limit)
+    .select(roleDefaultSelectFields.join(" "));
+
+  if (!result) {
+    throw new ApiError(404, "Failed to retrieve roles");
+  }
+
+  const total = await Role.countDocuments(whereConditions);
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+    },
+    data: result,
+  };
+};
+
+const getTrashedRoles = async (
+  filter?: IRoleFilters,
+  pagination?: IPaginationOptions,
+): Promise<IGenericResponse<IRole[]>> => {
+  const { searchTerm, ...filters } = filter || {};
+  const { page, skip, limit, sortBy, sortOrder } = calculatePagination(
+    pagination || {},
+  );
+
+  const andConditions: Record<string, unknown>[] = [{ isDeleted: true }];
+
+  if (searchTerm) {
+    andConditions.push({
+      $or: roleSearchableFields.map((field) => ({
+        [field]: { $regex: searchTerm, $options: "i" },
+      })),
+    });
+  }
+
+  if (Object.keys(filters).length) {
+    andConditions.push({
+      $and: Object.entries(filters).map(([field, value]) => ({
+        [field]: value,
+      })),
+    });
+  }
+
+  const sortConditions: { [key: string]: SortOrder } = {};
+  if (sortBy && sortOrder) {
+    sortConditions[sortBy] = sortOrder;
+  } else {
+    sortConditions["updatedAt"] = "desc";
+  }
+
+  const whereConditions = { $and: andConditions };
+
+  const result = await Role.find(whereConditions)
+    .sort(sortConditions)
+    .skip(skip)
+    .limit(limit)
+    .setOptions({ skipIsDeleted: true })
+    .select(roleDefaultSelectFields.join(" "));
+
+  if (!result) {
+    throw new ApiError(404, "Failed to retrieve trashed roles");
+  }
+
+  const total = await Role.countDocuments(whereConditions).setOptions({
+    skipIsDeleted: true,
+  });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+    },
+    data: result,
+  };
+};
+
+const getRoleById = async (id: string): Promise<IGenericResponse<IRole>> => {
+  const result = await Role.findById(id).select(
+    roleDefaultSelectFields.join(" "),
+  );
+
+  if (!result) {
+    throw new ApiError(404, "Role not found");
+  }
+
+  return {
+    data: result,
+  };
+};
+
+const getRoleBySlug = async (
+  slug: string,
+): Promise<IGenericResponse<IRole>> => {
+  const result = await Role.findOne({ slug }).select(
+    roleDefaultSelectFields.join(" "),
+  );
+
+  if (!result) {
+    throw new ApiError(404, "Role not found");
+  }
+
+  return {
+    data: result,
+  };
+};
+
+const updateRoleById = async (
+  id: string,
+  payload: Partial<IRole>,
+): Promise<IGenericResponse<IRole>> => {
+  const result = await Role.findByIdAndUpdate(id, payload, {
+    new: true,
+    runValidators: true,
+  }).select(roleDefaultSelectFields.join(" "));
+
+  if (!result) {
+    throw new ApiError(404, "Role not found");
+  }
+
+  return {
+    data: result,
+  };
+};
+
+const softDelete = async (
+  id: string,
+  updatedBy?: string,
+): Promise<IGenericResponse<IRole>> => {
+  const exitingRole = await Role.findById(id);
+
+  if (!exitingRole) {
+    throw new ApiError(404, "Role not found");
+  }
+
+  if (exitingRole.isDefault) {
+    throw new ApiError(400, "Default roles cannot be deleted");
+  }
+
+  const result = await Role.findByIdAndUpdate(
+    id,
+    { isDeleted: true, deletedBy: updatedBy || null },
+    { new: true, runValidators: true },
+  ).select(roleDefaultSelectFields.join(" "));
+
+  if (!result) {
+    throw new ApiError(404, "Failed to delete role");
+  }
+
+  return {
+    data: result,
+  };
+};
+
+const restoreRole = async (
+  id: string,
+  updatedBy?: string,
+): Promise<IGenericResponse<IRole>> => {
+  const exitingRole = await Role.findById(id).setOptions({
+    skipIsDeleted: true,
+  });
+
+  if (!exitingRole) {
+    throw new ApiError(404, "Role not found");
+  }
+
+  const result = await Role.findByIdAndUpdate(
+    id,
+    { isDeleted: false, updatedBy: updatedBy || null },
+    { new: true, runValidators: true },
+  ).setOptions({ skipIsDeleted: true });
+
+  if (!result) {
+    throw new ApiError(404, "Failed to restore role");
+  }
+
+  return {
+    data: result,
+  };
+};
+
+const deleteRole = async (id: string): Promise<IGenericResponse<IRole>> => {
+  const exitingRole = await Role.findById(id).setOptions({
+    skipIsDeleted: true,
+  });
+
+  if (!exitingRole) {
+    throw new ApiError(404, "Role not found");
+  }
+
+  if (exitingRole.isDefault) {
+    throw new ApiError(400, "Default roles cannot be deleted");
+  }
+
+  const result = await Role.findByIdAndDelete(id).setOptions({
+    skipIsDeleted: true,
+  });
+
+  if (!result) {
+    throw new ApiError(404, "Failed to delete role");
+  }
+
+  return {
+    data: result,
+  };
+};
+
+const roleServices = {
+  createRole,
+  getAllRoles,
+  getTrashedRoles,
+  getRoleById,
+  getRoleBySlug,
+  updateRoleById,
+  softDelete,
+  restoreRole,
+  deleteRole,
+};
+
+export default roleServices;
