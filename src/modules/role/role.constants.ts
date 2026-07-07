@@ -39,3 +39,14 @@ export const roleDefaultSelectFields = [
   "createdAt",
   "updatedAt",
 ];
+
+export const roleDefaultPopulateFields = [
+  {
+    path: "createdBy",
+    select: "name email",
+  },
+  {
+    path: "updatedBy",
+    select: "name email",
+  },
+];

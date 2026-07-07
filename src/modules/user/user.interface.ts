@@ -6,13 +6,14 @@ export interface IUser extends Document {
   email: string;
   password: string;
   phone: string;
-  role: Types.ObjectId[];
+  role: Types.ObjectId;
 
   gender: "male" | "female" | "other";
   bloodGroup?: "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
   address?: string;
   profileImage?: Types.ObjectId;
 
+  joinDate?: Date;
   designation?: string;
   degrees?: string[];
   registrationNo?: string;
@@ -21,11 +22,18 @@ export interface IUser extends Document {
 
   passwordChangedAt?: Date;
   refreshToken?: string;
-  accessToken?: string;
   resetPasswordOtp?: string;
   resetPasswordOtpExpiry?: Date;
 
-  status: "active" | "inactive";
+  status:
+    | "active"
+    | "inactive"
+    | "suspended"
+    | "retained"
+    | "terminated"
+    | "resigned"
+    | "onLeave"
+    | "retired";
   isDeleted?: boolean;
   lastLogin?: Date;
   createdBy?: Types.ObjectId;
@@ -41,15 +49,52 @@ export interface ICreateUserPayload {
   name: string;
   username?: string;
   email: string;
-  password?: string;
+  phone: string;
   role: string;
-  contactNo: string;
+  password?: string;
   gender: "male" | "female" | "other";
   bloodGroup?: string;
   address?: string;
+  profileImage?: string;
   designation?: string;
   degrees?: string[];
   registrationNo?: string;
   experienceYears?: number;
   consultationFee?: number;
+}
+
+export interface IEditUserPayload {
+  name?: string;
+  username?: string;
+  email?: string;
+  phone?: string;
+  role?: string;
+  password?: string;
+  gender?: "male" | "female" | "other";
+  bloodGroup?: string;
+  address?: string;
+  profileImage?: string;
+  designation?: string;
+  degrees?: string[];
+  registrationNo?: string;
+  experienceYears?: number;
+  consultationFee?: number;
+  status?:
+    | "active"
+    | "inactive"
+    | "suspended"
+    | "retained"
+    | "terminated"
+    | "resigned"
+    | "onLeave"
+    | "retired";
+}
+
+export interface IUserFilters {
+  searchTerm?: string;
+  role?: string;
+  status?: string;
+  gender?: string;
+  bloodGroup?: string;
+  designation?: string;
 }

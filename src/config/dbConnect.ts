@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
+import ENV from "./env";
 
-const MONGODB_URI = process.env.MONGODB_URI!;
+const MONGODB_URI = ENV.MONGODB_URI;
 
 if (!MONGODB_URI) {
   throw new Error(

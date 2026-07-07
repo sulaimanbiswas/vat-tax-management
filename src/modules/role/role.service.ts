@@ -4,6 +4,7 @@ import Role from "./role.model";
 import { ApiError } from "next/dist/server/api-utils";
 import { calculatePagination } from "@/helpers/paginationHelper";
 import {
+  roleDefaultPopulateFields,
   roleDefaultSelectFields,
   roleSearchableFields,
 } from "./role.constants";
@@ -62,10 +63,11 @@ const getAllRoles = async (
     andConditions.length > 0 ? { $and: andConditions } : {};
 
   const result = await Role.find(whereConditions)
+    .populate(roleDefaultPopulateFields)
+    .select(roleDefaultSelectFields.join(" "))
     .sort(sortConditions)
     .skip(skip)
-    .limit(limit)
-    .select(roleDefaultSelectFields.join(" "));
+    .limit(limit);
 
   if (!result) {
     throw new ApiError(404, "Failed to retrieve roles");
@@ -120,11 +122,12 @@ const getTrashedRoles = async (
   const whereConditions = { $and: andConditions };
 
   const result = await Role.find(whereConditions)
+    .populate(roleDefaultPopulateFields)
+    .select(roleDefaultSelectFields.join(" "))
     .sort(sortConditions)
     .skip(skip)
     .limit(limit)
-    .setOptions({ skipIsDeleted: true })
-    .select(roleDefaultSelectFields.join(" "));
+    .setOptions({ skipIsDeleted: true });
 
   if (!result) {
     throw new ApiError(404, "Failed to retrieve trashed roles");
@@ -145,9 +148,9 @@ const getTrashedRoles = async (
 };
 
 const getRoleById = async (id: string): Promise<IGenericResponse<IRole>> => {
-  const result = await Role.findById(id).select(
-    roleDefaultSelectFields.join(" "),
-  );
+  const result = await Role.findById(id)
+    .populate(roleDefaultPopulateFields)
+    .select(roleDefaultSelectFields.join(" "));
 
   if (!result) {
     throw new ApiError(404, "Role not found");
@@ -161,9 +164,9 @@ const getRoleById = async (id: string): Promise<IGenericResponse<IRole>> => {
 const getRoleBySlug = async (
   slug: string,
 ): Promise<IGenericResponse<IRole>> => {
-  const result = await Role.findOne({ slug }).select(
-    roleDefaultSelectFields.join(" "),
-  );
+  const result = await Role.findOne({ slug })
+    .populate(roleDefaultPopulateFields)
+    .select(roleDefaultSelectFields.join(" "));
 
   if (!result) {
     throw new ApiError(404, "Role not found");
@@ -181,7 +184,9 @@ const updateRoleById = async (
   const result = await Role.findByIdAndUpdate(id, payload, {
     new: true,
     runValidators: true,
-  }).select(roleDefaultSelectFields.join(" "));
+  })
+    .populate(roleDefaultPopulateFields)
+    .select(roleDefaultSelectFields.join(" "));
 
   if (!result) {
     throw new ApiError(404, "Role not found");
@@ -210,7 +215,9 @@ const softDelete = async (
     id,
     { isDeleted: true, deletedBy: updatedBy || null },
     { new: true, runValidators: true },
-  ).select(roleDefaultSelectFields.join(" "));
+  )
+    .populate(roleDefaultPopulateFields)
+    .select(roleDefaultSelectFields.join(" "));
 
   if (!result) {
     throw new ApiError(404, "Failed to delete role");
@@ -237,7 +244,10 @@ const restoreRole = async (
     id,
     { isDeleted: false, updatedBy: updatedBy || null },
     { new: true, runValidators: true },
-  ).setOptions({ skipIsDeleted: true });
+  )
+    .populate(roleDefaultPopulateFields)
+    .select(roleDefaultSelectFields.join(" "))
+    .setOptions({ skipIsDeleted: true });
 
   if (!result) {
     throw new ApiError(404, "Failed to restore role");
@@ -261,9 +271,12 @@ const deleteRole = async (id: string): Promise<IGenericResponse<IRole>> => {
     throw new ApiError(400, "Default roles cannot be deleted");
   }
 
-  const result = await Role.findByIdAndDelete(id).setOptions({
-    skipIsDeleted: true,
-  });
+  const result = await Role.findByIdAndDelete(id)
+    .populate(roleDefaultPopulateFields)
+    .select(roleDefaultSelectFields.join(" "))
+    .setOptions({
+      skipIsDeleted: true,
+    });
 
   if (!result) {
     throw new ApiError(404, "Failed to delete role");

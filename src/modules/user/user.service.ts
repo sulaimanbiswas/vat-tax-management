@@ -1,0 +1,298 @@
+import { IGenericResponse, IPaginationOptions } from "@/interface/response";
+import { IUser, IUserFilters } from "./user.interface";
+import User from "./user.model";
+import { ApiError } from "@/errors/api-error";
+import { calculatePagination } from "@/helpers/paginationHelper";
+import {
+  userDefaultPopulateFields,
+  userDefaultSelectFields,
+  userSearchableFields,
+} from "./user.constants";
+import { SortOrder } from "mongoose";
+
+const createUser = async (payload: IUser): Promise<IGenericResponse<IUser>> => {
+  const result = await User.create(payload);
+
+  if (!result) {
+    throw new ApiError(400, "Failed to create user");
+  }
+
+  const userObject = result.toObject();
+
+  return {
+    data: userObject,
+  };
+};
+
+const getAllUsers = async (
+  filter?: IUserFilters,
+  pagination?: IPaginationOptions,
+): Promise<IGenericResponse<IUser[]>> => {
+  const { searchTerm, ...filters } = filter || {};
+  const { page, skip, limit, sortBy, sortOrder } = calculatePagination(
+    pagination || {},
+  );
+
+  const andConditions: any[] = [];
+
+  if (searchTerm) {
+    andConditions.push({
+      $or: userSearchableFields.map((field) => ({
+        [field]: { $regex: searchTerm, $options: "i" },
+      })),
+    });
+  }
+
+  if (Object.keys(filters).length) {
+    andConditions.push({
+      $and: Object.entries(filters).map(([field, value]) => ({
+        [field]: value,
+      })),
+    });
+  }
+
+  const sortConditions: { [key: string]: SortOrder } = {};
+
+  if (sortBy && sortOrder) {
+    sortConditions[sortBy] = sortOrder;
+  } else {
+    sortConditions["createdAt"] = "desc";
+  }
+
+  const whereConditions =
+    andConditions.length > 0 ? { $and: andConditions } : {};
+
+  const result = await User.find(whereConditions)
+    .populate(userDefaultPopulateFields)
+    .select(userDefaultSelectFields.join(" "))
+    .sort(sortConditions)
+    .skip(skip)
+    .limit(limit);
+
+  if (!result) {
+    throw new ApiError(404, "Failed to retrieve users");
+  }
+
+  const total = await User.countDocuments(whereConditions);
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+    },
+    data: result,
+  };
+};
+
+const getTrashedUsers = async (
+  filter?: IUserFilters,
+  pagination?: IPaginationOptions,
+): Promise<IGenericResponse<IUser[]>> => {
+  const { searchTerm, ...filters } = filter || {};
+  const { page, skip, limit, sortBy, sortOrder } = calculatePagination(
+    pagination || {},
+  );
+
+  const andConditions: Record<string, unknown>[] = [{ isDeleted: true }];
+
+  if (searchTerm) {
+    andConditions.push({
+      $or: userSearchableFields.map((field) => ({
+        [field]: { $regex: searchTerm, $options: "i" },
+      })),
+    });
+  }
+
+  if (Object.keys(filters).length) {
+    andConditions.push({
+      $and: Object.entries(filters).map(([field, value]) => ({
+        [field]: value,
+      })),
+    });
+  }
+
+  const sortConditions: { [key: string]: SortOrder } = {};
+  if (sortBy && sortOrder) {
+    sortConditions[sortBy] = sortOrder;
+  } else {
+    sortConditions["updatedAt"] = "desc";
+  }
+
+  const whereConditions = { $and: andConditions };
+
+  const result = await User.find(whereConditions)
+    .populate(userDefaultPopulateFields)
+    .select(userDefaultSelectFields.join(" "))
+    .sort(sortConditions)
+    .skip(skip)
+    .limit(limit)
+    .setOptions({ skipIsDeleted: true });
+
+  if (!result) {
+    throw new ApiError(404, "Failed to retrieve trashed Users");
+  }
+
+  const total = await User.countDocuments(whereConditions).setOptions({
+    skipIsDeleted: true,
+  });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+    },
+    data: result,
+  };
+};
+
+const getUserById = async (id: string): Promise<IGenericResponse<IUser>> => {
+  const result = await User.findById(id)
+    .populate(userDefaultPopulateFields)
+    .select(userDefaultSelectFields.join(" "));
+
+  if (!result) {
+    throw new ApiError(404, "User not found");
+  }
+
+  return {
+    data: result,
+  };
+};
+
+const getUserByUsername = async (
+  username: string,
+): Promise<IGenericResponse<IUser>> => {
+  const result = await User.findOne({ username })
+    .populate(userDefaultPopulateFields)
+    .select(userDefaultSelectFields.join(" "));
+
+  if (!result) {
+    throw new ApiError(404, "User not found");
+  }
+
+  return {
+    data: result,
+  };
+};
+
+const updateUserById = async (
+  id: string,
+  payload: Partial<IUser>,
+): Promise<IGenericResponse<IUser>> => {
+  const result = await User.findByIdAndUpdate(id, payload, {
+    new: true,
+    runValidators: true,
+  })
+    .populate(userDefaultPopulateFields)
+    .select(userDefaultSelectFields.join(" "));
+
+  if (!result) {
+    throw new ApiError(404, "User not found");
+  }
+
+  return {
+    data: result,
+  };
+};
+
+const softDelete = async (
+  id: string,
+  updatedBy?: string,
+): Promise<IGenericResponse<IUser>> => {
+  const exitingUser = await User.findById(id);
+
+  if (!exitingUser) {
+    throw new ApiError(404, "User not found");
+  }
+
+  if (exitingUser._id.equals(updatedBy)) {
+    throw new ApiError(400, "You cannot delete your own account");
+  }
+
+  const result = await User.findByIdAndUpdate(
+    id,
+    { isDeleted: true, deletedBy: updatedBy || null },
+    { new: true, runValidators: true },
+  )
+    .populate(userDefaultPopulateFields)
+    .select(userDefaultSelectFields.join(" "));
+
+  if (!result) {
+    throw new ApiError(404, "Failed to delete user");
+  }
+
+  return {
+    data: result,
+  };
+};
+
+const restoreUser = async (
+  id: string,
+  updatedBy?: string,
+): Promise<IGenericResponse<IUser>> => {
+  const exitingUser = await User.findById(id).setOptions({
+    skipIsDeleted: true,
+  });
+
+  if (!exitingUser) {
+    throw new ApiError(404, "User not found");
+  }
+
+  const result = await User.findByIdAndUpdate(
+    id,
+    { isDeleted: false, updatedBy: updatedBy || null },
+    { new: true, runValidators: true },
+  )
+    .populate(userDefaultPopulateFields)
+    .select(userDefaultSelectFields.join(" "))
+    .setOptions({ skipIsDeleted: true });
+
+  if (!result) {
+    throw new ApiError(404, "Failed to restore user");
+  }
+
+  return {
+    data: result,
+  };
+};
+
+const deleteUser = async (id: string): Promise<IGenericResponse<IUser>> => {
+  const exitingUser = await User.findById(id).setOptions({
+    skipIsDeleted: true,
+  });
+
+  if (!exitingUser) {
+    throw new ApiError(404, "User not found");
+  }
+
+  const result = await User.findByIdAndDelete(id)
+    .populate(userDefaultPopulateFields)
+    .select(userDefaultSelectFields.join(" "))
+    .setOptions({
+      skipIsDeleted: true,
+    });
+
+  if (!result) {
+    throw new ApiError(404, "Failed to delete user");
+  }
+
+  return {
+    data: result,
+  };
+};
+
+const userServices = {
+  createUser,
+  getAllUsers,
+  getTrashedUsers,
+  getUserById,
+  getUserByUsername,
+  updateUserById,
+  softDelete,
+  restoreUser,
+  deleteUser,
+};
+
+export default userServices;
