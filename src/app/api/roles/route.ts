@@ -1,6 +1,6 @@
 import dbConnect from "@/config/dbConnect";
 import roleServices from "@/modules/role/role.service";
-import { RoleValidation } from "@/modules/role/role.validation";
+import RoleValidation from "@/modules/role/role.validation";
 import { catchAsync } from "@/shared/catchAsync";
 import sendResponse from "@/shared/sendResponse";
 import { NextRequest } from "next/server";

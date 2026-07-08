@@ -53,7 +53,7 @@ export interface ICreateUserPayload {
   role: string;
   password?: string;
   gender: "male" | "female" | "other";
-  bloodGroup?: string;
+  bloodGroup?: "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
   address?: string;
   profileImage?: string;
   designation?: string;
@@ -71,7 +71,7 @@ export interface IEditUserPayload {
   role?: string;
   password?: string;
   gender?: "male" | "female" | "other";
-  bloodGroup?: string;
+  bloodGroup?: "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
   address?: string;
   profileImage?: string;
   designation?: string;

@@ -9,9 +9,10 @@ import {
   roleSearchableFields,
 } from "./role.constants";
 import { SortOrder } from "mongoose";
+import { ICreateUserPayload } from "../user/user.interface";
 
 const createRole = async (
-  payload: Partial<IRole>,
+  payload: ICreateUserPayload,
 ): Promise<IGenericResponse<IRole>> => {
   const result = await Role.create(payload);
 
@@ -67,7 +68,8 @@ const getAllRoles = async (
     .select(roleDefaultSelectFields.join(" "))
     .sort(sortConditions)
     .skip(skip)
-    .limit(limit);
+    .limit(limit)
+    .lean();
 
   if (!result) {
     throw new ApiError(404, "Failed to retrieve roles");
@@ -85,72 +87,11 @@ const getAllRoles = async (
   };
 };
 
-const getTrashedRoles = async (
-  filter?: IRoleFilters,
-  pagination?: IPaginationOptions,
-): Promise<IGenericResponse<IRole[]>> => {
-  const { searchTerm, ...filters } = filter || {};
-  const { page, skip, limit, sortBy, sortOrder } = calculatePagination(
-    pagination || {},
-  );
-
-  const andConditions: Record<string, unknown>[] = [{ isDeleted: true }];
-
-  if (searchTerm) {
-    andConditions.push({
-      $or: roleSearchableFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
-      })),
-    });
-  }
-
-  if (Object.keys(filters).length) {
-    andConditions.push({
-      $and: Object.entries(filters).map(([field, value]) => ({
-        [field]: value,
-      })),
-    });
-  }
-
-  const sortConditions: { [key: string]: SortOrder } = {};
-  if (sortBy && sortOrder) {
-    sortConditions[sortBy] = sortOrder;
-  } else {
-    sortConditions["updatedAt"] = "desc";
-  }
-
-  const whereConditions = { $and: andConditions };
-
-  const result = await Role.find(whereConditions)
-    .populate(roleDefaultPopulateFields)
-    .select(roleDefaultSelectFields.join(" "))
-    .sort(sortConditions)
-    .skip(skip)
-    .limit(limit)
-    .setOptions({ skipIsDeleted: true });
-
-  if (!result) {
-    throw new ApiError(404, "Failed to retrieve trashed roles");
-  }
-
-  const total = await Role.countDocuments(whereConditions).setOptions({
-    skipIsDeleted: true,
-  });
-
-  return {
-    meta: {
-      page,
-      limit,
-      total,
-    },
-    data: result,
-  };
-};
-
 const getRoleById = async (id: string): Promise<IGenericResponse<IRole>> => {
   const result = await Role.findById(id)
     .populate(roleDefaultPopulateFields)
-    .select(roleDefaultSelectFields.join(" "));
+    .select(roleDefaultSelectFields.join(" "))
+    .lean();
 
   if (!result) {
     throw new ApiError(404, "Role not found");
@@ -166,7 +107,8 @@ const getRoleBySlug = async (
 ): Promise<IGenericResponse<IRole>> => {
   const result = await Role.findOne({ slug })
     .populate(roleDefaultPopulateFields)
-    .select(roleDefaultSelectFields.join(" "));
+    .select(roleDefaultSelectFields.join(" "))
+    .lean();
 
   if (!result) {
     throw new ApiError(404, "Role not found");
@@ -224,6 +166,69 @@ const softDelete = async (
   }
 
   return {
+    data: result,
+  };
+};
+
+const getTrashedRoles = async (
+  filter?: IRoleFilters,
+  pagination?: IPaginationOptions,
+): Promise<IGenericResponse<IRole[]>> => {
+  const { searchTerm, ...filters } = filter || {};
+  const { page, skip, limit, sortBy, sortOrder } = calculatePagination(
+    pagination || {},
+  );
+
+  const andConditions: Record<string, unknown>[] = [{ isDeleted: true }];
+
+  if (searchTerm) {
+    andConditions.push({
+      $or: roleSearchableFields.map((field) => ({
+        [field]: { $regex: searchTerm, $options: "i" },
+      })),
+    });
+  }
+
+  if (Object.keys(filters).length) {
+    andConditions.push({
+      $and: Object.entries(filters).map(([field, value]) => ({
+        [field]: value,
+      })),
+    });
+  }
+
+  const sortConditions: { [key: string]: SortOrder } = {};
+  if (sortBy && sortOrder) {
+    sortConditions[sortBy] = sortOrder;
+  } else {
+    sortConditions["updatedAt"] = "desc";
+  }
+
+  const whereConditions = { $and: andConditions };
+
+  const result = await Role.find(whereConditions)
+    .populate(roleDefaultPopulateFields)
+    .select(roleDefaultSelectFields.join(" "))
+    .setOptions({ skipIsDeleted: true })
+    .sort(sortConditions)
+    .skip(skip)
+    .limit(limit)
+    .lean();
+
+  if (!result) {
+    throw new ApiError(404, "Failed to retrieve trashed roles");
+  }
+
+  const total = await Role.countDocuments(whereConditions).setOptions({
+    skipIsDeleted: true,
+  });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+    },
     data: result,
   };
 };

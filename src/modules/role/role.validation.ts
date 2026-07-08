@@ -23,7 +23,9 @@ const updateRoleZodSchema = createRoleZodSchema
     "At least one field must be provided for update",
   );
 
-export const RoleValidation = {
+const RoleValidation = {
   createRoleZodSchema,
   updateRoleZodSchema,
 };
+
+export default RoleValidation;
