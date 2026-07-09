@@ -93,6 +93,47 @@ const getAllUsers = async (
   };
 };
 
+const getUserByIdentifier = async (identifier: string): Promise<IUser> => {
+  const result = await User.findOne({
+    $or: [
+      { email: identifier },
+      { username: identifier },
+      { phone: identifier },
+    ],
+  })
+    .populate(userDefaultPopulateFields)
+    .select("+password " + userDefaultSelectFields.join(" "));
+
+  if (!result) {
+    throw new ApiError(404, "User not found");
+  }
+
+  if (result.isDeleted) {
+    throw new ApiError(403, "User account is deleted");
+  }
+
+  if (result.status !== "active") {
+    switch (result.status) {
+      case "suspended":
+        throw new ApiError(403, "User account is suspended");
+      case "terminated":
+        throw new ApiError(403, "User account is terminated");
+      case "resigned":
+        throw new ApiError(403, "User account is resigned");
+      case "onLeave":
+        throw new ApiError(403, "User account is currently on leave");
+      case "retired":
+        throw new ApiError(403, "User account is retired");
+      case "inactive":
+        throw new ApiError(403, "User account is not active");
+      default:
+        throw new ApiError(403, "Access denied due to account status");
+    }
+  }
+
+  return result;
+};
+
 const getUserById = async (id: string): Promise<IGenericResponse<IUser>> => {
   const result = await User.findById(id)
     .populate(userDefaultPopulateFields)
@@ -296,6 +337,7 @@ const userServices = {
   createUser,
   getAllUsers,
   getTrashedUsers,
+  getUserByIdentifier,
   getUserById,
   getUserByUsername,
   updateUserById,
