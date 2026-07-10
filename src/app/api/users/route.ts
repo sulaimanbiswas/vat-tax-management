@@ -9,6 +9,8 @@ import sendResponse from "@/shared/sendResponse";
 import { NextRequest } from "next/server";
 
 export const POST = catchAsync(async (request: NextRequest) => {
+  console.log("POST request received at /api/users");
+
   await dbConnect();
 
   const body = await request.json();
@@ -25,6 +27,7 @@ export const POST = catchAsync(async (request: NextRequest) => {
     data: result.data,
   });
 });
+
 
 export const GET = catchAsync(async (request: NextRequest) => {
   await dbConnect();

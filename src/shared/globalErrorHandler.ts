@@ -11,6 +11,7 @@ export const globalErrorHandler = (error: any) => {
   if (error instanceof ApiError) {
     statusCode = error.statusCode;
     message = error.message;
+    errorDetails = [{ path: "", message: error.message }];
   }
   // Zod Validation Error
   else if (error instanceof ZodError) {
