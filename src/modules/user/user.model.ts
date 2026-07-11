@@ -34,6 +34,11 @@ const UserSchema: Schema<IUser> = new Schema(
       ref: "Role",
       required: true,
     },
+    type: {
+      type: String,
+      enum: ["admin", "staff", "doctor"],
+      required: true,
+    },
     password: {
       type: String,
       required: true,

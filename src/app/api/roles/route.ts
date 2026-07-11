@@ -1,4 +1,6 @@
 import dbConnect from "@/config/dbConnect";
+import { PERMISSIONS } from "@/constants/permission";
+import { checkPermission } from "@/helpers/checkPermission";
 import roleServices from "@/modules/role/role.service";
 import RoleValidation from "@/modules/role/role.validation";
 import { catchAsync } from "@/shared/catchAsync";
@@ -6,6 +8,8 @@ import sendResponse from "@/shared/sendResponse";
 import { NextRequest } from "next/server";
 
 export const POST = catchAsync(async (request: NextRequest) => {
+  checkPermission(request, [PERMISSIONS.CREATE_ROLE]);
+
   await dbConnect();
 
   const body = await request.json();
@@ -23,7 +27,8 @@ export const POST = catchAsync(async (request: NextRequest) => {
   });
 });
 
-export const GET = catchAsync(async () => {
+export const GET = catchAsync(async (request: NextRequest) => {
+  checkPermission(request, [PERMISSIONS.READ_ROLE, PERMISSIONS.CREATE_ROLE]);
   await dbConnect();
 
   const result = await roleServices.getAllRoles();

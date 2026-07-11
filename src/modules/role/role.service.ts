@@ -1,5 +1,5 @@
 import { IGenericResponse, IPaginationOptions } from "@/interface/response";
-import { IRole, IRoleFilters } from "./role.interface";
+import { ICreateRolePayload, IRole, IRoleFilters } from "./role.interface";
 import Role from "./role.model";
 import { ApiError } from "next/dist/server/api-utils";
 import { calculatePagination } from "@/helpers/paginationHelper";
@@ -9,10 +9,9 @@ import {
   roleSearchableFields,
 } from "./role.constants";
 import { SortOrder } from "mongoose";
-import { ICreateUserPayload } from "../user/user.interface";
 
 const createRole = async (
-  payload: ICreateUserPayload,
+  payload: ICreateRolePayload,
 ): Promise<IGenericResponse<IRole>> => {
   const result = await Role.create(payload);
 
@@ -124,7 +123,7 @@ const updateRoleById = async (
   payload: Partial<IRole>,
 ): Promise<IGenericResponse<IRole>> => {
   const result = await Role.findByIdAndUpdate(id, payload, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,
   })
     .populate(roleDefaultPopulateFields)
@@ -156,7 +155,7 @@ const softDelete = async (
   const result = await Role.findByIdAndUpdate(
     id,
     { isDeleted: true, deletedBy: updatedBy || null },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   )
     .populate(roleDefaultPopulateFields)
     .select(roleDefaultSelectFields.join(" "));
@@ -248,7 +247,7 @@ const restoreRole = async (
   const result = await Role.findByIdAndUpdate(
     id,
     { isDeleted: false, updatedBy: updatedBy || null },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   )
     .populate(roleDefaultPopulateFields)
     .select(roleDefaultSelectFields.join(" "))

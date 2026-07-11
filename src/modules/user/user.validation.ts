@@ -9,6 +9,7 @@ const createUserZodSchema = z.object({
     .min(10, "Phone number is required")
     .max(15, "Phone number is too long"),
   role: z.string().min(1, "Role is required"),
+  type: z.enum(["admin", "staff", "doctor"]),
   password: z
     .string()
     .trim()

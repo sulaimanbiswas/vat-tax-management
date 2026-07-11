@@ -7,6 +7,7 @@ export interface IUser extends Document {
   password: string;
   phone: string;
   role: Types.ObjectId;
+  type: "admin" | "staff" | "doctor";
 
   gender: "male" | "female" | "other";
   bloodGroup?: "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";

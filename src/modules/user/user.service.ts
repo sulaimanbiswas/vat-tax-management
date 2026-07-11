@@ -169,7 +169,7 @@ const updateUserById = async (
   payload: IEditUserPayload,
 ): Promise<IGenericResponse<IUser>> => {
   const result = await User.findByIdAndUpdate(id, payload, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,
   })
     .populate(userDefaultPopulateFields)
@@ -201,7 +201,7 @@ const softDelete = async (
   const result = await User.findByIdAndUpdate(
     id,
     { isDeleted: true, deletedBy: updatedBy || null },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   )
     .populate(userDefaultPopulateFields)
     .select(userDefaultSelectFields.join(" "));
@@ -293,7 +293,7 @@ const restoreUser = async (
   const result = await User.findByIdAndUpdate(
     id,
     { isDeleted: false, updatedBy: updatedBy || null },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   )
     .populate(userDefaultPopulateFields)
     .select(userDefaultSelectFields.join(" "))
