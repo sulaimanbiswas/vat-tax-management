@@ -1,7 +1,7 @@
 import dbConnect from "@/config/dbConnect";
 import ENV from "@/config/env";
-import { authServices } from "@/modules/auth/auth.service";
-import { AuthValidation } from "@/modules/auth/auth.validation";
+import authServices from "@/modules/auth/auth.service";
+import authValidation from "@/modules/auth/auth.validation";
 import { catchAsync } from "@/shared/catchAsync";
 import sendResponse from "@/shared/sendResponse";
 import { cookies } from "next/headers";
@@ -12,7 +12,7 @@ export const POST = catchAsync(async (request: NextRequest) => {
 
   const body = await request.json();
 
-  const validatedData = await AuthValidation.loginZodSchema.parseAsync(body);
+  const validatedData = await authValidation.loginZodSchema.parseAsync(body);
 
   const result = await authServices.loginUser(validatedData);
 

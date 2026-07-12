@@ -158,16 +158,19 @@ const resetPassword = async (payload: any) => {
   user.password = hashedPassword;
   user.resetPasswordOtp = undefined;
   user.resetPasswordOtpExpiry = undefined;
+  user.passwordChangedAt = new Date();
 
   await user.save();
 
   return null;
 };
 
-export const authServices = {
+const authServices = {
   loginUser,
   logoutUser,
   getMe,
   forgotPassword,
   resetPassword,
 };
+
+export default authServices;

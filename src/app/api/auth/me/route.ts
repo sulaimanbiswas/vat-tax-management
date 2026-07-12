@@ -1,6 +1,6 @@
 import dbConnect from "@/config/dbConnect";
 import { ApiError } from "@/errors/api-error";
-import { authServices } from "@/modules/auth/auth.service";
+import authServices from "@/modules/auth/auth.service";
 import { catchAsync } from "@/shared/catchAsync";
 import sendResponse from "@/shared/sendResponse";
 import { NextRequest } from "next/server";
