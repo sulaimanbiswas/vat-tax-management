@@ -1,5 +1,6 @@
 import dbConnect from "@/config/dbConnect";
 import ENV from "@/config/env";
+import { getTrackingInfo } from "@/helpers/getTrackingInfo";
 import authServices from "@/modules/auth/auth.service";
 import authValidation from "@/modules/auth/auth.validation";
 import { catchAsync } from "@/shared/catchAsync";
@@ -14,7 +15,9 @@ export const POST = catchAsync(async (request: NextRequest) => {
 
   const validatedData = await authValidation.loginZodSchema.parseAsync(body);
 
-  const result = await authServices.loginUser(validatedData);
+  const trackingInfo = getTrackingInfo(request);
+
+  const result = await authServices.loginUser(validatedData, trackingInfo);
 
   const cookieStore = await cookies();
 

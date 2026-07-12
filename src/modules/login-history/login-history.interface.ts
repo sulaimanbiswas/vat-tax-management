@@ -10,7 +10,6 @@ export interface ILoginHistory extends Document {
   userAgent: string;
   os: string;
   status: "success" | "failure";
-  isDeleted?: boolean;
   updatedBy?: Types.ObjectId;
   createdAt?: Date;
   updatedAt?: Date;

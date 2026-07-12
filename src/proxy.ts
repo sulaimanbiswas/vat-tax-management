@@ -4,9 +4,10 @@ import { UAParser } from "ua-parser-js";
 
 const authRoutes = [
   "/api/auth/me",
-  "/api/users",
-  "/api/roles",
+  "/api/login-histories",
   "/api/permissions",
+  "/api/roles",
+  "/api/users",
 ];
 
 export default async function proxy(request: NextRequest) {

@@ -34,11 +34,6 @@ const LoginHistorySchema: Schema<ILoginHistory> = new Schema(
       type: String,
       required: true,
     },
-    isDeleted: {
-      type: Boolean,
-      default: false,
-      select: false,
-    },
     status: {
       type: String,
       enum: ["success", "failure"],

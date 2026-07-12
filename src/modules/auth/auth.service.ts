@@ -13,17 +13,45 @@ import { IGenericResponse } from "@/interface/response";
 import { IUser } from "../user/user.interface";
 import { getResetPasswordEmailTemplate } from "@/emails/reset-password-email";
 import { sendEmail } from "@/helpers/sendEmail";
+import loginHistoryServices from "../login-history/login-history.service";
 
-const loginUser = async (payload: ILoginPayload) => {
+const loginUser = async (payload: ILoginPayload, trackingInfo: any) => {
   const { identifier, password } = payload;
 
-  const user = await userServices.getUserByIdentifier(identifier);
+  let user;
+
+  try {
+    user = await userServices.getUserByIdentifier(identifier);
+  } catch (error) {
+    await loginHistoryServices.createLoginHistory({
+      email: identifier,
+      action: "login",
+      ...trackingInfo,
+      status: "failed",
+    });
+    throw new ApiError(403, "Invalid credentials");
+  }
 
   const isPasswordMatched = await bcrypt.compare(password, user.password);
 
   if (!isPasswordMatched) {
-    throw new ApiError(401, "Invalid credentials");
+    await loginHistoryServices.createLoginHistory({
+      userId: (user as any)._id,
+      email: user.email,
+      action: "login",
+      ...trackingInfo,
+      status: "failed",
+    });
+    throw new ApiError(403, "Invalid credentials");
   }
+
+  await loginHistoryServices.createLoginHistory({
+    userId: (user as any)._id,
+    email: user.email,
+    action: "login",
+    ...trackingInfo,
+    status: "success",
+  });
 
   const jwtPayload = {
     userId: (user as any)._id,
@@ -59,12 +87,22 @@ const loginUser = async (payload: ILoginPayload) => {
   };
 };
 
-const logoutUser = async (refreshToken: string) => {
+const logoutUser = async (refreshToken: string, trackingInfo: any) => {
   const result = await User.findOneAndUpdate(
     { refreshToken },
     { refreshToken: null },
-    { returnDocument: "after" },
+    { returnDocument: "before" },
   );
+
+  if (result) {
+    await loginHistoryServices.createLoginHistory({
+      userId: result._id,
+      email: result.email,
+      action: "logout",
+      ...trackingInfo,
+      status: "success",
+    });
+  }
 
   return result;
 };
