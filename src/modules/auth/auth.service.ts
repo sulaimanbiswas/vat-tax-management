@@ -11,6 +11,8 @@ import {
 } from "../user/user.constants";
 import { IGenericResponse } from "@/interface/response";
 import { IUser } from "../user/user.interface";
+import { getResetPasswordEmailTemplate } from "@/emails/reset-password-email";
+import { sendEmail } from "@/helpers/sendEmail";
 
 const loginUser = async (payload: ILoginPayload) => {
   const { identifier, password } = payload;
@@ -104,8 +106,68 @@ const getMe = async (userId: string): Promise<IGenericResponse<IUser>> => {
   };
 };
 
+const forgotPassword = async (email: string) => {
+  const user = await User.findOne({ email });
+
+  if (!user) {
+    throw new ApiError(404, "User not found with this email");
+  }
+
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  const otpExpires = new Date(Date.now() + 5 * 60 * 1000);
+
+  user.resetPasswordOtp = otp;
+  user.resetPasswordOtpExpiry = otpExpires;
+  await user.save({ validateBeforeSave: false });
+
+  const emailHtml = getResetPasswordEmailTemplate({
+    otp,
+    userName: user.username || "User",
+  });
+
+  try {
+    await sendEmail(user.email, "Your Password Reset OTP", emailHtml);
+  } catch (error) {
+    user.resetPasswordOtp = undefined;
+    user.resetPasswordOtpExpiry = undefined;
+    await user.save({ validateBeforeSave: false });
+    throw new ApiError(
+      500,
+      "There was an error sending the email. Try again later.",
+    );
+  }
+
+  return null;
+};
+
+const resetPassword = async (payload: any) => {
+  const { email, otp, newPassword } = payload;
+
+  const user = await User.findOne({
+    email,
+    resetPasswordOtp: otp,
+    resetPasswordOtpExpiry: { $gt: Date.now() },
+  });
+
+  if (!user) {
+    throw new ApiError(400, "Invalid or expired OTP");
+  }
+
+  const hashedPassword = await bcrypt.hash(newPassword, 12);
+
+  user.password = hashedPassword;
+  user.resetPasswordOtp = undefined;
+  user.resetPasswordOtpExpiry = undefined;
+
+  await user.save();
+
+  return null;
+};
+
 export const authServices = {
   loginUser,
   logoutUser,
   getMe,
+  forgotPassword,
+  resetPassword,
 };

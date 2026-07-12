@@ -20,6 +20,6 @@ export const GET = catchAsync(async (request: NextRequest) => {
     statusCode: 200,
     success: true,
     message: "User profile retrieved successfully",
-    data: user,
+    data: user?.data,
   });
 });
