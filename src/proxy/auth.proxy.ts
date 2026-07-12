@@ -2,7 +2,7 @@ import ENV from "@/config/env";
 import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
 
-export const authProxy = async (request: NextRequest) => {
+export const authProxy = async (request: NextRequest, baseHeaders: Headers) => {
   try {
     const secret = new TextEncoder().encode(ENV.JWT_ACCESS_TOKEN_SECRET!);
 
@@ -27,7 +27,7 @@ export const authProxy = async (request: NextRequest) => {
           allPermissions = [...userRole.permissions];
         }
 
-        const requestHeaders = new Headers(request.headers);
+        const requestHeaders = new Headers(baseHeaders);
         requestHeaders.set("x-user-id", payload.userId as string);
         requestHeaders.set("x-user-email", payload.email as string);
         requestHeaders.set("x-user-type", payload.type as string);
@@ -71,7 +71,7 @@ export const authProxy = async (request: NextRequest) => {
       allPermissions = [...userRole.permissions];
     }
 
-    const requestHeaders = new Headers(request.headers);
+    const requestHeaders = new Headers(baseHeaders);
     requestHeaders.set("x-user-id", payload.userId as string);
     requestHeaders.set("x-user-email", payload.email as string);
     requestHeaders.set("x-user-type", payload.type as string);

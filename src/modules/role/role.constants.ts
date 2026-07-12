@@ -10,21 +10,6 @@ export const roleFilterableFields = [
   "updatedAt",
 ];
 
-export const roleDefaultFields = [
-  "name",
-  "description",
-  "slug",
-  "permissions",
-  "isDefault",
-  "level",
-  "status",
-  "isDeleted",
-  "createdBy",
-  "updatedBy",
-  "createdAt",
-  "updatedAt",
-];
-
 export const roleDefaultSelectFields = [
   "name",
   "description",
