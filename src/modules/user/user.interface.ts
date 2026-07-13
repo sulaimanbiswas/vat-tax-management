@@ -39,6 +39,7 @@ export interface IUser extends Document {
   lastLogin?: Date;
   createdBy?: Types.ObjectId;
   updatedBy?: Types.ObjectId;
+  deletedBy?: Types.ObjectId;
   createdAt?: Date;
   updatedAt?: Date;
 }

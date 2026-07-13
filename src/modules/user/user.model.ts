@@ -120,6 +120,10 @@ const UserSchema: Schema<IUser> = new Schema(
       type: Schema.Types.ObjectId,
       ref: "User",
     },
+    deletedBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+    },
   },
   {
     timestamps: true,

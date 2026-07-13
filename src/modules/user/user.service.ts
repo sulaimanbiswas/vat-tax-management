@@ -253,11 +253,11 @@ const getTrashedUsers = async (
 
   const result = await User.find(whereConditions)
     .populate(userDefaultPopulateFields)
-    .select(userDefaultSelectFields.join(" "))
+    .select(userDefaultSelectFields.join(" ") + " deletedBy")
+    .setOptions({ skipIsDeleted: true })
     .sort(sortConditions)
     .skip(skip)
     .limit(limit)
-    .setOptions({ skipIsDeleted: true })
     .lean();
 
   if (!result) {
@@ -296,8 +296,10 @@ const restoreUser = async (
     { returnDocument: "after", runValidators: true },
   )
     .populate(userDefaultPopulateFields)
-    .select(userDefaultSelectFields.join(" "))
+    .select(userDefaultSelectFields.join(" ") + " deletedBy")
     .setOptions({ skipIsDeleted: true });
+
+  delete result?.deletedBy;
 
   if (!result) {
     throw new ApiError(404, "Failed to restore user");
