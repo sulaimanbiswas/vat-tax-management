@@ -107,23 +107,6 @@ const getLoginHistoryById = async (
   };
 };
 
-const getLoginHistoryByIpAddress = async (
-  ipAddress: string,
-): Promise<IGenericResponse<ILoginHistory>> => {
-  const result = await LoginHistory.findOne({ ipAddress })
-    .populate(loginHistoryDefaultPopulateFields)
-    .select(loginHistoryDefaultSelectFields.join(" "))
-    .lean();
-
-  if (!result) {
-    throw new ApiError(404, "LoginHistory not found");
-  }
-
-  return {
-    data: result,
-  };
-};
-
 const updateLoginHistoryById = async (
   id: string,
   payload: Partial<ILoginHistory>,
@@ -148,7 +131,6 @@ const loginHistoryServices = {
   createLoginHistory,
   getAllLoginHistories,
   getLoginHistoryById,
-  getLoginHistoryByIpAddress,
   updateLoginHistoryById,
 };
 

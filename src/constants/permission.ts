@@ -14,6 +14,7 @@ export const PERMISSIONS = {
   READ_TRASHED_USER: "user:read_trashed",
   RESTORE_USER: "user:restore",
   DELETE_USER: "user:delete",
+  LOGIN_AS_USER: "user:login_as",
 
   READ_OWN_LOGIN_HISTORY: "login_history:read_own",
   READ_ALL_LOGIN_HISTORY: "login_history:read_all",

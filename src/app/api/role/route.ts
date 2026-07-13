@@ -1,6 +1,9 @@
 import dbConnect from "@/config/dbConnect";
+import { paginationFields } from "@/constants/paginationFields";
 import { PERMISSIONS } from "@/constants/permission";
 import { checkPermission } from "@/helpers/checkPermission";
+import pick from "@/helpers/pick";
+import { roleFilterableFields } from "@/modules/role/role.constants";
 import roleServices from "@/modules/role/role.service";
 import RoleValidation from "@/modules/role/role.validation";
 import { catchAsync } from "@/shared/catchAsync";
@@ -31,7 +34,13 @@ export const GET = catchAsync(async (request: NextRequest) => {
   checkPermission(request, [PERMISSIONS.READ_ROLE, PERMISSIONS.CREATE_ROLE]);
   await dbConnect();
 
-  const result = await roleServices.getAllRoles();
+  const searchParams = request.nextUrl.searchParams;
+
+  const filters = pick(searchParams, roleFilterableFields);
+
+  const paginationOptions = pick(searchParams, paginationFields);
+
+  const result = await roleServices.getAllRoles(filters, paginationOptions);
 
   return sendResponse({
     statusCode: 200,

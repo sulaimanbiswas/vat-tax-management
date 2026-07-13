@@ -1,5 +1,7 @@
 import dbConnect from "@/config/dbConnect";
 import { paginationFields } from "@/constants/paginationFields";
+import { PERMISSIONS } from "@/constants/permission";
+import { checkPermission } from "@/helpers/checkPermission";
 import pick from "@/helpers/pick";
 import { userFilterableFields } from "@/modules/user/user.constants";
 import userServices from "@/modules/user/user.service";
@@ -9,8 +11,7 @@ import sendResponse from "@/shared/sendResponse";
 import { NextRequest } from "next/server";
 
 export const POST = catchAsync(async (request: NextRequest) => {
-  console.log("POST request received at /api/users");
-
+  checkPermission(request, [PERMISSIONS.CREATE_USER]);
   await dbConnect();
 
   const body = await request.json();
@@ -28,18 +29,19 @@ export const POST = catchAsync(async (request: NextRequest) => {
   });
 });
 
-
 export const GET = catchAsync(async (request: NextRequest) => {
+  checkPermission(request, [
+    PERMISSIONS.READ_USER,
+    PERMISSIONS.CREATE_USER,
+    PERMISSIONS.UPDATE_USER,
+  ]);
   await dbConnect();
 
   const searchParams = request.nextUrl.searchParams;
 
-  const filters = pick(Object.fromEntries(searchParams), userFilterableFields);
+  const filters = pick(searchParams, userFilterableFields);
 
-  const paginationOptions = pick(
-    Object.fromEntries(searchParams),
-    paginationFields,
-  );
+  const paginationOptions = pick(searchParams, paginationFields);
 
   const result = await userServices.getAllUsers(filters, paginationOptions);
 
@@ -48,5 +50,6 @@ export const GET = catchAsync(async (request: NextRequest) => {
     success: true,
     message: "Users retrieved successfully",
     data: result.data,
+    meta: result.meta,
   });
 });

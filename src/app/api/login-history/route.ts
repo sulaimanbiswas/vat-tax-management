@@ -18,15 +18,10 @@ export const GET = catchAsync(async (request: NextRequest) => {
   ]);
 
   const searchParams = request.nextUrl.searchParams;
-  const filters = pick(
-    Object.fromEntries(searchParams),
-    loginHistoryFilterableFields,
-  );
 
-  const paginationOptions = pick(
-    Object.fromEntries(searchParams),
-    paginationFields,
-  );
+  const filters = pick(searchParams, loginHistoryFilterableFields);
+
+  const paginationOptions = pick(searchParams, paginationFields);
 
   const finalFilters = { ...filters };
 

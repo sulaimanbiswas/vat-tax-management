@@ -1,8 +1,17 @@
-const pick = <T extends Record<string, any>, K extends keyof T>(
-  obj: T,
+const pick = <K extends string>(
+  obj: Record<string, any> | URLSearchParams,
   keys: K[],
-): Partial<T> => {
-  const finalObj: Partial<T> = {};
+): Partial<Record<K, any>> => {
+  const finalObj: Partial<Record<K, any>> = {};
+
+  if (obj instanceof URLSearchParams) {
+    for (const key of keys) {
+      if (obj.has(key)) {
+        finalObj[key] = obj.get(key);
+      }
+    }
+    return finalObj;
+  }
 
   for (const key of keys) {
     if (obj && Object.hasOwnProperty.call(obj, key)) {
