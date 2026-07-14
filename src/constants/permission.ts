@@ -1,4 +1,5 @@
 export const PERMISSIONS = {
+  // ROLE PERMISSIONS
   CREATE_ROLE: "role:create",
   READ_ROLE: "role:read",
   UPDATE_ROLE: "role:update",
@@ -7,6 +8,7 @@ export const PERMISSIONS = {
   RESTORE_ROLE: "role:restore",
   DELETE_ROLE: "role:delete",
 
+  // USER PERMISSIONS
   CREATE_USER: "user:create",
   READ_USER: "user:read",
   UPDATE_USER: "user:update",
@@ -16,7 +18,12 @@ export const PERMISSIONS = {
   DELETE_USER: "user:delete",
   LOGIN_AS_USER: "user:login_as",
 
-  READ_OWN_LOGIN_HISTORY: "login_history:read_own",
+  // LOGIN HISTORY PERMISSIONS
   READ_ALL_LOGIN_HISTORY: "login_history:read_all",
+  READ_OWN_LOGIN_HISTORY: "login_history:read_own",
   UPDATE_LOGIN_HISTORY: "login_history:update",
+
+  // ACTIVITY LOG PERMISSIONS
+  READ_ALL_ACTIVITY_LOG: "activity_log:read_all",
+  READ_OWN_ACTIVITY_LOG: "activity_log:read_own",
 };

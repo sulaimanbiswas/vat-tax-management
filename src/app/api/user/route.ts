@@ -3,6 +3,7 @@ import { paginationFields } from "@/constants/paginationFields";
 import { PERMISSIONS } from "@/constants/permission";
 import { checkPermission } from "@/helpers/checkPermission";
 import pick from "@/helpers/pick";
+import { withActivityLog } from "@/helpers/withActivityLog";
 import { userFilterableFields } from "@/modules/user/user.constants";
 import userServices from "@/modules/user/user.service";
 import UserValidation from "@/modules/user/user.validation";
@@ -10,24 +11,27 @@ import { catchAsync } from "@/shared/catchAsync";
 import sendResponse from "@/shared/sendResponse";
 import { NextRequest } from "next/server";
 
-export const POST = catchAsync(async (request: NextRequest) => {
-  checkPermission(request, [PERMISSIONS.CREATE_USER]);
-  await dbConnect();
+export const POST = withActivityLog(
+  "CREATE_USER",
+  catchAsync(async (request: NextRequest) => {
+    checkPermission(request, [PERMISSIONS.CREATE_USER]);
+    await dbConnect();
 
-  const body = await request.json();
+    const body = await request.json();
 
-  const validatedData =
-    await UserValidation.createUserZodSchema.parseAsync(body);
+    const validatedData =
+      await UserValidation.createUserZodSchema.parseAsync(body);
 
-  const result = await userServices.createUser(validatedData);
+    const result = await userServices.createUser(validatedData);
 
-  return sendResponse({
-    statusCode: 201,
-    success: true,
-    message: "User created successfully",
-    data: result.data,
-  });
-});
+    return sendResponse({
+      statusCode: 201,
+      success: true,
+      message: "User created successfully",
+      data: result.data,
+    });
+  }),
+);
 
 export const GET = catchAsync(async (request: NextRequest) => {
   checkPermission(request, [

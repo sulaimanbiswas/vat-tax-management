@@ -42,6 +42,8 @@ export const GET = catchAsync(async () => {
 
         PERMISSIONS.READ_ALL_LOGIN_HISTORY,
         PERMISSIONS.UPDATE_LOGIN_HISTORY,
+
+        PERMISSIONS.READ_ALL_ACTIVITY_LOG,
     ];
 
     let superAdminRole = await Role.findOne({ slug: "super-admin" });
