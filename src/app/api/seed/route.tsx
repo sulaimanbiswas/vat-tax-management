@@ -4,9 +4,13 @@ import Role from "@/modules/role/role.model";
 import User from "@/modules/user/user.model";
 import { catchAsync } from "@/shared/catchAsync";
 import sendResponse, { sendErrorResponse } from "@/shared/sendResponse";
+import { NextRequest } from "next/server";
 
-export const GET = catchAsync(async () => {
+export const GET = catchAsync(async (request: NextRequest) => {
     await dbConnect();
+
+    const searchParams = request.nextUrl.searchParams;
+    const reseed = searchParams.get("reseed");
 
     const superAdminEmail = "superadmin@example.com";
     const superAdminPassword = "password";
@@ -14,7 +18,7 @@ export const GET = catchAsync(async () => {
     const isSuperAdminRoleExists = await Role.exists({ slug: "super-admin" });
     const isSuperAdminUserExists = await User.exists({ email: superAdminEmail });
 
-    if (isSuperAdminRoleExists && isSuperAdminUserExists) {
+    if (isSuperAdminRoleExists && isSuperAdminUserExists && reseed !== "true") {
         return sendErrorResponse({
             statusCode: 400,
             success: false,
@@ -62,7 +66,7 @@ export const GET = catchAsync(async () => {
         await superAdminRole.save();
     }
 
-    let superAdminUser = await User.findOne({ email: superAdminEmail });
+    let superAdminUser = await User.findOne({ email: superAdminEmail }).select("-password -refreshToken");
 
     if (!superAdminUser) {
         superAdminUser = await User.create({
@@ -81,6 +85,7 @@ export const GET = catchAsync(async () => {
         superAdminUser.status = "active";
         await superAdminUser.save();
     }
+
 
     return sendResponse({
         statusCode: 200,
