@@ -1,6 +1,3 @@
-import { Button } from "@/components/ui/button";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { AtSignIcon } from "lucide-react";
 import Link from "next/link";
 
 const Login = () => {
