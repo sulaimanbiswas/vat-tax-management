@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { Button } from "@/components/ui/button";
 import { FloatingPaths } from "@/components/ui/floating-paths";
 import { ChevronLeftIcon } from "lucide-react";
@@ -46,6 +47,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                 </Button>
 
                 {children}
+                <AnimatedThemeToggler className="absolute bottom-5 right-5" />
             </div>
         </main>
     );

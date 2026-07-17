@@ -1,9 +1,7 @@
 import z from "zod";
 
-const loginZodSchema = z.object({
-  identifier: z.string({
-    error: "Identifier is required",
-  }),
+export const loginZodSchema = z.object({
+  identifier: z.string().min(1, "Email or Username is required"),
   password: z
     .string({
       error: "Password is required",
@@ -11,11 +9,11 @@ const loginZodSchema = z.object({
     .min(6, "Password must be at least 6 characters long"),
 });
 
-const forgotPasswordZodSchema = z.object({
+export const forgotPasswordZodSchema = z.object({
   email: z.string().email("Please provide a valid email address"),
 });
 
-const resetPasswordZodSchema = z.object({
+export const resetPasswordZodSchema = z.object({
   email: z.string().email("Please provide a valid email address"),
   otp: z.string().length(6, "OTP must be exactly 6 characters"),
   newPassword: z.string().min(6, "Password must be at least 6 characters long"),

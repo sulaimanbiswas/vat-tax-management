@@ -285,7 +285,7 @@ export const AnimatedThemeToggler = ({
           const isActive = currentTheme === key;
 
           return (
-            <button
+            <Button
               aria-label={label}
               className="relative h-6 w-6 rounded-full"
               key={key}
@@ -305,7 +305,7 @@ export const AnimatedThemeToggler = ({
                   isActive ? "text-foreground" : "text-muted-foreground"
                 )}
               />
-            </button>
+            </Button>
           );
         })}
       </div>
