@@ -40,14 +40,14 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                     <div className="absolute top-0 right-0 h-320 w-60 -translate-y-87.5 rounded-full bg-[radial-gradient(50%_50%_at_50%_50%,--theme(--color-foreground/.04)_0,--theme(--color-foreground/.01)_80%,transparent_100%)]" />
                 </div>
                 <Button className="absolute top-7 left-5" variant="ghost">
-                    <Link className="flex items-center gap-2" href="/">
+                    <Link className="flex items-center gap-1" href="/">
                         <ChevronLeftIcon data-icon="inline-start" />
                         Home
                     </Link>
                 </Button>
 
                 {children}
-                <AnimatedThemeToggler className="absolute bottom-5 right-5" />
+                <AnimatedThemeToggler mode="switch" className="absolute bottom-5 right-5" />
             </div>
         </main>
     );

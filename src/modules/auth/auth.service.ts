@@ -3,7 +3,7 @@ import { ILoginPayload } from "./auth.interface";
 import bcrypt from "bcryptjs";
 import { ApiError } from "@/errors/api-error";
 import ENV from "@/config/env";
-import jwt from "jsonwebtoken";
+import jwt, { JwtPayload } from "jsonwebtoken";
 import User from "../user/user.model";
 import {
   userDefaultPopulateFields,
@@ -27,7 +27,7 @@ const loginUser = async (payload: ILoginPayload, trackingInfo: any) => {
       email: identifier,
       action: "login",
       ...trackingInfo,
-      status: "failed",
+      status: "failure",
     });
     throw new ApiError(403, "Invalid credentials");
   }
@@ -40,7 +40,7 @@ const loginUser = async (payload: ILoginPayload, trackingInfo: any) => {
       email: user.email,
       action: "login",
       ...trackingInfo,
-      status: "failed",
+      status: "failure",
     });
     throw new ApiError(403, "Invalid credentials");
   }
@@ -203,12 +203,58 @@ const resetPassword = async (payload: any) => {
   return null;
 };
 
+const refreshToken = async (refreshToken: string) => {
+  let decoded: JwtPayload;
+
+  try {
+    decoded = jwt.verify(
+      refreshToken,
+      ENV.JWT_REFRESH_TOKEN_SECRET!,
+    ) as JwtPayload;
+  } catch (error) {
+    throw new ApiError(
+      401,
+      "Invalid or expired refresh token. Please login again.",
+    );
+  }
+
+  const user = await User.findById(decoded.userId);
+
+  if (!user) {
+    throw new ApiError(404, "User does not exist.");
+  }
+
+  if (user.refreshToken !== refreshToken) {
+    throw new ApiError(
+      401,
+      "Refresh token does not match. Please login again.",
+    );
+  }
+
+  const jwtPayload = {
+    userId: (user as any)._id,
+    email: user.email,
+    role: user.role,
+  };
+
+  const accessExpiresIn = Number(ENV.JWT_ACCESS_TOKEN_EXPIRES_IN) || 900;
+
+  const accessToken = jwt.sign(jwtPayload, ENV.JWT_ACCESS_TOKEN_SECRET!, {
+    expiresIn: accessExpiresIn,
+  });
+
+  return {
+    accessToken,
+  };
+};
+
 const authServices = {
   loginUser,
   logoutUser,
   getMe,
   forgotPassword,
   resetPassword,
+  refreshToken,
 };
 
 export default authServices;

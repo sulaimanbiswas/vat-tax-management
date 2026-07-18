@@ -3,25 +3,28 @@
 import { useForm } from "@tanstack/react-form";
 import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { AtSignIcon, LockIcon } from "lucide-react";
+import { Eye, EyeClosed, Loader, LockKeyhole, LogIn, User } from "lucide-react";
 import { loginZodSchema } from "@/modules/auth/auth.validation";
-import { toast } from "sonner";
 import { Field, FieldGroup, FieldLabel, FieldError } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
+import { useState } from "react";
+import { useAuth } from "@/context/auth-context";
 
 const LoginForm = () => {
+    const [showPassword, setShowPassword] = useState<boolean>(false);
+    const { login, loading } = useAuth();
     const form = useForm({
         defaultValues: {
-            identifier: "",
-            password: "",
+            identifier: "superadmin@example.com",
+            password: "password",
         },
         validators: {
             onSubmit: loginZodSchema,
         },
         onSubmit: async ({ value }) => {
-            toast.success("Login submitted successfully", {
-                description: value.identifier,
-                position: "bottom-right",
+            await login({
+                identifier: value.identifier,
+                password: value.password,
             });
         },
     });
@@ -59,7 +62,7 @@ const LoginForm = () => {
                                         autoComplete="off"
                                     />
                                     <InputGroupAddon align="inline-start">
-                                        <AtSignIcon size={16} />
+                                        <User size={16} />
                                     </InputGroupAddon>
                                 </InputGroup>
                                 {isInvalid && (
@@ -88,26 +91,39 @@ const LoginForm = () => {
                                         onBlur={field.handleBlur}
                                         onChange={(e) => field.handleChange(e.target.value)}
                                         placeholder="••••••••"
-                                        type="password"
+                                        type={showPassword ? "text" : "password"}
                                         aria-invalid={isInvalid}
                                     />
                                     <InputGroupAddon align="inline-start">
-                                        <LockIcon size={16} />
+                                        <LockKeyhole />
+                                    </InputGroupAddon>
+                                    <InputGroupAddon align="inline-end">
+                                        {showPassword ? (
+                                            <EyeClosed size={16} className="cursor-pointer" onClick={() => setShowPassword(!showPassword)} />
+                                        ) : (
+                                            <Eye size={16} className="cursor-pointer" onClick={() => setShowPassword(!showPassword)} />
+                                        )}
                                     </InputGroupAddon>
                                 </InputGroup>
                                 {isInvalid && (
                                     <FieldError errors={field.state.meta.errors} />
                                 )}
                             </Field>
-
-
                         );
                     }}
                 </form.Field>
 
                 <Field orientation="horizontal">
-                    <Button type="submit" form="login-form" variant="default" className="w-full">
-                        Submit
+                    <Button type="submit" form="login-form" variant="default" className="w-full" disabled={loading}>
+                        {loading ? <>
+                            <Loader className="animate-spin" />
+                            <span>Submitting...</span>
+                        </> :
+                            <>
+                                <LogIn />
+                                <span>Login</span>
+                            </>
+                        }
                     </Button>
                 </Field>
             </FieldGroup>
