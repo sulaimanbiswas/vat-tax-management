@@ -1,16 +1,21 @@
 import Link from "next/link";
 import LoginForm from "./login-form";
 
+export const metadata = {
+    title: "Login",
+    description: "Login to your account",
+};
+
 const Login = () => {
     return (
         <div className="mx-auto space-y-4 sm:w-sm">
             {/* <Logo className="h-4.5 lg:hidden" /> */}
             <div className="flex flex-col space-y-1">
                 <h1 className="font-bold text-2xl tracking-wide">
-                    Sign In or Join Now!
+                    Login to your account
                 </h1>
                 <p className="text-base text-muted-foreground">
-                    login or create your account.
+                    Enter your login details below to access your account.
                 </p>
             </div>
             <LoginForm />

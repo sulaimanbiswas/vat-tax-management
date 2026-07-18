@@ -128,6 +128,13 @@ const LoginForm = () => {
                 </Field>
             </FieldGroup>
 
+            {/* forgot password link */}
+            <div className="mt-4 text-sm text-muted-foreground text-center">
+                <a href="/forgot-password" className="text-primary hover:underline">
+                    Forgot your password?
+                </a>
+            </div>
+
         </form>
     );
 };
