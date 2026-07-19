@@ -1,10 +1,16 @@
+interface IRole {
+  _id: string;
+  name: string;
+  permissions: string[];
+}
+
 export interface IUser {
   _id: string;
   name: string;
   username: string;
   email: string;
   phone: string;
-  role: string;
+  role: IRole;
   type: "admin" | "staff" | "doctor";
 }
 

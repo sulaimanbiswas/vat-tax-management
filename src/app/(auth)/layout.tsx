@@ -4,7 +4,6 @@ import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { Button } from "@/components/ui/button";
 import { FloatingPaths } from "@/components/ui/floating-paths";
 import { ChevronLeftIcon } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
