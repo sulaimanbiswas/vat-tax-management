@@ -1,4 +1,4 @@
-import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
+// import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { Button } from "@/components/ui/button";
 import {
   Stethoscope,
@@ -29,7 +29,7 @@ const Page = () => {
             <a href="#features" className="text-gray-600 dark:text-gray-300 hover:text-green-600 transition">Features</a>
             <a href="#pricing" className="text-gray-600 dark:text-gray-300 hover:text-green-600 transition">Pricing</a>
             <a href="#contact" className="text-gray-600 dark:text-gray-300 hover:text-green-600 transition">Contact</a>
-            <AnimatedThemeToggler mode="switch" />
+            {/* <AnimatedThemeToggler mode="switch" /> */}
             <Link href="/login">
               <Button className="bg-green-600 hover:bg-green-700">Get Started</Button>
             </Link>

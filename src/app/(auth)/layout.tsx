@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
+// import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { Button } from "@/components/ui/button";
 import { FloatingPaths } from "@/components/ui/floating-paths";
 import { ChevronLeftIcon } from "lucide-react";
@@ -18,7 +18,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                     </Link>
                 </Button>
                 {children}
-                <AnimatedThemeToggler mode="switch" className="absolute bottom-5 right-5" fromCenter />
+                {/* <AnimatedThemeToggler mode="switch" className="absolute bottom-5 right-5" fromCenter /> */}
             </div>
             <div className="relative hidden h-full flex-col border-r bg-secondary p-10 lg:flex dark:bg-secondary/20">
                 <div className="absolute inset-0 bg-linear-to-b from-transparent via-transparent to-background" />
