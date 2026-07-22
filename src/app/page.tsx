@@ -9,7 +9,7 @@ import {
   Shield,
   Sparkles,
   ArrowRight,
-  Check
+  Check,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -26,12 +26,29 @@ const Page = () => {
             </span>
           </div>
           <div className="flex items-center gap-6">
-            <a href="#features" className="text-gray-600 dark:text-gray-300 hover:text-green-600 transition">Features</a>
-            <a href="#pricing" className="text-gray-600 dark:text-gray-300 hover:text-green-600 transition">Pricing</a>
-            <a href="#contact" className="text-gray-600 dark:text-gray-300 hover:text-green-600 transition">Contact</a>
+            <a
+              href="#features"
+              className="text-gray-600 dark:text-gray-300 hover:text-green-600 transition"
+            >
+              Features
+            </a>
+            <a
+              href="#pricing"
+              className="text-gray-600 dark:text-gray-300 hover:text-green-600 transition"
+            >
+              Pricing
+            </a>
+            <a
+              href="#contact"
+              className="text-gray-600 dark:text-gray-300 hover:text-green-600 transition"
+            >
+              Contact
+            </a>
             {/* <AnimatedThemeToggler mode="switch" /> */}
             <Link href="/login">
-              <Button className="bg-green-600 hover:bg-green-700">Get Started</Button>
+              <Button className="bg-green-600 hover:bg-green-700">
+                Get Started
+              </Button>
             </Link>
           </div>
         </div>
@@ -53,11 +70,14 @@ const Page = () => {
               </span>
             </h1>
             <p className="text-xl text-gray-600 dark:text-gray-300">
-              Streamline patient management, appointments, prescriptions, and billing
-              in one intelligent platform designed for homeopaths.
+              Streamline patient management, appointments, prescriptions, and
+              billing in one intelligent platform designed for homeopaths.
             </p>
             <div className="flex gap-4">
-              <Button size="lg" className="bg-green-600 hover:bg-green-700 group">
+              <Button
+                size="lg"
+                className="bg-green-600 hover:bg-green-700 group"
+              >
                 Start Free Trial
                 <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition" />
               </Button>
@@ -68,15 +88,21 @@ const Page = () => {
             <div className="flex items-center gap-8 pt-4">
               <div>
                 <div className="text-3xl font-bold text-green-600">10K+</div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">Active Practitioners</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">
+                  Active Practitioners
+                </div>
               </div>
               <div>
                 <div className="text-3xl font-bold text-green-600">500K+</div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">Patients Managed</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">
+                  Patients Managed
+                </div>
               </div>
               <div>
                 <div className="text-3xl font-bold text-green-600">99.9%</div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">Uptime</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">
+                  Uptime
+                </div>
               </div>
             </div>
           </div>
@@ -87,22 +113,30 @@ const Page = () => {
                 <div className="flex items-center gap-3 p-4 bg-green-50 dark:bg-green-900/20 rounded-xl">
                   <Calendar className="w-6 h-6 text-green-600" />
                   <div>
-                    <div className="font-semibold">Today&lsquo;s Appointments</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400">12 patients scheduled</div>
+                    <div className="font-semibold">
+                      Today&lsquo;s Appointments
+                    </div>
+                    <div className="text-sm text-gray-600 dark:text-gray-400">
+                      12 patients scheduled
+                    </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
                   <Users className="w-6 h-6 text-blue-600" />
                   <div>
                     <div className="font-semibold">Active Patients</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400">248 in your database</div>
+                    <div className="text-sm text-gray-600 dark:text-gray-400">
+                      248 in your database
+                    </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 p-4 bg-purple-50 dark:bg-purple-900/20 rounded-xl">
                   <FileText className="w-6 h-6 text-purple-600" />
                   <div>
                     <div className="font-semibold">Prescriptions</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400">8 ready to review</div>
+                    <div className="text-sm text-gray-600 dark:text-gray-400">
+                      8 ready to review
+                    </div>
                   </div>
                 </div>
               </div>
@@ -120,7 +154,8 @@ const Page = () => {
               <span className="text-green-600">One Platform</span>
             </h2>
             <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-              Comprehensive tools designed specifically for homeopathy practitioners
+              Comprehensive tools designed specifically for homeopathy
+              practitioners
             </p>
           </div>
 
@@ -131,7 +166,8 @@ const Page = () => {
               </div>
               <h3 className="text-xl font-bold mb-3">Patient Management</h3>
               <p className="text-gray-600 dark:text-gray-300 mb-4">
-                Complete patient records, medical history, case taking forms, and follow-up tracking all in one place.
+                Complete patient records, medical history, case taking forms,
+                and follow-up tracking all in one place.
               </p>
               <ul className="space-y-2">
                 <li className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
@@ -155,7 +191,8 @@ const Page = () => {
               </div>
               <h3 className="text-xl font-bold mb-3">Smart Scheduling</h3>
               <p className="text-gray-600 dark:text-gray-300 mb-4">
-                Intelligent appointment booking with automated reminders and conflict detection.
+                Intelligent appointment booking with automated reminders and
+                conflict detection.
               </p>
               <ul className="space-y-2">
                 <li className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
@@ -179,7 +216,8 @@ const Page = () => {
               </div>
               <h3 className="text-xl font-bold mb-3">Digital Prescriptions</h3>
               <p className="text-gray-600 dark:text-gray-300 mb-4">
-                Create, manage, and track prescriptions with integrated remedy database.
+                Create, manage, and track prescriptions with integrated remedy
+                database.
               </p>
               <ul className="space-y-2">
                 <li className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
@@ -191,7 +229,6 @@ const Page = () => {
                   E-prescription templates
                 </li>
                 <li className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-
                   <Check className="w-4 h-4 text-purple-600" />
                   Dosage tracking
                 </li>
@@ -204,7 +241,8 @@ const Page = () => {
               </div>
               <h3 className="text-xl font-bold mb-3">Analytics & Reports</h3>
               <p className="text-gray-600 dark:text-gray-300 mb-4">
-                Comprehensive insights into your practice with detailed analytics and custom reports.
+                Comprehensive insights into your practice with detailed
+                analytics and custom reports.
               </p>
               <ul className="space-y-2">
                 <li className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
@@ -228,7 +266,8 @@ const Page = () => {
               </div>
               <h3 className="text-xl font-bold mb-3">Secure & Compliant</h3>
               <p className="text-gray-600 dark:text-gray-300 mb-4">
-                HIPAA-compliant data storage with bank-level encryption and security.
+                HIPAA-compliant data storage with bank-level encryption and
+                security.
               </p>
               <ul className="space-y-2">
                 <li className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
@@ -252,7 +291,8 @@ const Page = () => {
               </div>
               <h3 className="text-xl font-bold mb-3">AI-Powered Insights</h3>
               <p className="text-gray-600 dark:text-gray-300 mb-4">
-                Intelligent suggestions for remedies based on symptoms and patient history.
+                Intelligent suggestions for remedies based on symptoms and
+                patient history.
               </p>
               <ul className="space-y-2">
                 <li className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
@@ -294,7 +334,8 @@ const Page = () => {
                 </div>
                 <h3 className="text-2xl font-bold mb-3">Sign Up</h3>
                 <p className="text-gray-600 dark:text-gray-300">
-                  Create your account in under 2 minutes. No credit card required for trial.
+                  Create your account in under 2 minutes. No credit card
+                  required for trial.
                 </p>
               </div>
               <div className="hidden md:block absolute top-10 left-full w-full h-0.5 bg-linear-to-r from-green-500 to-teal-500 -translate-x-1/2"></div>
@@ -307,7 +348,8 @@ const Page = () => {
                 </div>
                 <h3 className="text-2xl font-bold mb-3">Customize</h3>
                 <p className="text-gray-600 dark:text-gray-300">
-                  Set up your clinic details, preferences, and import existing patient data.
+                  Set up your clinic details, preferences, and import existing
+                  patient data.
                 </p>
               </div>
               <div className="hidden md:block absolute top-10 left-full w-full h-0.5 bg-linear-to-r from-green-500 to-teal-500 -translate-x-1/2"></div>
@@ -320,7 +362,8 @@ const Page = () => {
                 </div>
                 <h3 className="text-2xl font-bold mb-3">Start Practicing</h3>
                 <p className="text-gray-600 dark:text-gray-300">
-                  Begin managing appointments, patients, and prescriptions instantly.
+                  Begin managing appointments, patients, and prescriptions
+                  instantly.
                 </p>
               </div>
             </div>
@@ -345,11 +388,15 @@ const Page = () => {
             <div className="p-8 rounded-2xl bg-linear-to-br from-green-50 to-teal-50 dark:from-gray-700 dark:to-gray-800 border border-gray-200 dark:border-gray-600">
               <div className="flex items-center gap-1 mb-4">
                 {[...Array(5)].map((_, i) => (
-                  <span key={i} className="text-yellow-400 text-xl">★</span>
+                  <span key={i} className="text-yellow-400 text-xl">
+                    ★
+                  </span>
                 ))}
               </div>
               <p className="text-gray-700 dark:text-gray-300 mb-6">
-                HomeoFlow has transformed my practice. The patient management system is intuitive and the AI recommendations are incredibly helpful!
+                HomeoFlow has transformed my practice. The patient management
+                system is intuitive and the AI recommendations are incredibly
+                helpful!
               </p>
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center text-white font-bold">
@@ -357,7 +404,9 @@ const Page = () => {
                 </div>
                 <div>
                   <div className="font-semibold">Dr. Rajesh Kumar</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">Mumbai, India</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400">
+                    Mumbai, India
+                  </div>
                 </div>
               </div>
             </div>
@@ -365,11 +414,14 @@ const Page = () => {
             <div className="p-8 rounded-2xl bg-linear-to-br from-blue-50 to-purple-50 dark:from-gray-700 dark:to-gray-800 border border-gray-200 dark:border-gray-600">
               <div className="flex items-center gap-1 mb-4">
                 {[...Array(5)].map((_, i) => (
-                  <span key={i} className="text-yellow-400 text-xl">★</span>
+                  <span key={i} className="text-yellow-400 text-xl">
+                    ★
+                  </span>
                 ))}
               </div>
               <p className="text-gray-700 dark:text-gray-300 mb-6">
-                The appointment scheduling and reminder system has reduced no-shows by 80%. My patients love the convenience!
+                The appointment scheduling and reminder system has reduced
+                no-shows by 80%. My patients love the convenience!
               </p>
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
@@ -377,7 +429,9 @@ const Page = () => {
                 </div>
                 <div>
                   <div className="font-semibold">Dr. Sarah Thompson</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">London, UK</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400">
+                    London, UK
+                  </div>
                 </div>
               </div>
             </div>
@@ -385,11 +439,14 @@ const Page = () => {
             <div className="p-8 rounded-2xl bg-linear-to-br from-purple-50 to-pink-50 dark:from-gray-700 dark:to-gray-800 border border-gray-200 dark:border-gray-600">
               <div className="flex items-center gap-1 mb-4">
                 {[...Array(5)].map((_, i) => (
-                  <span key={i} className="text-yellow-400 text-xl">★</span>
+                  <span key={i} className="text-yellow-400 text-xl">
+                    ★
+                  </span>
                 ))}
               </div>
               <p className="text-gray-700 dark:text-gray-300 mb-6">
-                Best investment for my clinic. The analytics help me understand my practice better and make data-driven decisions.
+                Best investment for my clinic. The analytics help me understand
+                my practice better and make data-driven decisions.
               </p>
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 bg-purple-600 rounded-full flex items-center justify-center text-white font-bold">
@@ -397,7 +454,9 @@ const Page = () => {
                 </div>
                 <div>
                   <div className="font-semibold">Dr. Anita Patel</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">Toronto, Canada</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400">
+                    Toronto, Canada
+                  </div>
                 </div>
               </div>
             </div>
@@ -406,7 +465,10 @@ const Page = () => {
       </section>
 
       {/* Pricing Section */}
-      <section id="pricing" className="py-20 bg-linear-to-b from-green-50 to-white dark:from-gray-900 dark:to-gray-800">
+      <section
+        id="pricing"
+        className="py-20 bg-linear-to-b from-green-50 to-white dark:from-gray-900 dark:to-gray-800"
+      >
         <div className="container max-w-7xl mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold mb-4">
@@ -422,32 +484,46 @@ const Page = () => {
             {/* Starter Plan */}
             <div className="p-8 rounded-2xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:shadow-xl transition">
               <h3 className="text-2xl font-bold mb-2">Starter</h3>
-              <p className="text-gray-600 dark:text-gray-400 mb-6">Perfect for solo practitioners</p>
+              <p className="text-gray-600 dark:text-gray-400 mb-6">
+                Perfect for solo practitioners
+              </p>
               <div className="mb-6">
                 <span className="text-5xl font-bold">$29</span>
                 <span className="text-gray-600 dark:text-gray-400">/month</span>
               </div>
-              <Button className="w-full mb-6" variant="outline">Start Free Trial</Button>
+              <Button className="w-full mb-6" variant="outline">
+                Start Free Trial
+              </Button>
               <ul className="space-y-3">
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">Up to 100 patients</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    Up to 100 patients
+                  </span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">Digital prescriptions</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    Digital prescriptions
+                  </span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">Appointment scheduling</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    Appointment scheduling
+                  </span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">Basic reports</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    Basic reports
+                  </span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">Email support</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    Email support
+                  </span>
                 </li>
               </ul>
             </div>
@@ -458,40 +534,58 @@ const Page = () => {
                 Most Popular
               </div>
               <h3 className="text-2xl font-bold mb-2">Professional</h3>
-              <p className="text-gray-600 dark:text-gray-400 mb-6">For growing practices</p>
+              <p className="text-gray-600 dark:text-gray-400 mb-6">
+                For growing practices
+              </p>
               <div className="mb-6">
                 <span className="text-5xl font-bold">$79</span>
                 <span className="text-gray-600 dark:text-gray-400">/month</span>
               </div>
-              <Button className="w-full mb-6 bg-green-600 hover:bg-green-700">Start Free Trial</Button>
+              <Button className="w-full mb-6 bg-green-600 hover:bg-green-700">
+                Start Free Trial
+              </Button>
               <ul className="space-y-3">
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">Unlimited patients</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    Unlimited patients
+                  </span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">AI-powered recommendations</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    AI-powered recommendations
+                  </span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">Advanced analytics</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    Advanced analytics
+                  </span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">SMS & email reminders</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    SMS & email reminders
+                  </span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">Online booking portal</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    Online booking portal
+                  </span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">Priority support</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    Priority support
+                  </span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">Multi-device access</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    Multi-device access
+                  </span>
                 </li>
               </ul>
             </div>
@@ -499,44 +593,64 @@ const Page = () => {
             {/* Enterprise Plan */}
             <div className="p-8 rounded-2xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:shadow-xl transition">
               <h3 className="text-2xl font-bold mb-2">Enterprise</h3>
-              <p className="text-gray-600 dark:text-gray-400 mb-6">For clinics & hospitals</p>
+              <p className="text-gray-600 dark:text-gray-400 mb-6">
+                For clinics & hospitals
+              </p>
               <div className="mb-6">
                 <span className="text-5xl font-bold">$199</span>
                 <span className="text-gray-600 dark:text-gray-400">/month</span>
               </div>
-              <Button className="w-full mb-6" variant="outline">Contact Sales</Button>
+              <Button className="w-full mb-6" variant="outline">
+                Contact Sales
+              </Button>
               <ul className="space-y-3">
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">Everything in Professional</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    Everything in Professional
+                  </span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">Multi-practitioner support</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    Multi-practitioner support
+                  </span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">Custom integrations</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    Custom integrations
+                  </span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">Dedicated account manager</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    Dedicated account manager
+                  </span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">Custom branding</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    Custom branding
+                  </span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">API access</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    API access
+                  </span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">24/7 phone support</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    24/7 phone support
+                  </span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Check className="w-5 h-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 dark:text-gray-300">On-premise deployment</span>
+                  <span className="text-gray-700 dark:text-gray-300">
+                    On-premise deployment
+                  </span>
                 </li>
               </ul>
             </div>
@@ -544,7 +658,11 @@ const Page = () => {
 
           <div className="text-center mt-12">
             <p className="text-gray-600 dark:text-gray-400">
-              All plans include a <span className="font-semibold text-green-600">14-day free trial</span>. No credit card required.
+              All plans include a{" "}
+              <span className="font-semibold text-green-600">
+                14-day free trial
+              </span>
+              . No credit card required.
             </p>
           </div>
         </div>
@@ -555,8 +673,7 @@ const Page = () => {
         <div className="container  mx-auto px-4 max-w-4xl">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold mb-4">
-              Frequently Asked{" "}
-              <span className="text-green-600">Questions</span>
+              Frequently Asked <span className="text-green-600">Questions</span>
             </h2>
             <p className="text-xl text-gray-600 dark:text-gray-300">
               Everything you need to know about HomeoFlow
@@ -565,44 +682,69 @@ const Page = () => {
 
           <div className="space-y-6">
             <div className="p-6 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-green-500 transition">
-              <h3 className="text-xl font-semibold mb-3">Is my patient data secure?</h3>
+              <h3 className="text-xl font-semibold mb-3">
+                Is my patient data secure?
+              </h3>
               <p className="text-gray-600 dark:text-gray-300">
-                Absolutely. We use bank-levelencryption (AES-256) and are fully HIPAA compliant. Your data is encrypted both in transit and at rest, with regular security audits and automatic backups.
+                Absolutely. We use bank-levelencryption (AES-256) and are fully
+                HIPAA compliant. Your data is encrypted both in transit and at
+                rest, with regular security audits and automatic backups.
               </p>
             </div>
 
             <div className="p-6 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-green-500 transition">
-              <h3 className="text-xl font-semibold mb-3">Can I import my existing patient data?</h3>
+              <h3 className="text-xl font-semibold mb-3">
+                Can I import my existing patient data?
+              </h3>
               <p className="text-gray-600 dark:text-gray-300">
-                Yes! We support data import from Excel, CSV, and most popular clinic management systems. Our team will help you migrate your data seamlessly during onboarding.
+                Yes! We support data import from Excel, CSV, and most popular
+                clinic management systems. Our team will help you migrate your
+                data seamlessly during onboarding.
               </p>
             </div>
 
             <div className="p-6 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-green-500 transition">
-              <h3 className="text-xl font-semibold mb-3">Do I need to install any software?</h3>
+              <h3 className="text-xl font-semibold mb-3">
+                Do I need to install any software?
+              </h3>
               <p className="text-gray-600 dark:text-gray-300">
-                No installation needed! HomeoFlow is a cloud-based solution accessible from any device with a web browser. We also offer mobile apps for iOS and Android.
+                No installation needed! HomeoFlow is a cloud-based solution
+                accessible from any device with a web browser. We also offer
+                mobile apps for iOS and Android.
               </p>
             </div>
 
             <div className="p-6 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-green-500 transition">
-              <h3 className="text-xl font-semibold mb-3">What happens after the free trial?</h3>
+              <h3 className="text-xl font-semibold mb-3">
+                What happens after the free trial?
+              </h3>
               <p className="text-gray-600 dark:text-gray-300">
-                After your 14-day trial, you can choose to upgrade to a paid plan. If you don&lsquo;t upgrade, your account will be paused but your data will be safely stored for 90 days.
+                After your 14-day trial, you can choose to upgrade to a paid
+                plan. If you don&lsquo;t upgrade, your account will be paused
+                but your data will be safely stored for 90 days.
               </p>
             </div>
 
             <div className="p-6 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-green-500 transition">
-              <h3 className="text-xl font-semibold mb-3">Can I cancel anytime?</h3>
+              <h3 className="text-xl font-semibold mb-3">
+                Can I cancel anytime?
+              </h3>
               <p className="text-gray-600 dark:text-gray-300">
-                Yes, you can cancel your subscription at any time with no penalties. You&lsquo;ll continue to have access until the end of your billing period, and you can export all your data.
+                Yes, you can cancel your subscription at any time with no
+                penalties. You&lsquo;ll continue to have access until the end of
+                your billing period, and you can export all your data.
               </p>
             </div>
 
             <div className="p-6 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-green-500 transition">
-              <h3 className="text-xl font-semibold mb-3">Do you offer training and support?</h3>
+              <h3 className="text-xl font-semibold mb-3">
+                Do you offer training and support?
+              </h3>
               <p className="text-gray-600 dark:text-gray-300">
-                Absolutely! We provide comprehensive onboarding, video tutorials, documentation, and email support for all plans. Professional and Enterprise plans get priority and phone support.
+                Absolutely! We provide comprehensive onboarding, video
+                tutorials, documentation, and email support for all plans.
+                Professional and Enterprise plans get priority and phone
+                support.
               </p>
             </div>
           </div>
@@ -627,8 +769,7 @@ const Page = () => {
             </div>
             <div>
               <div className="text-5xl font-bold mb-2">99.9%</div>
-              <div className="text-green-100">
-                Uptime Guarantee</div>
+              <div className="text-green-100">Uptime Guarantee</div>
             </div>
           </div>
         </div>
@@ -660,17 +801,23 @@ const Page = () => {
               "Microsoft Teams",
               "QuickBooks",
               "Wave",
-              "Square"
+              "Square",
             ].map((tool, i) => (
-              <div key={i} className="p-6 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-green-500 transition hover:shadow-lg flex items-center justify-center text-center">
-                <span className="font-semibold text-gray-700 dark:text-gray-300">{tool}</span>
+              <div
+                key={i}
+                className="p-6 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-green-500 transition hover:shadow-lg flex items-center justify-center text-center"
+              >
+                <span className="font-semibold text-gray-700 dark:text-gray-300">
+                  {tool}
+                </span>
               </div>
             ))}
           </div>
 
           <div className="text-center mt-12">
             <p className="text-gray-600 dark:text-gray-300 mb-4">
-              Don&lsquo;t see your tool? We&lsquo;re constantly adding new integrations.
+              Don&lsquo;t see your tool? We&lsquo;re constantly adding new
+              integrations.
             </p>
             <Button variant="outline">Request Integration</Button>
           </div>
@@ -682,8 +829,7 @@ const Page = () => {
         <div className="container max-w-7xl mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold mb-4">
-              Latest Resources &{" "}
-              <span className="text-green-600">Tips</span>
+              Latest Resources & <span className="text-green-600">Tips</span>
             </h2>
             <p className="text-xl text-gray-600 dark:text-gray-300">
               Learn from homeopathy experts and industry leaders
@@ -696,23 +842,28 @@ const Page = () => {
                 title: "10 Ways to Improve Patient Retention",
                 category: "Practice Management",
                 date: "Jul 15, 2026",
-                image: "bg-green-500"
+                image: "bg-green-500",
               },
               {
                 title: "Digital Transformation in Homeopathy",
                 category: "Technology",
                 date: "Jul 12, 2026",
-                image: "bg-blue-500"
+                image: "bg-blue-500",
               },
               {
                 title: "Complete Guide to Case Taking",
                 category: "Clinical",
                 date: "Jul 10, 2026",
-                image: "bg-purple-500"
-              }
+                image: "bg-purple-500",
+              },
             ].map((article, i) => (
-              <div key={i} className="rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-700 hover:shadow-xl transition group cursor-pointer">
-                <div className={`h-48 ${article.image} opacity-90 group-hover:opacity-100 transition`}></div>
+              <div
+                key={i}
+                className="rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-700 hover:shadow-xl transition group cursor-pointer"
+              >
+                <div
+                  className={`h-48 ${article.image} opacity-90 group-hover:opacity-100 transition`}
+                ></div>
                 <div className="p-6">
                   <span className="text-sm font-semibold text-green-600 dark:text-green-400">
                     {article.category}
@@ -744,8 +895,7 @@ const Page = () => {
         <div className="container max-w-7xl mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold mb-4">
-              Why Choose{" "}
-              <span className="text-green-600">HomeoFlow?</span>
+              Why Choose <span className="text-green-600">HomeoFlow?</span>
             </h2>
             <p className="text-xl text-gray-600 dark:text-gray-300">
               See how we compare to other solutions
@@ -763,8 +913,12 @@ const Page = () => {
                       HomeoFlow
                     </div>
                   </th>
-                  <th className="text-center py-4 px-6 font-bold">Competitor A</th>
-                  <th className="text-center py-4 px-6 font-bold">Competitor B</th>
+                  <th className="text-center py-4 px-6 font-bold">
+                    Competitor A
+                  </th>
+                  <th className="text-center py-4 px-6 font-bold">
+                    Competitor B
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -890,7 +1044,9 @@ const Page = () => {
                 </tr>
                 <tr className="hover:bg-green-50 dark:hover:bg-gray-700/50 transition">
                   <td className="py-4 px-6 font-semibold">Starting Price</td>
-                  <td className="text-center py-4 px-6 font-bold text-green-600">$29/mo</td>
+                  <td className="text-center py-4 px-6 font-bold text-green-600">
+                    $29/mo
+                  </td>
                   <td className="text-center py-4 px-6">$49/mo</td>
                   <td className="text-center py-4 px-6">$99/mo</td>
                 </tr>
@@ -906,39 +1062,50 @@ const Page = () => {
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
               <h2 className="text-4xl font-bold mb-6">
-                Enterprise-Grade{" "}
-                <span className="text-blue-200">Security</span>
+                Enterprise-Grade <span className="text-blue-200">Security</span>
               </h2>
               <p className="text-xl text-blue-100 mb-8">
-                Your patient data is protected with industry-leading security measures and compliance standards.
+                Your patient data is protected with industry-leading security
+                measures and compliance standards.
               </p>
               <div className="space-y-4">
                 <div className="flex items-start gap-4">
                   <Shield className="w-6 h-6 text-blue-200 shrink-0 mt-1" />
                   <div>
-                    <h3 className="font-semibold mb-1">End-to-End Encryption</h3>
-                    <p className="text-blue-100 text-sm">AES-256 encryption for all data in transit and at rest</p>
+                    <h3 className="font-semibold mb-1">
+                      End-to-End Encryption
+                    </h3>
+                    <p className="text-blue-100 text-sm">
+                      AES-256 encryption for all data in transit and at rest
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
                   <Shield className="w-6 h-6 text-blue-200 shrink-0 mt-1" />
                   <div>
                     <h3 className="font-semibold mb-1">HIPAA Compliant</h3>
-                    <p className="text-blue-100 text-sm">Full compliance with Healthcare Insurance Portability and Accountability Act</p>
+                    <p className="text-blue-100 text-sm">
+                      Full compliance with Healthcare Insurance Portability and
+                      Accountability Act
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
                   <Shield className="w-6 h-6 text-blue-200 shrink-0 mt-1" />
                   <div>
                     <h3 className="font-semibold mb-1">Regular Audits</h3>
-                    <p className="text-blue-100 text-sm">Third-party security audits and penetration testing</p>
+                    <p className="text-blue-100 text-sm">
+                      Third-party security audits and penetration testing
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
                   <Shield className="w-6 h-6 text-blue-200 shrink-0 mt-1" />
                   <div>
                     <h3 className="font-semibold mb-1">Automatic Backups</h3>
-                    <p className="text-blue-100 text-sm">Daily automated backups with 30-day retention</p>
+                    <p className="text-blue-100 text-sm">
+                      Daily automated backups with 30-day retention
+                    </p>
                   </div>
                 </div>
               </div>
@@ -950,7 +1117,9 @@ const Page = () => {
                   <div className="text-blue-200">Uptime SLA</div>
                 </div>
                 <div className="border-t border-blue-500/50 pt-6">
-                  <h4 className="font-semibold mb-4">Compliance Certifications</h4>
+                  <h4 className="font-semibold mb-4">
+                    Compliance Certifications
+                  </h4>
                   <div className="space-y-3">
                     <div className="flex items-center gap-3">
                       <Check className="w-5 h-5 text-blue-200" />
@@ -984,14 +1153,22 @@ const Page = () => {
               Ready to Transform Your Practice?
             </h2>
             <p className="text-xl text-green-100 mb-8">
-              Join thousands of homeopaths already using HomeoFlow to streamline their practice and improve patient care.
+              Join thousands of homeopaths already using HomeoFlow to streamline
+              their practice and improve patient care.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="bg-white text-green-600 hover:bg-green-50 font-semibold">
+              <Button
+                size="lg"
+                className="bg-white text-green-600 hover:bg-green-50 font-semibold"
+              >
                 Start Free Trial
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10">
+              <Button
+                size="lg"
+                variant="outline"
+                className="border-white text-white hover:bg-white/10"
+              >
                 Schedule Demo
               </Button>
             </div>
@@ -1010,7 +1187,8 @@ const Page = () => {
               Stay Updated with Homeopathy Tips
             </h2>
             <p className="text-gray-600 dark:text-gray-300 mb-6">
-              Get weekly insights, practice management tips, and exclusive updates delivered to your inbox.
+              Get weekly insights, practice management tips, and exclusive
+              updates delivered to your inbox.
             </p>
             <div className="flex gap-3">
               <input
@@ -1039,51 +1217,192 @@ const Page = () => {
                 <span className="text-xl font-bold text-white">HomeoFlow</span>
               </div>
               <p className="text-sm text-gray-400">
-                Modern practice management for homeopathy practitioners worldwide.
+                Modern practice management for homeopathy practitioners
+                worldwide.
               </p>
             </div>
 
             <div>
               <h4 className="font-semibold text-white mb-4">Product</h4>
               <ul className="space-y-2">
-                <li><a href="#features" className="text-gray-400 hover:text-green-500 transition">Features</a></li>
-                <li><a href="#pricing" className="text-gray-400 hover:text-green-500 transition">Pricing</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-green-500 transition">Security</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-green-500 transition">Roadmap</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-green-500 transition">Updates</a></li>
+                <li>
+                  <a
+                    href="#features"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    Features
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#pricing"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    Pricing
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    Security
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    Roadmap
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    Updates
+                  </a>
+                </li>
               </ul>
             </div>
 
             <div>
               <h4 className="font-semibold text-white mb-4">Company</h4>
               <ul className="space-y-2">
-                <li><a href="#" className="text-gray-400 hover:text-green-500 transition">About Us</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-green-500 transition">Blog</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-green-500 transition">Careers</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-green-500 transition">Press</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-green-500 transition">Partners</a></li>
+                <li>
+                  <a
+                    href="#"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    About Us
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    Blog
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    Careers
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    Press
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    Partners
+                  </a>
+                </li>
               </ul>
             </div>
 
             <div>
               <h4 className="font-semibold text-white mb-4">Resources</h4>
               <ul className="space-y-2">
-                <li><a href="#" className="text-gray-400 hover:text-green-500 transition">Documentation</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-green-500 transition">API Docs</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-green-500 transition">Video Tutorials</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-green-500 transition">Community</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-green-500 transition">Contact Support</a></li>
+                <li>
+                  <a
+                    href="#"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    Documentation
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    API Docs
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    Video Tutorials
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    Community
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    Contact Support
+                  </a>
+                </li>
               </ul>
             </div>
 
             <div>
               <h4 className="font-semibold text-white mb-4">Legal</h4>
               <ul className="space-y-2">
-                <li><a href="#" className="text-gray-400 hover:text-green-500 transition">Privacy Policy</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-green-500 transition">Terms of Service</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-green-500 transition">Cookie Policy</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-green-500 transition">Disclaimer</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-green-500 transition">Contact</a></li>
+                <li>
+                  <a
+                    href="#"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    Privacy Policy
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    Terms of Service
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    Cookie Policy
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    Disclaimer
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#"
+                    className="text-gray-400 hover:text-green-500 transition"
+                  >
+                    Contact
+                  </a>
+                </li>
               </ul>
             </div>
           </div>
@@ -1091,7 +1410,9 @@ const Page = () => {
           <div className="border-t border-gray-800 pt-8">
             <div className="grid md:grid-cols-2 gap-8 mb-8">
               <div>
-                <h4 className="font-semibold text-white mb-4">Download Our App</h4>
+                <h4 className="font-semibold text-white mb-4">
+                  Download Our App
+                </h4>
                 <div className="flex gap-4">
                   <button className="bg-gray-800 hover:bg-gray-700 transition px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2">
                     <span>📱</span>
@@ -1106,10 +1427,30 @@ const Page = () => {
               <div>
                 <h4 className="font-semibold text-white mb-4">Follow Us</h4>
                 <div className="flex gap-4">
-                  <a href="#" className="w-10 h-10 bg-gray-800 hover:bg-green-600 transition rounded-full flex items-center justify-center">f</a>
-                  <a href="#" className="w-10 h-10 bg-gray-800 hover:bg-green-600 transition rounded-full flex items-center justify-center">𝕏</a>
-                  <a href="#" className="w-10 h-10 bg-gray-800 hover:bg-green-600 transition rounded-full flex items-center justify-center">in</a>
-                  <a href="#" className="w-10 h-10 bg-gray-800 hover:bg-green-600 transition rounded-full flex items-center justify-center">📷</a>
+                  <a
+                    href="#"
+                    className="w-10 h-10 bg-gray-800 hover:bg-green-600 transition rounded-full flex items-center justify-center"
+                  >
+                    f
+                  </a>
+                  <a
+                    href="#"
+                    className="w-10 h-10 bg-gray-800 hover:bg-green-600 transition rounded-full flex items-center justify-center"
+                  >
+                    𝕏
+                  </a>
+                  <a
+                    href="#"
+                    className="w-10 h-10 bg-gray-800 hover:bg-green-600 transition rounded-full flex items-center justify-center"
+                  >
+                    in
+                  </a>
+                  <a
+                    href="#"
+                    className="w-10 h-10 bg-gray-800 hover:bg-green-600 transition rounded-full flex items-center justify-center"
+                  >
+                    📷
+                  </a>
                 </div>
               </div>
             </div>
@@ -1123,7 +1464,10 @@ const Page = () => {
                   <span className="w-2 h-2 bg-green-500 rounded-full"></span>
                   All Systems Operational
                 </div>
-                <a href="#" className="text-gray-400 hover:text-green-500 transition text-sm">
+                <a
+                  href="#"
+                  className="text-gray-400 hover:text-green-500 transition text-sm"
+                >
                   Status Page
                 </a>
               </div>
