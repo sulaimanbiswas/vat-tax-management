@@ -5,6 +5,7 @@ import { UAParser } from "ua-parser-js";
 const authRoutes = [
   "/api/auth/me",
   "/api/login-history",
+  "/api/patient",
   "/api/role",
   "/api/user",
 ];

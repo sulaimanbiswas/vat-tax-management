@@ -1,10 +1,6 @@
 import mongoose from "mongoose";
 import ENV from "./env";
-
-// Import all models to ensure they are registered with Mongoose
-import "@/modules/login-history/login-history.model";
-import "@/modules/role/role.model";
-import "@/modules/user/user.model";
+import "@/modules/models";
 
 const MONGODB_URI = ENV.MONGODB_URI;
 

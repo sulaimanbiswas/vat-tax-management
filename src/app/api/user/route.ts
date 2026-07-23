@@ -19,6 +19,9 @@ export const POST = withActivityLog(
 
     const body = await request.json();
 
+    const currentUserId = request.headers.get("x-user-id") || "";
+    body.createdBy = currentUserId;
+
     const validatedData =
       await UserValidation.createUserZodSchema.parseAsync(body);
 

@@ -33,6 +33,7 @@ const createUserZodSchema = z.object({
     .number()
     .nonnegative("Consultation fee must be a non-negative number")
     .optional(),
+  createdBy: z.string().optional(),
 });
 
 const updateUserZodSchema = createUserZodSchema.partial().extend({
