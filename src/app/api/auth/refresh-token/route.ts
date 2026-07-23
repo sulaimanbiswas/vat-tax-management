@@ -3,11 +3,9 @@ import { ApiError } from "@/errors/api-error";
 import authServices from "@/modules/auth/auth.service";
 import { catchAsync } from "@/shared/catchAsync";
 import sendResponse from "@/shared/sendResponse";
-import { NullExpression } from "mongoose";
 import { cookies } from "next/headers";
-import { NextRequest } from "next/server";
 
-export const POST = catchAsync(async (request: NextRequest) => {
+export const POST = catchAsync(async () => {
   await dbConnect();
 
   const cookieStore = await cookies();

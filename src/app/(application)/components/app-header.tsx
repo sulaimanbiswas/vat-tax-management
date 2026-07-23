@@ -1,11 +1,12 @@
+import { ThemeToggle } from "@/components/partial/theme-trigger";
 import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { Lightbulb } from "lucide-react";
+import { Bell } from "lucide-react";
 
 const AppHeader = () => {
   return (
     <header className="flex h-16 shrink-0 items-center gap-2">
-      <div className="flex items-center justify-end gap-2 px-4">
+      <div className="flex w-full items-center justify-between gap-2 px-4">
         <div className="">
           <SidebarTrigger className="-ml-1 md:hidden" />
         </div>
@@ -16,9 +17,10 @@ const AppHeader = () => {
             variant="ghost"
             size="icon-sm"
           >
-            <Lightbulb className="rtl:rotate-180" />
-            <span className="sr-only">Toggle Sidebar</span>
+            <Bell className="rtl:rotate-180" />
+            <span className="sr-only">Notifications</span>
           </Button>
+          <ThemeToggle variant={"ghost"} />
         </div>
       </div>
     </header>

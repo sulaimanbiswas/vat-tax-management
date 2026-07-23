@@ -22,14 +22,18 @@ const loginUser = async (payload: ILoginPayload, trackingInfo: any) => {
 
   try {
     user = await userServices.getUserByIdentifier(identifier);
-  } catch (error) {
+  } catch (error: unknown) {
     await loginHistoryServices.createLoginHistory({
       email: identifier,
       action: "login",
       ...trackingInfo,
       status: "failure",
     });
-    throw new ApiError(403, "Invalid credentials");
+    throw new ApiError(
+      403,
+      "Invalid credentials" +
+        (error instanceof Error ? `: ${error.message}` : ""),
+    );
   }
 
   const isPasswordMatched = await bcrypt.compare(password, user.password);
@@ -171,7 +175,8 @@ const forgotPassword = async (email: string) => {
     await user.save({ validateBeforeSave: false });
     throw new ApiError(
       500,
-      "There was an error sending the email. Try again later.",
+      "There was an error sending the email. Try again later." +
+        (error instanceof Error ? `: ${error.message}` : ""),
     );
   }
 
@@ -214,7 +219,8 @@ const refreshToken = async (refreshToken: string) => {
   } catch (error) {
     throw new ApiError(
       401,
-      "Invalid or expired refresh token. Please login again.",
+      "Invalid or expired refresh token. Please login again." +
+        (error instanceof Error ? `: ${error.message}` : ""),
     );
   }
 

@@ -4,11 +4,13 @@ import {
   Activity,
   ChevronRight,
   HeartPulse,
+  History,
   Home,
   LucideIcon,
-  Minus,
   Settings2,
+  ShieldCog,
   User,
+  Users,
 } from "lucide-react";
 import {
   Sidebar,
@@ -66,6 +68,30 @@ const itemsGroups: itemsGroupsType[] = [
         url: "/dashboard",
         icon: Home,
       },
+    ],
+  },
+
+  {
+    label: "Patients",
+    items: [
+      {
+        title: "Patients",
+        url: "/patients",
+        icon: Users,
+        // permissions: [
+        //   PERMISSIONS.READ_ALL_PATIENT,
+        //   PERMISSIONS.READ_OWN_PATIENT,
+        //   PERMISSIONS.CREATE_PATIENT,
+        //   PERMISSIONS.UPDATE_PATIENT,
+        //   PERMISSIONS.DELETE_PATIENT,
+        // ],
+      },
+    ],
+  },
+
+  {
+    label: "Users",
+    items: [
       {
         title: "Users",
         url: "/users",
@@ -73,19 +99,19 @@ const itemsGroups: itemsGroupsType[] = [
         permissions: [
           PERMISSIONS.READ_USER,
           PERMISSIONS.CREATE_USER,
-          // ... (আপনার বাকি পারমিশনগুলো)
+          PERMISSIONS.UPDATE_USER,
+          PERMISSIONS.DELETE_USER,
         ],
-        items: [
-          {
-            title: "Users",
-            url: "/users",
-            icon: Minus,
-          },
-          {
-            title: "Roles",
-            url: "/roles",
-            icon: Minus,
-          },
+      },
+      {
+        title: "Roles",
+        url: "/roles",
+        icon: ShieldCog,
+        permissions: [
+          PERMISSIONS.READ_ROLE,
+          PERMISSIONS.CREATE_ROLE,
+          PERMISSIONS.UPDATE_ROLE,
+          PERMISSIONS.DELETE_ROLE,
         ],
       },
     ],
@@ -98,21 +124,28 @@ const itemsGroups: itemsGroupsType[] = [
         url: "",
         icon: Settings2,
       },
+    ],
+  },
+
+  {
+    label: "System Logs",
+    items: [
       {
-        title: "System Logs",
-        url: "/logs",
+        title: "Activity Logs",
+        url: "/activity-logs",
         icon: Activity,
-        items: [
-          {
-            title: "Activity Logs",
-            url: "/activity-logs",
-            icon: Minus,
-          },
-          {
-            title: "Login History",
-            url: "/login-history",
-            icon: Minus,
-          },
+        permissions: [
+          PERMISSIONS.READ_ALL_ACTIVITY_LOG,
+          PERMISSIONS.READ_OWN_ACTIVITY_LOG,
+        ],
+      },
+      {
+        title: "Login History",
+        url: "/login-history",
+        icon: History,
+        permissions: [
+          PERMISSIONS.READ_ALL_LOGIN_HISTORY,
+          PERMISSIONS.READ_OWN_LOGIN_HISTORY,
         ],
       },
     ],
@@ -205,7 +238,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent className="scroll-fade scroll-fade-24">
         {filteredGroups.map((group: itemsGroupsType, groupIndex: number) => (
           <SidebarGroup key={groupIndex}>
             <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
