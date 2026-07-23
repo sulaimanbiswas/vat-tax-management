@@ -1,5 +1,5 @@
 import Link from "next/link";
-import LoginForm from "./login-form";
+import LoginForm from "./components/login-form";
 
 export const metadata = {
   title: "Login",
