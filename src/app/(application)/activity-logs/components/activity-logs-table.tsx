@@ -221,7 +221,7 @@ const ActivityLogsTable = () => {
                   renderSkeletons()
                 ) : isError ? (
                   <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={9}>
+                    <TableCell colSpan={10}>
                       <Empty>
                         <EmptyHeader>
                           <EmptyMedia
@@ -273,7 +273,7 @@ const ActivityLogsTable = () => {
                       </TableCell>
 
                       <TableCell>
-                        <span className="text-sm">{log.email}</span>
+                        <span className="text-sm">{(log.userId as any)?.email}</span>
                       </TableCell>
                       <TableCell>
                         <span className="text-sm">
@@ -357,17 +357,17 @@ const ActivityLogsTable = () => {
                   ))
                 ) : (
                   <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={9} className="h-96">
+                    <TableCell colSpan={10} className="h-96">
                       <Empty>
                         <EmptyHeader>
                           <EmptyMedia variant="icon">
                             <UserX className="text-muted-foreground" />
                           </EmptyMedia>
-                          <EmptyTitle>No Users Found</EmptyTitle>
+                          <EmptyTitle>No Activity Logs Found</EmptyTitle>
                           <EmptyDescription>
                             {searchTerm
-                              ? `We couldn't find any users matching "${searchTerm}".`
-                              : "You haven't added any users yet."}
+                              ? `We couldn't find any activity logs matching "${searchTerm}".`
+                              : "You haven't added any activity logs yet."}
                           </EmptyDescription>
                         </EmptyHeader>
                       </Empty>

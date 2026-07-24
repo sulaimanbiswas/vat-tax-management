@@ -3,6 +3,7 @@ import { authProxy } from "@/proxy/auth.proxy";
 import { UAParser } from "ua-parser-js";
 
 const authRoutes = [
+  "/api/activity-log",
   "/api/auth/me",
   "/api/login-history",
   "/api/patient",

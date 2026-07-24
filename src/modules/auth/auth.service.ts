@@ -224,7 +224,10 @@ const refreshToken = async (refreshToken: string) => {
     );
   }
 
-  const user = await User.findById(decoded.userId);
+  const user = await User.findById(decoded.userId)
+    .populate(userDefaultPopulateFields)
+    .select(userDefaultSelectFields.join(" ") + "refreshToken")
+    .lean();
 
   if (!user) {
     throw new ApiError(404, "User does not exist.");

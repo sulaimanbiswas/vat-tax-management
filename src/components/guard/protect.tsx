@@ -1,7 +1,7 @@
 "use client";
 
+import { usePermission } from "@/hooks/use-permission";
 import { ReactNode } from "react";
-import { usePermission } from "@/hooks/usePermission";
 
 interface ProtectProps {
   children: ReactNode;
@@ -14,9 +14,9 @@ export default function Protect({
   permissions,
   fallback = null,
 }: ProtectProps) {
-  const { hasAnyPermission } = usePermission();
+  const { hasPermission } = usePermission();
 
-  if (!hasAnyPermission(permissions)) {
+  if (!hasPermission(permissions)) {
     return <>{fallback}</>;
   }
 
