@@ -31,7 +31,7 @@ const AppHeader = () => {
 
   return (
     <header className={cn(
-      "flex h-16 shrink-0 items-center gap-2  bg-background px-2 sticky top-0 z-40 transition-transform duration-300 scroll-fade scroll-fade-24",
+      "flex h-16 shrink-0 items-center gap-2  bg-background px-2 sticky top-0 z-40 transition-transform duration-300 scroll-fade scroll-fade-24 border-b border-border",
       isHeaderVisible
         ? "translate-y-0"
         : "-translate-y-full",

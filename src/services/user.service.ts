@@ -1,6 +1,19 @@
 import api from "@/config/axios";
-import { IUser } from "@/interface/auth";
 import { IApiResponse } from "@/interface/response";
+import {
+  ICreateUserPayload,
+  IEditUserPayload,
+  IUser,
+} from "@/modules/user/user.interface";
+
+export const createUser = async (userData: ICreateUserPayload) => {
+  try {
+    const response = await api.post<IApiResponse<IUser>>("/user", userData);
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
 
 export const fetchUsers = async (filters: any) => {
   const params: Record<string, string | number> = {
@@ -17,6 +30,54 @@ export const fetchUsers = async (filters: any) => {
     const response = await api.get<IApiResponse<IUser[]>>("/user", {
       params,
     });
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const fetchUserById = async (id: string) => {
+  try {
+    const response = await api.get<IApiResponse<IUser>>(`/user/${id}`);
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const updateUser = async (id: string, userData: IEditUserPayload) => {
+  try {
+    const response = await api.put<IApiResponse<IUser>>(
+      `/user/${id}`,
+      userData,
+    );
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const softDeleteUser = async (id: string) => {
+  try {
+    const response = await api.delete<IApiResponse<null>>(`/user/${id}`);
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const restoreUser = async (id: string) => {
+  try {
+    const response = await api.put<IApiResponse<null>>(`/user/restore/${id}`);
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const deleteUser = async (id: string) => {
+  try {
+    const response = await api.delete<IApiResponse<null>>(`/user/delete/${id}`);
     return response.data;
   } catch (error) {
     throw error;
