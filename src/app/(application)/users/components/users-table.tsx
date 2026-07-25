@@ -124,19 +124,6 @@ const UsersTable = () => {
     },
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: async (id: string) => {
-      return await deleteUser(id);
-    },
-    onSuccess: () => {
-      toast.success("User deleted successfully");
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-    },
-    onError: (error) => {
-      toast.error("Failed to delete user", { description: error.message });
-    },
-  });
-
   const restoreMutation = useMutation({
     mutationFn: async (id: string) => {
       return await restoreUser(id);
