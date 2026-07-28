@@ -6,9 +6,9 @@ import {
   IUser,
 } from "@/modules/user/user.interface";
 
-export const createUser = async (userData: ICreateUserPayload) => {
+export const createUser = async (payload: ICreateUserPayload) => {
   try {
-    const response = await api.post<IApiResponse<IUser>>("/user", userData);
+    const response = await api.post<IApiResponse<IUser>>("/user", payload);
     return response.data;
   } catch (error) {
     throw error;
@@ -45,11 +45,11 @@ export const fetchUserById = async (id: string) => {
   }
 };
 
-export const updateUser = async (id: string, userData: IEditUserPayload) => {
+export const updateUser = async (id: string, payload: IEditUserPayload) => {
   try {
-    const response = await api.put<IApiResponse<IUser>>(
+    const response = await api.patch<IApiResponse<IUser>>(
       `/user/${id}`,
-      userData,
+      payload,
     );
     return response.data;
   } catch (error) {

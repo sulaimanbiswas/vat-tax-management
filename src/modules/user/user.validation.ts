@@ -41,7 +41,25 @@ export const createUserZodSchema = z.object({
   createdBy: z.string().optional(),
 });
 
-export const updateUserZodSchema = createUserZodSchema.partial().extend({
+export const updateUserZodSchema = z.object({
+  name: z.string().trim().optional(),
+  username: z.string().trim().optional(),
+  email: z.string().trim().toLowerCase().optional(),
+  phone: z.string().max(15, "Phone number is too long"),
+  role: z.string().optional(),
+  type: z.enum(["admin", "staff", "doctor"]).optional(),
+  gender: z.enum(["male", "female", "other"]).optional(),
+  bloodGroup: z
+    .enum(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"])
+    .optional(),
+  address: z.string().optional(),
+  profileImage: z.string().optional(),
+  joinDate: z.string().optional(),
+  designation: z.string().optional(),
+  degrees: z.array(z.string()).optional(),
+  registrationNo: z.string().optional(),
+  experienceYears: z.number().optional(),
+  consultationFee: z.number().optional(),
   status: z
     .enum([
       "active",
