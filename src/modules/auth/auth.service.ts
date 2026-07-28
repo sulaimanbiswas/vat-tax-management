@@ -226,7 +226,7 @@ const refreshToken = async (refreshToken: string) => {
 
   const user = await User.findById(decoded.userId)
     .populate(userDefaultPopulateFields)
-    .select(userDefaultSelectFields.join(" ") + "refreshToken")
+    .select(userDefaultSelectFields.join(" ") + " refreshToken")
     .lean();
 
   if (!user) {

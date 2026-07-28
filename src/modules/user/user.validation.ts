@@ -1,6 +1,6 @@
 import z from "zod";
 
-const createUserZodSchema = z.object({
+export const createUserZodSchema = z.object({
   name: z.string().trim().min(1, "Name is required"),
   username: z.string().trim().optional(),
   email: z.string().trim().email("Invalid email address").toLowerCase(),
@@ -14,6 +14,11 @@ const createUserZodSchema = z.object({
     .string()
     .trim()
     .min(6, "Password must be at least 6 characters")
+    .optional(),
+  confirmPassword: z
+    .string()
+    .trim()
+    .min(6, "Confirm password must be at least 6 characters")
     .optional(),
   gender: z.enum(["male", "female", "other"]),
   bloodGroup: z
@@ -36,7 +41,7 @@ const createUserZodSchema = z.object({
   createdBy: z.string().optional(),
 });
 
-const updateUserZodSchema = createUserZodSchema.partial().extend({
+export const updateUserZodSchema = createUserZodSchema.partial().extend({
   status: z
     .enum([
       "active",

@@ -13,7 +13,7 @@ export interface IUser extends Document {
   gender: "male" | "female" | "other";
   bloodGroup?: "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
   address?: string;
-  profileImage?: Types.ObjectId;
+  profileImage?: string;
 
   joinDate?: Date;
   designation?: string;

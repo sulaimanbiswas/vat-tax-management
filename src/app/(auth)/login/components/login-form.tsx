@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "@tanstack/react-form";
+import { Controller, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
   InputGroup,
@@ -18,121 +18,98 @@ import {
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { useAuth } from "@/context/auth-context";
+import z from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 const LoginForm = () => {
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const { login, loading } = useAuth();
-  const form = useForm({
+
+  const form = useForm<z.infer<typeof loginZodSchema>>({
+    resolver: zodResolver(loginZodSchema),
     defaultValues: {
       identifier: "superadmin@example.com",
       password: "password",
     },
-    validators: {
-      onSubmit: loginZodSchema,
-    },
-    onSubmit: async ({ value }) => {
-      await login({
-        identifier: value.identifier,
-        password: value.password,
-      });
-    },
+    mode: "all",
   });
+
+
+  const onSubmit = async (data: z.infer<typeof loginZodSchema>) => {
+    await login(data);
+  };
 
   return (
     <form
       id="login-form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        form.handleSubmit();
-      }}
+      onSubmit={form.handleSubmit(onSubmit)}
     >
       <FieldGroup>
-        <form.Field name="identifier">
-          {(field) => {
-            const isInvalid =
-              field.state.meta.isTouched && field.state.meta.errors.length > 0;
+        <Controller
+          name="identifier"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="identifier">Email or Username</FieldLabel>
+              <InputGroup
+                className={cn(
+                  "has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1",
+                  fieldState.invalid &&
+                  "border-destructive focus-within:ring-destructive",
+                )}
+              >
+                <InputGroupInput
+                  {...field}
+                  placeholder="Enter your email or username"
+                  type="text"
+                  id="identifier"
+                />
+                <InputGroupAddon align="inline-start">
+                  <User />
+                </InputGroupAddon>
+              </InputGroup>
+            </Field>
+          )}
+        />
 
-            return (
-              <Field data-invalid={isInvalid}>
-                <FieldLabel htmlFor={field.name}>Email or Username</FieldLabel>
-                <InputGroup
-                  className={cn(
-                    "has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1",
-                    isInvalid &&
-                      "border-destructive focus-within:ring-destructive",
-                  )}
-                >
-                  <InputGroupInput
-                    id={field.name}
-                    name={field.name}
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    placeholder="Email or Username"
-                    type="text"
-                    aria-invalid={isInvalid}
-                    autoComplete="off"
-                  />
-                  <InputGroupAddon align="inline-start">
-                    <User size={16} />
-                  </InputGroupAddon>
-                </InputGroup>
-                {isInvalid && <FieldError errors={field.state.meta.errors} />}
-              </Field>
-            );
-          }}
-        </form.Field>
-
-        <form.Field name="password">
-          {(field) => {
-            const isInvalid =
-              field.state.meta.isTouched && field.state.meta.errors.length > 0;
-
-            return (
-              <Field data-invalid={isInvalid}>
-                <FieldLabel htmlFor={field.name}>Password</FieldLabel>
-                <InputGroup
-                  className={cn(
-                    "has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1",
-                    isInvalid &&
-                      "border-destructive focus-within:ring-destructive",
-                  )}
-                >
-                  <InputGroupInput
-                    id={field.name}
-                    name={field.name}
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    placeholder="••••••••"
-                    type={showPassword ? "text" : "password"}
-                    aria-invalid={isInvalid}
-                  />
-                  <InputGroupAddon align="inline-start">
-                    <LockKeyhole />
-                  </InputGroupAddon>
-                  <InputGroupAddon align="inline-end">
-                    {showPassword ? (
-                      <EyeClosed
-                        size={16}
-                        className="cursor-pointer"
-                        onClick={() => setShowPassword(!showPassword)}
-                      />
-                    ) : (
-                      <Eye
-                        size={16}
-                        className="cursor-pointer"
-                        onClick={() => setShowPassword(!showPassword)}
-                      />
-                    )}
-                  </InputGroupAddon>
-                </InputGroup>
-                {isInvalid && <FieldError errors={field.state.meta.errors} />}
-              </Field>
-            );
-          }}
-        </form.Field>
+        <Controller
+          name="password"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="password">Password</FieldLabel>
+              <InputGroup
+                className={cn(
+                  "has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1",
+                  fieldState.invalid &&
+                  "border-destructive focus-within:ring-destructive",
+                )}
+              >
+                <InputGroupInput
+                  {...field}
+                  placeholder="Enter your password"
+                  type={showPassword ? "text" : "password"}
+                  id="password"
+                />
+                <InputGroupAddon align="inline-start">
+                  <LockKeyhole />
+                </InputGroupAddon>
+                <InputGroupAddon align="inline-end">
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? <EyeClosed /> : <Eye />}
+                  </Button>
+                </InputGroupAddon>
+              </InputGroup>
+              {fieldState.error && (
+                <FieldError>{fieldState.error.message}</FieldError>
+              )}
+            </Field>
+          )}
+        />
 
         <Field orientation="horizontal">
           <Button

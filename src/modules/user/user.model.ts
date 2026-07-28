@@ -57,8 +57,9 @@ const UserSchema: Schema<IUser> = new Schema(
       type: String,
     },
     profileImage: {
-      type: Schema.Types.ObjectId,
-      ref: "Media",
+      // type: Schema.Types.ObjectId,
+      type: String,
+      // ref: "Media",
     },
     joinDate: {
       type: Date,
