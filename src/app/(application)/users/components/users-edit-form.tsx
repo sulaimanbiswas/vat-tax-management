@@ -22,9 +22,9 @@ import { fetchRoles } from "@/services/role.service";
 import { fetchUserById, updateUser as updateUserService } from "@/services/user.service";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, Loader, LockKeyhole, Mail, User, X } from "lucide-react";
+import { Loader, Mail, User, X } from "lucide-react";
 import { useRouter } from "nextjs-toploader/app";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
@@ -32,7 +32,6 @@ import z from "zod";
 const UsersEditForm = ({ userId }: { userId: string }) => {
     const queryClient = useQueryClient();
     const router = useRouter();
-    const [showPassword, setShowPassword] = useState<boolean>(false);
 
     const { data: user, isLoading } = useQuery({
         queryKey: ["userById", userId],

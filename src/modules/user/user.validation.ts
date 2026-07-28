@@ -45,7 +45,7 @@ export const updateUserZodSchema = z.object({
   name: z.string().trim().optional(),
   username: z.string().trim().optional(),
   email: z.string().trim().toLowerCase().optional(),
-  phone: z.string().max(15, "Phone number is too long"),
+  phone: z.string().optional(),
   role: z.string().optional(),
   type: z.enum(["admin", "staff", "doctor"]).optional(),
   gender: z.enum(["male", "female", "other"]).optional(),
