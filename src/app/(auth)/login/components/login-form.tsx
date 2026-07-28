@@ -34,16 +34,12 @@ const LoginForm = () => {
     mode: "all",
   });
 
-
   const onSubmit = async (data: z.infer<typeof loginZodSchema>) => {
     await login(data);
   };
 
   return (
-    <form
-      id="login-form"
-      onSubmit={form.handleSubmit(onSubmit)}
-    >
+    <form id="login-form" onSubmit={form.handleSubmit(onSubmit)}>
       <FieldGroup>
         <Controller
           name="identifier"
@@ -55,7 +51,7 @@ const LoginForm = () => {
                 className={cn(
                   "has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1",
                   fieldState.invalid &&
-                  "border-destructive focus-within:ring-destructive",
+                    "border-destructive focus-within:ring-destructive",
                 )}
               >
                 <InputGroupInput
@@ -82,7 +78,7 @@ const LoginForm = () => {
                 className={cn(
                   "has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1",
                   fieldState.invalid &&
-                  "border-destructive focus-within:ring-destructive",
+                    "border-destructive focus-within:ring-destructive",
                 )}
               >
                 <InputGroupInput

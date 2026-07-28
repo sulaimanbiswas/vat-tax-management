@@ -94,7 +94,8 @@ const ActivityLogsFilter = ({
 
   const { data: usersData, isLoading: isUsersLoading } = useQuery({
     queryKey: ["users", "filter", debouncedUserSearch],
-    queryFn: () => fetchUsers({ page: 1, limit: 20, searchTerm: debouncedUserSearch }),
+    queryFn: () =>
+      fetchUsers({ page: 1, limit: 20, searchTerm: debouncedUserSearch }),
   });
 
   useEffect(() => {

@@ -11,7 +11,12 @@ export const metadata = {
 
 const Page = () => {
   return (
-    <PermissionGuard permissions={[PERMISSIONS.READ_ALL_ACTIVITY_LOG, PERMISSIONS.READ_OWN_ACTIVITY_LOG]}>
+    <PermissionGuard
+      permissions={[
+        PERMISSIONS.READ_ALL_ACTIVITY_LOG,
+        PERMISSIONS.READ_OWN_ACTIVITY_LOG,
+      ]}
+    >
       <div className="grid w-full max-w-full grid-cols-1 gap-6">
         <div className="flex w-full flex-col gap-4">
           <Breadcrumb

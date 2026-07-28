@@ -77,18 +77,16 @@ const ActivityLogsTable = () => {
       endDate,
     ],
     queryFn: () =>
-      fetchActivityLogs(
-        {
-          page,
-          limit,
-          searchTerm,
-          userId,
-          action,
-          status,
-          startDate,
-          endDate,
-        }
-      ),
+      fetchActivityLogs({
+        page,
+        limit,
+        searchTerm,
+        userId,
+        action,
+        status,
+        startDate,
+        endDate,
+      }),
   });
 
   const activityLogs = data?.data || [];
@@ -273,7 +271,9 @@ const ActivityLogsTable = () => {
                       </TableCell>
 
                       <TableCell>
-                        <span className="text-sm">{(log.userId as any)?.email}</span>
+                        <span className="text-sm">
+                          {(log.userId as any)?.email}
+                        </span>
                       </TableCell>
                       <TableCell>
                         <span className="text-sm">
@@ -308,7 +308,7 @@ const ActivityLogsTable = () => {
                                   : log.action?.toLowerCase() === "delete"
                                     ? "border-red-600 bg-red-500/15 text-red-600 hover:bg-red-500/25"
                                     : log.action?.toLowerCase() ===
-                                      "soft_delete"
+                                        "soft_delete"
                                       ? "border-orange-600 bg-orange-500/15 text-orange-600 hover:bg-orange-500/25"
                                       : log.action?.toLowerCase() === "restore"
                                         ? "border-teal-600 bg-teal-500/15 text-teal-600 hover:bg-teal-500/25"

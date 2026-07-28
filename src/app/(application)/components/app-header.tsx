@@ -30,12 +30,12 @@ const AppHeader = () => {
   }, []);
 
   return (
-    <header className={cn(
-      "flex h-16 shrink-0 items-center gap-2  bg-background px-2 sticky top-0 z-40 transition-transform duration-300 scroll-fade scroll-fade-24 border-b border-border",
-      isHeaderVisible
-        ? "translate-y-0"
-        : "-translate-y-full",
-    )}>
+    <header
+      className={cn(
+        "flex h-16 shrink-0 items-center gap-2  bg-background px-2 sticky top-0 z-40 transition-transform duration-300 scroll-fade scroll-fade-24 border-b border-border",
+        isHeaderVisible ? "translate-y-0" : "-translate-y-full",
+      )}
+    >
       <div className="flex w-full items-center justify-between gap-2 px-2">
         <div className="">
           <SidebarTrigger className="-ml-1 md:hidden" />

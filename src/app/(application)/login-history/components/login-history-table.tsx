@@ -76,18 +76,16 @@ const LoginHistoryTable = () => {
       endDate,
     ],
     queryFn: () =>
-      fetchLoginHistory(
-        {
-          page,
-          limit,
-          searchTerm,
-          userId,
-          action,
-          status,
-          startDate,
-          endDate,
-        }
-      ),
+      fetchLoginHistory({
+        page,
+        limit,
+        searchTerm,
+        userId,
+        action,
+        status,
+        startDate,
+        endDate,
+      }),
   });
 
   const loginHistory = data?.data || [];
@@ -301,9 +299,7 @@ const LoginHistoryTable = () => {
                         </span>
                       </TableCell>
                       <TableCell>
-                        <span className="text-sm capitalize">
-                          {log.os}
-                        </span>
+                        <span className="text-sm capitalize">{log.os}</span>
                       </TableCell>
                       <TableCell className="text-center">
                         <Badge
