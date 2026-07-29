@@ -17,11 +17,9 @@ export const createPatientZodSchema = z.object({
   address: z.string().optional(),
   emergencyContact: z
     .object({
-      name: z.string().min(1, "Emergency contact name is required"),
-      relationship: z
-        .string()
-        .min(1, "Emergency contact relationship is required"),
-      phone: z.string().min(1, "Emergency contact phone number is required"),
+      name: z.string(),
+      relationship: z.string(),
+      phone: z.string(),
     })
     .optional(),
   pastIllnesses: z.array(z.string()).optional(),

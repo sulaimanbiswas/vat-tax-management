@@ -6,7 +6,7 @@ export interface IPatient extends Document {
   // Personal Information
   name: string;
   dateOfBirth?: Date;
-  age: number;
+  age?: number;
   gender: "male" | "female" | "other";
   bloodGroup?: "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
   maritalStatus?: "single" | "married" | "divorced" | "widowed";

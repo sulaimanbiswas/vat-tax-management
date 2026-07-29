@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { Combobox, ComboboxChip, ComboboxChips, ComboboxChipsInput, ComboboxValue } from "@/components/ui/combobox";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import {
   InputGroup,
@@ -21,8 +22,9 @@ import { createPatientZodSchema } from "@/modules/patient/patient.validation";
 import { createPatient } from "@/services/patient.service";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { BriefcaseBusiness, Loader, Mail, Phone, Users, X } from "lucide-react";
+import { BookText, BriefcaseBusiness, CalendarDays, Captions, Loader, Phone, User, Users, X } from "lucide-react";
 import { useRouter } from "nextjs-toploader/app";
+import React, { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
@@ -30,6 +32,10 @@ import z from "zod";
 const PatientsCreateForm = () => {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const [pastIllness, setPassIllness] = useState("");
+  const [familyHistory, setFamilyHistory] = useState("");
+  const [allergies, setAllergies] = useState("");
+  const [addictions, setAddictions] = useState("");
 
   const form = useForm<z.infer<typeof createPatientZodSchema>>({
     resolver: zodResolver(createPatientZodSchema),
@@ -80,7 +86,30 @@ const PatientsCreateForm = () => {
     },
   });
 
-  const onSubmit = async (payload: z.infer<typeof createPatientZodSchema>) => {
+  const onSubmit = async (data: z.infer<typeof createPatientZodSchema>) => {
+
+    const payload = {
+      name: data.name,
+      phone: data.phone,
+      email: data.email || undefined,
+      age: Number(data.age),
+      gender: data.gender,
+      bloodGroup: data.bloodGroup,
+      maritalStatus: data.maritalStatus,
+      occupation: data.occupation,
+      address: data.address,
+      emergencyContact: data.emergencyContact,
+      pastIllnesses: data.pastIllnesses,
+      familyHistory: data.familyHistory,
+      allergies: data.allergies,
+      addictions: data.addictions,
+      miasm: data.miasm,
+      thermalState: data.thermalState,
+      temperament: data.temperament,
+      constitution: data.constitution,
+      diathesis: data.diathesis,
+      status: data.status,
+    };
     submitPatient(payload);
   };
 
@@ -135,22 +164,29 @@ const PatientsCreateForm = () => {
         />
 
         <Controller
-          name="email"
+          name="age"
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="email">Email</FieldLabel>
+              <FieldLabel htmlFor="age">Age</FieldLabel>
               <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
                 <InputGroupInput
-                  id="email"
-                  placeholder="Enter email"
+                  id="age"
+                  placeholder="Enter age"
+                  type="number"
                   {...field}
                   aria-invalid={fieldState.invalid}
                 />
                 <InputGroupAddon>
-                  <Mail />
+                  <CalendarDays />
                 </InputGroupAddon>
               </InputGroup>
+
+              {fieldState.error?.message && (
+                <p className="text-sm text-destructive">
+                  {fieldState.error.message}
+                </p>
+              )}
             </Field>
           )}
         />
@@ -221,6 +257,7 @@ const PatientsCreateForm = () => {
             )}
           />
         </Field>
+
         <Controller
           name="maritalStatus"
           control={form.control}
@@ -291,14 +328,412 @@ const PatientsCreateForm = () => {
             )}
           />
         </Field>
+        <Separator className="col-span-full my-3" />
+        <Field className="col-span-full grid grid-cols-1 gap-4 sm:grid-cols-3">
+
+          <Field className="col-span-full">
+            <FieldLabel className="text-lg font-semibold">
+              Emergency Contact
+            </FieldLabel>
+          </Field>
+          <Controller
+            name="emergencyContact.name"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="emergencyContact.name">Name</FieldLabel>
+                <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
+                  <InputGroupInput
+                    id="emergencyContact.name"
+                    placeholder="Enter name"
+                    {...field}
+                    aria-invalid={fieldState.invalid}
+                  />
+                  <InputGroupAddon>
+                    <User />
+                  </InputGroupAddon>
+                </InputGroup>
+              </Field>
+            )}
+          />
+
+          <Controller
+            name="emergencyContact.phone"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="emergencyContact.phone">Phone</FieldLabel>
+                <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
+                  <InputGroupInput
+                    id="emergencyContact.phone"
+                    placeholder="Enter phone"
+                    {...field}
+                    aria-invalid={fieldState.invalid}
+                  />
+                  <InputGroupAddon>
+                    <Phone />
+                  </InputGroupAddon>
+                </InputGroup>
+              </Field>
+            )}
+          />
+          <Controller
+            name="emergencyContact.relationship"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="emergencyContact.relationship">Relationship</FieldLabel>
+                <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
+                  <InputGroupInput
+                    id="emergencyContact.relationship"
+                    placeholder="Enter relationship"
+                    {...field}
+                    aria-invalid={fieldState.invalid}
+                  />
+                  <InputGroupAddon>
+                    <User />
+                  </InputGroupAddon>
+                </InputGroup>
+              </Field>
+            )}
+          />
+        </Field>
 
         <Separator className="col-span-full my-3" />
         <Field className="col-span-full">
           <FieldLabel className="text-lg font-semibold">
-            Security Information
+            Medical Information
           </FieldLabel>
         </Field>
 
+        <Controller
+          name="pastIllnesses"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid} className="">
+              <FieldLabel htmlFor="pastIllnesses">Past Illnesses</FieldLabel>
+              <Combobox
+                multiple
+                value={field.value || []}
+                onValueChange={field.onChange}
+              >
+                <ComboboxChips
+                  className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1 w-full"
+                >
+                  <ComboboxValue>
+                    {(values) => (
+                      <React.Fragment>
+                        {values?.map((value: string) => (
+                          <ComboboxChip key={value}>{value}</ComboboxChip>
+                        ))}
+
+                        <ComboboxChipsInput
+                          id="pastIllnesses"
+                          placeholder="Type an illness and press Enter..."
+                          value={pastIllness}
+                          onChange={(e) => setPassIllness(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              const newValue = pastIllness.trim();
+                              if (newValue && !field.value?.includes(newValue)) {
+                                field.onChange([...(field.value || []), newValue]);
+                              }
+                              setPassIllness("");
+                            }
+                          }}
+                        />
+                      </React.Fragment>
+                    )}
+                  </ComboboxValue>
+                </ComboboxChips>
+              </Combobox>
+            </Field>
+          )}
+        />
+
+        <Controller
+          name="familyHistory"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid} className="">
+              <FieldLabel htmlFor="familyHistory">Family History</FieldLabel>
+              <Combobox
+                multiple
+                value={field.value || []}
+                onValueChange={field.onChange}
+              >
+                <ComboboxChips
+                  className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1 w-full"
+                >
+                  <ComboboxValue>
+                    {(values) => (
+                      <React.Fragment>
+                        {values?.map((value: string) => (
+                          <ComboboxChip key={value}>{value}</ComboboxChip>
+                        ))}
+
+                        <ComboboxChipsInput
+                          id="familyHistory"
+                          placeholder="Type a family history and press Enter..."
+                          value={familyHistory}
+                          onChange={(e) => setFamilyHistory(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              const newValue = familyHistory.trim();
+                              if (newValue && !field.value?.includes(newValue)) {
+                                field.onChange([...(field.value || []), newValue]);
+                              }
+                              setFamilyHistory("");
+                            }
+                          }}
+                        />
+                      </React.Fragment>
+                    )}
+                  </ComboboxValue>
+                </ComboboxChips>
+              </Combobox>
+            </Field>
+          )}
+        />
+
+        <Controller
+          name="allergies"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid} className="">
+              <FieldLabel htmlFor="allergies">Allergies</FieldLabel>
+              <Combobox
+                multiple
+                value={field.value || []}
+                onValueChange={field.onChange}
+              >
+                <ComboboxChips
+                  className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1 w-full"
+                >
+                  <ComboboxValue>
+                    {(values) => (
+                      <React.Fragment>
+                        {values?.map((value: string) => (
+                          <ComboboxChip key={value}>{value}</ComboboxChip>
+                        ))}
+
+                        <ComboboxChipsInput
+                          id="allergies"
+                          placeholder="Type an allergy and press Enter..."
+                          value={allergies}
+                          onChange={(e) => setAllergies(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              const newValue = allergies.trim();
+                              if (newValue && !field.value?.includes(newValue)) {
+                                field.onChange([...(field.value || []), newValue]);
+                              }
+                              setAllergies("");
+                            }
+                          }}
+                        />
+                      </React.Fragment>
+                    )}
+                  </ComboboxValue>
+                </ComboboxChips>
+              </Combobox>
+            </Field>
+          )}
+        />
+
+        <Controller
+          name="addictions"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid} className="">
+              <FieldLabel htmlFor="addictions">Addictions</FieldLabel>
+              <Combobox
+                multiple
+                value={field.value || []}
+                onValueChange={field.onChange}
+              >
+                <ComboboxChips
+                  className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1 w-full"
+                >
+                  <ComboboxValue>
+                    {(values) => (
+                      <React.Fragment>
+                        {values?.map((value: string) => (
+                          <ComboboxChip key={value}>{value}</ComboboxChip>
+                        ))}
+
+                        <ComboboxChipsInput
+                          id="addictions"
+                          placeholder="Type an addiction and press Enter..."
+                          value={addictions}
+                          onChange={(e) => setAddictions(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              const newValue = addictions.trim();
+                              if (newValue && !field.value?.includes(newValue)) {
+                                field.onChange([...(field.value || []), newValue]);
+                              }
+                              setAddictions("");
+                            }
+                          }}
+                        />
+                      </React.Fragment>
+                    )}
+                  </ComboboxValue>
+                </ComboboxChips>
+              </Combobox>
+            </Field>
+          )}
+        />
+
+        <Separator className="col-span-full my-3" />
+        <Field className="col-span-full">
+          <FieldLabel className="text-lg font-semibold">
+            Homeopathic Information
+          </FieldLabel>
+        </Field>
+
+        <Controller
+          name="miasm"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="miasm">Miasm</FieldLabel>
+              <Select onValueChange={field.onChange} value={field.value}>
+                <SelectTrigger
+                  id="miasm"
+                  className={
+                    fieldState.invalid
+                      ? "border-destructive focus:ring-destructive"
+                      : ""
+                  }
+                >
+                  <SelectValue
+                    placeholder="Select Miasm"
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value={"Psora"}>Psora</SelectItem>
+                    <SelectItem value={"Sycosis"}>Sycosis</SelectItem>
+                    <SelectItem value={"Syphilis"}>Syphilis</SelectItem>
+                    <SelectItem value={"Tubercular"}>Tubercular</SelectItem>
+                    <SelectItem value={"Mixed"}>Mixed</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </Field>
+          )}
+        />
+
+        <Controller
+          name="thermalState"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="thermalState">Thermal State</FieldLabel>
+              <Select onValueChange={field.onChange} value={field.value}>
+                <SelectTrigger
+                  id="thermalState"
+                  className={
+                    fieldState.invalid
+                      ? "border-destructive focus:ring-destructive"
+                      : ""
+                  }
+                >
+                  <SelectValue
+                    placeholder="Select Thermal State"
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value={"Chilly"}>Chilly</SelectItem>
+                    <SelectItem value={"Hot"}>Hot</SelectItem>
+                    <SelectItem value={"Ambithermal"}>Ambithermal</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </Field>
+          )}
+        />
+
+        <Controller
+          name="temperament"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="temperament">Temperament</FieldLabel>
+              <Select onValueChange={field.onChange} value={field.value}>
+                <SelectTrigger
+                  id="temperament"
+                  className={
+                    fieldState.invalid
+                      ? "border-destructive focus:ring-destructive"
+                      : ""
+                  }
+                >
+                  <SelectValue
+                    placeholder="Select Temperament"
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value={"Nervous"}>Nervous</SelectItem>
+                    <SelectItem value={"Bilious"}>Bilious</SelectItem>
+                    <SelectItem value={"Sanguine"}>Sanguine</SelectItem>
+                    <SelectItem value={"Phlegmatic"}>Phlegmatic</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </Field>
+          )}
+        />
+
+        <Controller
+          name="constitution"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="constitution">Constitution</FieldLabel>
+              <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
+                <InputGroupInput
+                  id="constitution"
+                  placeholder="Enter constitution"
+                  {...field}
+                  aria-invalid={fieldState.invalid}
+                />
+                <InputGroupAddon>
+                  <BookText />
+                </InputGroupAddon>
+              </InputGroup>
+            </Field>
+          )}
+        />
+
+        <Controller
+          name="diathesis"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="diathesis">Diathesis</FieldLabel>
+              <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
+                <InputGroupInput
+                  id="diathesis"
+                  placeholder="Enter diathesis"
+                  {...field}
+                  aria-invalid={fieldState.invalid}
+                />
+                <InputGroupAddon>
+                  <Captions />
+                </InputGroupAddon>
+              </InputGroup>
+            </Field>
+          )}
+        />
 
         <Separator className="col-span-full my-3" />
         <Field className="col-span-full flex w-full flex-col justify-start gap-2 sm:flex-row">
