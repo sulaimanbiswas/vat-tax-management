@@ -1,8 +1,8 @@
 import z from "zod";
 
-const createPatientZodSchema = z.object({
+export const createPatientZodSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  dateOfBirth: z.coerce.date().optional(),
+  dateOfBirth: z.date().optional(),
   age: z.number().optional(),
   gender: z.enum(["male", "female", "other"]),
   bloodGroup: z
@@ -13,7 +13,7 @@ const createPatientZodSchema = z.object({
     .optional(),
   occupation: z.string().optional(),
   phone: z.string().min(1, "Phone number is required"),
-  email: z.string().email("Invalid email address").optional(),
+  email: z.string().email("Invalid email address").optional().or(z.literal("")),
   address: z.string().optional(),
   emergencyContact: z
     .object({
@@ -41,7 +41,7 @@ const createPatientZodSchema = z.object({
   createdBy: z.string().optional(),
 });
 
-const updatePatientZodSchema = createPatientZodSchema
+export const updatePatientZodSchema = createPatientZodSchema
   .partial()
   .refine(
     (data) => Object.keys(data).length > 0,

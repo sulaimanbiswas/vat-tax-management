@@ -25,7 +25,7 @@ import {
 } from "@/services/user.service";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader, Mail, User, X } from "lucide-react";
+import { Loader, Mail, Phone, User, X } from "lucide-react";
 import { useRouter } from "nextjs-toploader/app";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -178,7 +178,7 @@ const UsersEditForm = ({ userId }: { userId: string }) => {
                   aria-invalid={fieldState.invalid}
                 />
                 <InputGroupAddon>
-                  <Mail />
+                  <Phone />
                 </InputGroupAddon>
               </InputGroup>
             </Field>

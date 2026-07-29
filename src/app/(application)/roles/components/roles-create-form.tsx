@@ -17,7 +17,7 @@ import { fetchPermissions } from "@/services/permission.service";
 import { createRole } from "@/services/role.service";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Layers, Loader, ShieldCog, X } from "lucide-react";
+import { Tag, Loader, ShieldCog, X } from "lucide-react";
 import { useRouter } from "nextjs-toploader/app";
 import { useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -142,7 +142,7 @@ const RolesCreateForm = () => {
                   aria-invalid={fieldState.invalid}
                 />
                 <InputGroupAddon>
-                  <Layers />
+                  <Tag />
                 </InputGroupAddon>
               </InputGroup>
             </Field>

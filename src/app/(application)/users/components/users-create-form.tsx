@@ -22,7 +22,7 @@ import { fetchRoles } from "@/services/role.service";
 import { createUser } from "@/services/user.service";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, Loader, LockKeyhole, Mail, User, X } from "lucide-react";
+import { Eye, Loader, LockKeyhole, Mail, Phone, User, X } from "lucide-react";
 import { useRouter } from "nextjs-toploader/app";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -150,7 +150,7 @@ const UsersCreateForm = () => {
                   aria-invalid={fieldState.invalid}
                 />
                 <InputGroupAddon>
-                  <Mail />
+                  <Phone />
                 </InputGroupAddon>
               </InputGroup>
             </Field>

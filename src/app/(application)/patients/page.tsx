@@ -3,15 +3,13 @@ import Protect from "@/components/guard/protect";
 import { Breadcrumb } from "@/components/partial/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { PERMISSIONS } from "@/constants/permission";
-import { Home, Plus, User } from "lucide-react";
+import { Home, Plus, Users } from "lucide-react";
 import Link from "next/link";
 import PatientsTable from "./components/patients-table";
 
-const Users = () => {
+const Page = () => {
   return (
-    <PermissionGuard
-      permissions={[PERMISSIONS.READ_ALL_PATIENT, PERMISSIONS.READ_OWN_PATIENT]}
-    >
+    <PermissionGuard permissions={[PERMISSIONS.READ_ALL_PATIENT, PERMISSIONS.READ_OWN_PATIENT]}>
       <div className="grid w-full max-w-full grid-cols-1 gap-6">
         <div className="flex w-full flex-col gap-4">
           <Breadcrumb
@@ -21,7 +19,7 @@ const Users = () => {
                 icon: <Home className="size-4" />,
                 href: "/dashboard",
               },
-              { label: "Patients", icon: <User className="size-4" /> },
+              { label: "Patients", icon: <Users className="size-4" /> },
             ]}
             itemsToDisplay={4}
             className="mt-6"
@@ -42,7 +40,7 @@ const Users = () => {
                   size="sm"
                   className="w-full shadow-sm sm:w-auto"
                 >
-                  <Plus className="h-4 w-4" /> Add User
+                  <Plus className="h-4 w-4" /> Add Patient
                 </Button>
               </Link>
             </Protect>
@@ -54,4 +52,4 @@ const Users = () => {
   );
 };
 
-export default Users;
+export default Page;

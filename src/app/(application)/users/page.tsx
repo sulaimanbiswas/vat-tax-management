@@ -7,7 +7,7 @@ import { Home, Plus, User } from "lucide-react";
 import Link from "next/link";
 import UsersTable from "./components/users-table";
 
-const Users = () => {
+const Page = () => {
   return (
     <PermissionGuard permissions={[PERMISSIONS.READ_USER]}>
       <div className="grid w-full max-w-full grid-cols-1 gap-6">
@@ -52,4 +52,4 @@ const Users = () => {
   );
 };
 
-export default Users;
+export default Page;

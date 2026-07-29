@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   fetchPatients,
-  restorePatient,
   softDeletePatient,
   updatePatient,
 } from "@/services/patient.service";
@@ -45,14 +44,12 @@ import {
   Check,
   Edit,
   EllipsisVertical,
-  RefreshCw,
   Search,
-  ShieldCheck,
-  ShieldX,
   Trash2,
   Users,
-  UserX,
+  SearchX,
   X,
+  User,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -78,14 +75,7 @@ import { useRouter } from "nextjs-toploader/app";
 import { PERMISSIONS } from "@/constants/permission";
 import { usePermission } from "@/hooks/use-permission";
 
-type ActionType =
-  | "activate"
-  | "deactivate"
-  | "allowLogin"
-  | "disallowLogin"
-  | "delete"
-  | "restore"
-  | null;
+type ActionType = "activate" | "deactivate" | "delete" | null;
 
 const PatientsTable = () => {
   const [page, setPage] = useState(1);
@@ -130,40 +120,14 @@ const PatientsTable = () => {
     },
   });
 
-  const restoreMutation = useMutation({
-    mutationFn: async (id: string) => {
-      return await restorePatient(id);
-    },
-    onSuccess: () => {
-      toast.success("Patient restored successfully");
-      queryClient.invalidateQueries({ queryKey: ["patients"] });
-    },
-    onError: (error: any) => {
-      toast.error("Failed to restore patient", {
-        description: error.response?.data?.message,
-      });
-    },
-  });
-
   const softDeleteMutation = useMutation({
     mutationFn: async (id: string) => {
       return await softDeletePatient(id);
     },
-    onSuccess: (data, id) => {
+    onSuccess: (data) => {
       toast.success(data?.message || "Patient deleted successfully", {
         description:
-          "The patient has been moved to the trash. You can restore it within 30 days.",
-        action: (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              restoreMutation.mutate(id as string);
-            }}
-          >
-            Restore
-          </Button>
-        ),
+          "The patient has been deleted and will no longer be accessible.",
       });
       queryClient.invalidateQueries({ queryKey: ["patients"] });
     },
@@ -186,25 +150,10 @@ const PatientsTable = () => {
         updateMutation.mutate({ id: patientId, payload: { status: "active" } });
         break;
       case "deactivate":
-        updateMutation.mutate({
-          id: patientId,
-          payload: { status: "inactive" },
-        });
-        break;
-      case "allowLogin":
-        updateMutation.mutate({ id: patientId, payload: { allowLogin: true } });
-        break;
-      case "disallowLogin":
-        updateMutation.mutate({
-          id: patientId,
-          payload: { allowLogin: false },
-        });
+        updateMutation.mutate({ id: patientId, payload: { status: "inactive" } });
         break;
       case "delete":
         softDeleteMutation.mutate(patientId);
-        break;
-      case "restore":
-        restoreMutation.mutate(patientId);
         break;
       default:
         break;
@@ -230,23 +179,6 @@ const PatientsTable = () => {
           icon: <X className="size-8" />,
           variant: "destructive",
         };
-      case "allowLogin":
-        return {
-          title: "Allow Login",
-          description: "Are you sure you want to allow this patient to login?",
-          confirmText: "Allow",
-          icon: <ShieldCheck className="size-8" />,
-          variant: "default",
-        };
-      case "disallowLogin":
-        return {
-          title: "Disallow Login",
-          description:
-            "Are you sure you want to disallow this patient from logging in?",
-          confirmText: "Disallow",
-          icon: <ShieldX className="size-8" />,
-          variant: "destructive",
-        };
       case "delete":
         return {
           title: "Delete Patient",
@@ -254,15 +186,6 @@ const PatientsTable = () => {
           confirmText: "Delete",
           icon: <Trash2 className="size-8" />,
           variant: "destructive",
-        };
-      case "restore":
-        return {
-          title: "Restore Patient",
-          description:
-            "Are you sure you want to restore this patient? This action will make the patient accessible again.",
-          confirmText: "Restore",
-          icon: <RefreshCw className="size-8" />,
-          variant: "default",
         };
       default:
         return {};
@@ -363,22 +286,19 @@ const PatientsTable = () => {
               <TableHeader>
                 <TableRow className="bg-muted/50 hover:bg-muted/50">
                   <TableHead className="w-16 font-semibold">SL</TableHead>
-                  <TableHead className="pl-15 font-semibold">
-                    Patient Details
-                  </TableHead>
+                  <TableHead className="pl-15 font-semibold">Name</TableHead>
                   <TableHead className="font-semibold">Phone</TableHead>
-                  <TableHead className="font-semibold">Gender</TableHead>
                   <TableHead className="text-center font-semibold">
                     Status
                   </TableHead>
                   {hasPermission([
-                    PERMISSIONS.UPDATE_USER,
-                    PERMISSIONS.SOFT_DELETE_USER,
+                    PERMISSIONS.UPDATE_PATIENT,
+                    PERMISSIONS.SOFT_DELETE_PATIENT,
                   ]) && (
-                    <TableHead className="text-right font-semibold">
-                      Action
-                    </TableHead>
-                  )}
+                      <TableHead className="text-right font-semibold">
+                        Action
+                      </TableHead>
+                    )}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -423,14 +343,12 @@ const PatientsTable = () => {
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <div className="bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
-                            <Users className="size-5" />
+                            <User className="size-5" />
                           </div>
                           <div className="flex flex-col">
-                            <span className="text-foreground">
-                              {patient.name} ({patient?.age})
-                            </span>
+                            <span className="text-foreground">{patient.name}</span>
                             <span className="text-muted-foreground mt-0.5 flex items-center gap-1 text-xs">
-                              @{patient.patientId}
+                              {patient.age} years, {patient.gender}
                             </span>
                           </div>
                         </div>
@@ -438,15 +356,10 @@ const PatientsTable = () => {
                       <TableCell>
                         <span className="text-sm">{patient.phone}</span>
                       </TableCell>
-                      <TableCell>
-                        <span className="text-sm">{patient.gender}</span>
-                      </TableCell>
                       <TableCell className="text-center">
                         <Badge
                           variant={
-                            patient.status === "active"
-                              ? "default"
-                              : "secondary"
+                            patient.status === "active" ? "default" : "destructive"
                           }
                           className={cn(
                             "font-normal capitalize",
@@ -460,104 +373,94 @@ const PatientsTable = () => {
                       </TableCell>
                       <TableCell className="text-right">
                         {hasPermission([
-                          PERMISSIONS.UPDATE_USER,
-                          PERMISSIONS.SOFT_DELETE_USER,
+                          PERMISSIONS.UPDATE_PATIENT,
+                          PERMISSIONS.SOFT_DELETE_PATIENT,
                         ]) && (
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button size="icon-sm" variant="outline">
-                                <EllipsisVertical className="size-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                              className="bg-background"
-                              align="end"
-                            >
-                              <DropdownMenuGroup>
-                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                {hasPermission([PERMISSIONS.UPDATE_USER]) && (
-                                  <DropdownMenuItem
-                                    className="cursor-pointer"
-                                    onClick={() =>
-                                      router.push(
-                                        `/patients/edit/${(patient as any)._id}`,
-                                      )
-                                    }
-                                  >
-                                    <Edit className="size-4" />
-                                    Edit Patient
-                                  </DropdownMenuItem>
-                                )}
-                                {hasPermission([PERMISSIONS.UPDATE_USER]) && (
-                                  <DropdownMenuItem
-                                    className="cursor-pointer"
-                                    onClick={() =>
-                                      setDialogConfig({
-                                        isOpen: true,
-                                        action:
-                                          patient?.status === "active"
-                                            ? "deactivate"
-                                            : "activate",
-                                        patientId: (patient as any)._id,
-                                      })
-                                    }
-                                  >
-                                    {patient?.status === "active" ? (
-                                      <>
-                                        <X className="size-4" />
-                                        Deactivate
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Check className="size-4" />
-                                        Activate
-                                      </>
-                                    )}
-                                  </DropdownMenuItem>
-                                )}
-                              </DropdownMenuGroup>
-                              {hasPermission([
-                                PERMISSIONS.SOFT_DELETE_USER,
-                              ]) && (
-                                <>
-                                  <DropdownMenuSeparator />
-                                  <DropdownMenuGroup>
-                                    {hasPermission([
-                                      PERMISSIONS.SOFT_DELETE_USER,
-                                    ]) && (
-                                      <DropdownMenuItem
-                                        className="cursor-pointer"
-                                        variant="destructive"
-                                        onClick={() =>
-                                          setDialogConfig({
-                                            isOpen: true,
-                                            action:
-                                              patient?.isDeleted === true
-                                                ? "restore"
-                                                : "delete",
-                                            patientId: (patient as any)._id,
-                                          })
-                                        }
-                                      >
-                                        {patient?.isDeleted !== true ? (
-                                          <>
-                                            <Trash2 className="size-4" />
-                                            Delete
-                                          </>
-                                        ) : (
-                                          <>
-                                            <RefreshCw className="size-4" />
-                                            Restore
-                                          </>
-                                        )}
-                                      </DropdownMenuItem>
-                                    )}
-                                  </DropdownMenuGroup>
-                                </>
-                              )}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        )}
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button size="icon-sm" variant="outline">
+                                  <EllipsisVertical className="size-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent
+                                className="bg-background"
+                                align="end"
+                              >
+                                <DropdownMenuGroup>
+                                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                  {hasPermission([PERMISSIONS.UPDATE_PATIENT]) && (
+                                    <DropdownMenuItem
+                                      className="cursor-pointer"
+                                      onClick={() =>
+                                        router.push(
+                                          `/patients/edit/${(patient as any)._id}`,
+                                        )
+                                      }
+                                    >
+                                      <Edit className="size-4" />
+                                      Edit Patient
+                                    </DropdownMenuItem>
+                                  )}
+                                  {hasPermission([PERMISSIONS.UPDATE_PATIENT]) && (
+                                    <DropdownMenuItem
+                                      className="cursor-pointer"
+                                      onClick={() =>
+                                        setDialogConfig({
+                                          isOpen: true,
+                                          action:
+                                            patient?.status === "active"
+                                              ? "deactivate"
+                                              : "activate",
+                                          patientId: (patient as any)._id,
+                                        })
+                                      }
+                                    >
+                                      {patient?.status === "active" ? (
+                                        <>
+                                          <X className="size-4" />
+                                          Deactivate
+                                        </>
+                                      ) : (
+                                        <>
+                                          <Check className="size-4" />
+                                          Activate
+                                        </>
+                                      )}
+                                    </DropdownMenuItem>
+                                  )}
+                                </DropdownMenuGroup>
+                                {hasPermission([
+                                  PERMISSIONS.SOFT_DELETE_PATIENT,
+                                ]) && (
+                                    <>
+                                      <DropdownMenuSeparator />
+                                      <DropdownMenuGroup>
+                                        {hasPermission([
+                                          PERMISSIONS.SOFT_DELETE_PATIENT,
+                                        ]) && (
+                                            <DropdownMenuItem
+                                              className="cursor-pointer"
+                                              variant="destructive"
+                                              onClick={() =>
+                                                setDialogConfig({
+                                                  isOpen: true,
+                                                  action: "delete",
+                                                  patientId: (patient as any)._id,
+                                                })
+                                              }
+                                            >
+                                              <>
+                                                <Trash2 className="size-4" />
+                                                Delete
+                                              </>
+                                            </DropdownMenuItem>
+                                          )}
+                                      </DropdownMenuGroup>
+                                    </>
+                                  )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          )}
                       </TableCell>
                     </TableRow>
                   ))
@@ -567,7 +470,7 @@ const PatientsTable = () => {
                       <Empty>
                         <EmptyHeader>
                           <EmptyMedia variant="icon">
-                            <UserX className="text-muted-foreground" />
+                            <SearchX className="text-muted-foreground" />
                           </EmptyMedia>
                           <EmptyTitle>No Patients Found</EmptyTitle>
                           <EmptyDescription>
@@ -577,9 +480,9 @@ const PatientsTable = () => {
                           </EmptyDescription>
                         </EmptyHeader>
                         {!searchTerm &&
-                          hasPermission([PERMISSIONS.CREATE_USER]) && (
+                          hasPermission([PERMISSIONS.CREATE_PATIENT]) && (
                             <EmptyContent>
-                              <Button>Create Patient</Button>
+                              <Button><Users /> Create Patient</Button>
                             </EmptyContent>
                           )}
                       </Empty>

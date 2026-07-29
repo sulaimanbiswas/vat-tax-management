@@ -7,7 +7,7 @@ import { Home, Plus, ShieldCog } from "lucide-react";
 import Link from "next/link";
 import RolesTable from "./components/roles-table";
 
-const Roles = () => {
+const Page = () => {
   return (
     <PermissionGuard permissions={[PERMISSIONS.READ_ROLE]}>
       <div className="grid w-full max-w-full grid-cols-1 gap-6">
@@ -52,4 +52,4 @@ const Roles = () => {
   );
 };
 
-export default Roles;
+export default Page;
