@@ -123,8 +123,8 @@ const PatientsTable = () => {
       toast.success("Patient updated successfully");
       queryClient.invalidateQueries({ queryKey: ["patients"] });
     },
-    onError: (error) => {
-      toast.error("Failed to update patient", { description: error.message });
+    onError: (error: any) => {
+      toast.error("Failed to update patient", { description: error.response?.data?.message });
     },
   });
 
@@ -136,8 +136,8 @@ const PatientsTable = () => {
       toast.success("Patient restored successfully");
       queryClient.invalidateQueries({ queryKey: ["patients"] });
     },
-    onError: (error) => {
-      toast.error("Failed to restore patient", { description: error.message });
+    onError: (error: any) => {
+      toast.error("Failed to restore patient", { description: error.response?.data?.message });
     },
   });
 
@@ -163,8 +163,8 @@ const PatientsTable = () => {
       });
       queryClient.invalidateQueries({ queryKey: ["patients"] });
     },
-    onError: (error) => {
-      toast.error("Failed to delete patient", { description: error.message });
+    onError: (error: any) => {
+      toast.error("Failed to delete patient", { description: error.response?.data?.message });
     },
   });
 
@@ -369,10 +369,10 @@ const PatientsTable = () => {
                     PERMISSIONS.UPDATE_USER,
                     PERMISSIONS.SOFT_DELETE_USER,
                   ]) && (
-                    <TableHead className="text-right font-semibold">
-                      Action
-                    </TableHead>
-                  )}
+                      <TableHead className="text-right font-semibold">
+                        Action
+                      </TableHead>
+                    )}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -457,101 +457,101 @@ const PatientsTable = () => {
                           PERMISSIONS.UPDATE_USER,
                           PERMISSIONS.SOFT_DELETE_USER,
                         ]) && (
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button size="icon-sm" variant="outline">
-                                <EllipsisVertical className="size-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                              className="bg-background"
-                              align="end"
-                            >
-                              <DropdownMenuGroup>
-                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                {hasPermission([PERMISSIONS.UPDATE_USER]) && (
-                                  <DropdownMenuItem
-                                    className="cursor-pointer"
-                                    onClick={() =>
-                                      router.push(
-                                        `/patients/edit/${(patient as any)._id}`,
-                                      )
-                                    }
-                                  >
-                                    <Edit className="size-4" />
-                                    Edit Patient
-                                  </DropdownMenuItem>
-                                )}
-                                {hasPermission([PERMISSIONS.UPDATE_USER]) && (
-                                  <DropdownMenuItem
-                                    className="cursor-pointer"
-                                    onClick={() =>
-                                      setDialogConfig({
-                                        isOpen: true,
-                                        action:
-                                          patient?.status === "active"
-                                            ? "deactivate"
-                                            : "activate",
-                                        patientId: (patient as any)._id,
-                                      })
-                                    }
-                                  >
-                                    {patient?.status === "active" ? (
-                                      <>
-                                        <X className="size-4" />
-                                        Deactivate
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Check className="size-4" />
-                                        Activate
-                                      </>
-                                    )}
-                                  </DropdownMenuItem>
-                                )}
-                              </DropdownMenuGroup>
-                              {hasPermission([
-                                PERMISSIONS.SOFT_DELETE_USER,
-                              ]) && (
-                                <>
-                                  <DropdownMenuSeparator />
-                                  <DropdownMenuGroup>
-                                    {hasPermission([
-                                      PERMISSIONS.SOFT_DELETE_USER,
-                                    ]) && (
-                                      <DropdownMenuItem
-                                        className="cursor-pointer"
-                                        variant="destructive"
-                                        onClick={() =>
-                                          setDialogConfig({
-                                            isOpen: true,
-                                            action:
-                                              patient?.isDeleted === true
-                                                ? "restore"
-                                                : "delete",
-                                            patientId: (patient as any)._id,
-                                          })
-                                        }
-                                      >
-                                        {patient?.isDeleted !== true ? (
-                                          <>
-                                            <Trash2 className="size-4" />
-                                            Delete
-                                          </>
-                                        ) : (
-                                          <>
-                                            <RefreshCw className="size-4" />
-                                            Restore
-                                          </>
-                                        )}
-                                      </DropdownMenuItem>
-                                    )}
-                                  </DropdownMenuGroup>
-                                </>
-                              )}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        )}
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button size="icon-sm" variant="outline">
+                                  <EllipsisVertical className="size-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent
+                                className="bg-background"
+                                align="end"
+                              >
+                                <DropdownMenuGroup>
+                                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                  {hasPermission([PERMISSIONS.UPDATE_USER]) && (
+                                    <DropdownMenuItem
+                                      className="cursor-pointer"
+                                      onClick={() =>
+                                        router.push(
+                                          `/patients/edit/${(patient as any)._id}`,
+                                        )
+                                      }
+                                    >
+                                      <Edit className="size-4" />
+                                      Edit Patient
+                                    </DropdownMenuItem>
+                                  )}
+                                  {hasPermission([PERMISSIONS.UPDATE_USER]) && (
+                                    <DropdownMenuItem
+                                      className="cursor-pointer"
+                                      onClick={() =>
+                                        setDialogConfig({
+                                          isOpen: true,
+                                          action:
+                                            patient?.status === "active"
+                                              ? "deactivate"
+                                              : "activate",
+                                          patientId: (patient as any)._id,
+                                        })
+                                      }
+                                    >
+                                      {patient?.status === "active" ? (
+                                        <>
+                                          <X className="size-4" />
+                                          Deactivate
+                                        </>
+                                      ) : (
+                                        <>
+                                          <Check className="size-4" />
+                                          Activate
+                                        </>
+                                      )}
+                                    </DropdownMenuItem>
+                                  )}
+                                </DropdownMenuGroup>
+                                {hasPermission([
+                                  PERMISSIONS.SOFT_DELETE_USER,
+                                ]) && (
+                                    <>
+                                      <DropdownMenuSeparator />
+                                      <DropdownMenuGroup>
+                                        {hasPermission([
+                                          PERMISSIONS.SOFT_DELETE_USER,
+                                        ]) && (
+                                            <DropdownMenuItem
+                                              className="cursor-pointer"
+                                              variant="destructive"
+                                              onClick={() =>
+                                                setDialogConfig({
+                                                  isOpen: true,
+                                                  action:
+                                                    patient?.isDeleted === true
+                                                      ? "restore"
+                                                      : "delete",
+                                                  patientId: (patient as any)._id,
+                                                })
+                                              }
+                                            >
+                                              {patient?.isDeleted !== true ? (
+                                                <>
+                                                  <Trash2 className="size-4" />
+                                                  Delete
+                                                </>
+                                              ) : (
+                                                <>
+                                                  <RefreshCw className="size-4" />
+                                                  Restore
+                                                </>
+                                              )}
+                                            </DropdownMenuItem>
+                                          )}
+                                      </DropdownMenuGroup>
+                                    </>
+                                  )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          )}
                       </TableCell>
                     </TableRow>
                   ))

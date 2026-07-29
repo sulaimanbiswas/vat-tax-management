@@ -1,13 +1,13 @@
 import z from "zod";
 
-const createRoleZodSchema = z.object({
+export const createRoleZodSchema = z.object({
   name: z
     .string()
     .min(1, "Role name is required")
     .trim()
     .nonempty("Role name cannot be empty"),
   description: z.string().trim().optional(),
-  permissions: z.array(z.string()).default([]),
+  permissions: z.array(z.string()),
   isDefault: z.boolean().default(false).optional(),
   level: z
     .number()
@@ -16,7 +16,7 @@ const createRoleZodSchema = z.object({
   status: z.enum(["active", "inactive"]).default("active").optional(),
 });
 
-const updateRoleZodSchema = createRoleZodSchema
+export const updateRoleZodSchema = createRoleZodSchema
   .partial()
   .refine(
     (data) => Object.keys(data).length > 0,

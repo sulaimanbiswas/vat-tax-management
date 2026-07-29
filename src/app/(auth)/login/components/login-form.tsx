@@ -13,7 +13,6 @@ import {
   Field,
   FieldGroup,
   FieldLabel,
-  FieldError,
 } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -34,8 +33,8 @@ const LoginForm = () => {
     mode: "all",
   });
 
-  const onSubmit = async (data: z.infer<typeof loginZodSchema>) => {
-    await login(data);
+  const onSubmit = async (payload: z.infer<typeof loginZodSchema>) => {
+    await login(payload);
   };
 
   return (
@@ -51,7 +50,7 @@ const LoginForm = () => {
                 className={cn(
                   "has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1",
                   fieldState.invalid &&
-                    "border-destructive focus-within:ring-destructive",
+                  "border-destructive focus-within:ring-destructive",
                 )}
               >
                 <InputGroupInput
@@ -78,7 +77,7 @@ const LoginForm = () => {
                 className={cn(
                   "has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1",
                   fieldState.invalid &&
-                    "border-destructive focus-within:ring-destructive",
+                  "border-destructive focus-within:ring-destructive",
                 )}
               >
                 <InputGroupInput
@@ -100,9 +99,7 @@ const LoginForm = () => {
                   </Button>
                 </InputGroupAddon>
               </InputGroup>
-              {fieldState.error && (
-                <FieldError>{fieldState.error.message}</FieldError>
-              )}
+
             </Field>
           )}
         />

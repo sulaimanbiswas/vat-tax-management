@@ -77,10 +77,7 @@ const UsersCreateForm = () => {
         },
     });
 
-    const onSubmit = async (data: z.infer<typeof createUserZodSchema>) => {
-        const payload = {
-            ...data,
-        };
+    const onSubmit = async (payload: z.infer<typeof createUserZodSchema>) => {
         submitUser(payload);
     };
 

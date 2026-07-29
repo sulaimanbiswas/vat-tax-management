@@ -102,10 +102,7 @@ const UsersEditForm = ({ userId }: { userId: string }) => {
         },
     });
 
-    const onSubmit = async (data: z.infer<typeof updateUserZodSchema>) => {
-        const payload = {
-            ...data,
-        };
+    const onSubmit = async (payload: z.infer<typeof updateUserZodSchema>) => {
         updateUser(payload);
     };
 

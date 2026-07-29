@@ -6,6 +6,7 @@ const authRoutes = [
   "/api/activity-log",
   "/api/auth/me",
   "/api/login-history",
+  "/api/permission",
   "/api/patient",
   "/api/role",
   "/api/user",

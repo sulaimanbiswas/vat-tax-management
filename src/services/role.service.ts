@@ -47,7 +47,7 @@ export const fetchRoleById = async (id: string) => {
 
 export const updateRole = async (id: string, roleData: IEditRolePayload) => {
   try {
-    const response = await api.put<IApiResponse<IRole>>(
+    const response = await api.patch<IApiResponse<IRole>>(
       `/role/${id}`,
       roleData,
     );
