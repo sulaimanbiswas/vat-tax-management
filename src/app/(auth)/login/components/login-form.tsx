@@ -9,11 +9,7 @@ import {
 } from "@/components/ui/input-group";
 import { Eye, EyeClosed, Loader, LockKeyhole, LogIn, User } from "lucide-react";
 import { loginZodSchema } from "@/modules/auth/auth.validation";
-import {
-  Field,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { useAuth } from "@/context/auth-context";
@@ -50,7 +46,7 @@ const LoginForm = () => {
                 className={cn(
                   "has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1",
                   fieldState.invalid &&
-                  "border-destructive focus-within:ring-destructive",
+                    "border-destructive focus-within:ring-destructive",
                 )}
               >
                 <InputGroupInput
@@ -77,7 +73,7 @@ const LoginForm = () => {
                 className={cn(
                   "has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1",
                   fieldState.invalid &&
-                  "border-destructive focus-within:ring-destructive",
+                    "border-destructive focus-within:ring-destructive",
                 )}
               >
                 <InputGroupInput
@@ -99,7 +95,6 @@ const LoginForm = () => {
                   </Button>
                 </InputGroupAddon>
               </InputGroup>
-
             </Field>
           )}
         />
