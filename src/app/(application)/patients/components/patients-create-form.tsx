@@ -1,7 +1,13 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Combobox, ComboboxChip, ComboboxChips, ComboboxChipsInput, ComboboxValue } from "@/components/ui/combobox";
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxValue,
+} from "@/components/ui/combobox";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import {
   InputGroup,
@@ -18,11 +24,21 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import { createPatientZodSchema } from "@/modules/patient/patient.validation";
+import { createPatientFormSchema } from "@/modules/patient/patient.validation";
 import { createPatient } from "@/services/patient.service";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { BookText, BriefcaseBusiness, CalendarDays, Captions, Loader, Phone, User, Users, X } from "lucide-react";
+import {
+  BookText,
+  BriefcaseBusiness,
+  CalendarDays,
+  Captions,
+  Loader,
+  Phone,
+  User,
+  Users,
+  X,
+} from "lucide-react";
 import { useRouter } from "nextjs-toploader/app";
 import React, { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -37,14 +53,14 @@ const PatientsCreateForm = () => {
   const [allergies, setAllergies] = useState("");
   const [addictions, setAddictions] = useState("");
 
-  const form = useForm<z.infer<typeof createPatientZodSchema>>({
-    resolver: zodResolver(createPatientZodSchema),
+  const form = useForm<z.infer<typeof createPatientFormSchema>>({
+    resolver: zodResolver(createPatientFormSchema),
     mode: "all",
     defaultValues: {
       name: "",
       phone: "",
       email: "",
-      age: undefined,
+      age: "",
       gender: "male",
       bloodGroup: undefined,
       maritalStatus: undefined,
@@ -64,6 +80,7 @@ const PatientsCreateForm = () => {
       temperament: undefined,
       constitution: "",
       diathesis: "",
+      status: "active",
     },
   });
 
@@ -80,36 +97,43 @@ const PatientsCreateForm = () => {
     },
 
     onError: (error: any) => {
-      toast.error(error?.message || "Failed to create patient", {
-        description: "An error occurred while creating the patient.",
-      });
+      toast.error(
+        error?.response?.data?.message || "Failed to create patient",
+        {
+          description: "An error occurred while creating the patient.",
+        },
+      );
     },
   });
 
-  const onSubmit = async (data: z.infer<typeof createPatientZodSchema>) => {
-
+  const onSubmit = async (data: z.infer<typeof createPatientFormSchema>) => {
     const payload = {
       name: data.name,
-      phone: data.phone,
-      email: data.email || undefined,
-      age: Number(data.age),
+      age: data.age && data.age.trim() !== "" ? Number(data.age) : undefined,
       gender: data.gender,
       bloodGroup: data.bloodGroup,
       maritalStatus: data.maritalStatus,
       occupation: data.occupation,
+      phone: data.phone,
+      email: data.email === "" ? undefined : data.email,
       address: data.address,
-      emergencyContact: data.emergencyContact,
-      pastIllnesses: data.pastIllnesses,
-      familyHistory: data.familyHistory,
-      allergies: data.allergies,
-      addictions: data.addictions,
-      miasm: data.miasm,
-      thermalState: data.thermalState,
-      temperament: data.temperament,
-      constitution: data.constitution,
-      diathesis: data.diathesis,
-      status: data.status,
+      emergencyContact: {
+        name: data.emergencyContact?.name || "",
+        relationship: data.emergencyContact?.relationship || "",
+        phone: data.emergencyContact?.phone || "",
+      },
+      pastIllnesses: data.pastIllnesses || [],
+      familyHistory: data.familyHistory || [],
+      allergies: data.allergies || [],
+      addictions: data.addictions || [],
+      miasm: data.miasm || undefined,
+      thermalState: data.thermalState || undefined,
+      temperament: data.temperament || undefined,
+      constitution: data.constitution || "",
+      diathesis: data.diathesis || "",
+      status: data.status || "active",
     };
+
     submitPatient(payload);
   };
 
@@ -173,7 +197,6 @@ const PatientsCreateForm = () => {
                 <InputGroupInput
                   id="age"
                   placeholder="Enter age"
-                  type="number"
                   {...field}
                   aria-invalid={fieldState.invalid}
                 />
@@ -207,9 +230,7 @@ const PatientsCreateForm = () => {
                         : ""
                     }
                   >
-                    <SelectValue
-                      placeholder="Select Gender"
-                    />
+                    <SelectValue placeholder="Select Gender" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
@@ -273,9 +294,7 @@ const PatientsCreateForm = () => {
                       : ""
                   }
                 >
-                  <SelectValue
-                    placeholder="Select Marital Status"
-                  />
+                  <SelectValue placeholder="Select Marital Status" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
@@ -330,7 +349,6 @@ const PatientsCreateForm = () => {
         </Field>
         <Separator className="col-span-full my-3" />
         <Field className="col-span-full grid grid-cols-1 gap-4 sm:grid-cols-3">
-
           <Field className="col-span-full">
             <FieldLabel className="text-lg font-semibold">
               Emergency Contact
@@ -382,7 +400,9 @@ const PatientsCreateForm = () => {
             control={form.control}
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor="emergencyContact.relationship">Relationship</FieldLabel>
+                <FieldLabel htmlFor="emergencyContact.relationship">
+                  Relationship
+                </FieldLabel>
                 <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
                   <InputGroupInput
                     id="emergencyContact.relationship"
@@ -417,9 +437,7 @@ const PatientsCreateForm = () => {
                 value={field.value || []}
                 onValueChange={field.onChange}
               >
-                <ComboboxChips
-                  className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1 w-full"
-                >
+                <ComboboxChips className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1 w-full">
                   <ComboboxValue>
                     {(values) => (
                       <React.Fragment>
@@ -436,8 +454,14 @@ const PatientsCreateForm = () => {
                             if (e.key === "Enter") {
                               e.preventDefault();
                               const newValue = pastIllness.trim();
-                              if (newValue && !field.value?.includes(newValue)) {
-                                field.onChange([...(field.value || []), newValue]);
+                              if (
+                                newValue &&
+                                !field.value?.includes(newValue)
+                              ) {
+                                field.onChange([
+                                  ...(field.value || []),
+                                  newValue,
+                                ]);
                               }
                               setPassIllness("");
                             }
@@ -463,9 +487,7 @@ const PatientsCreateForm = () => {
                 value={field.value || []}
                 onValueChange={field.onChange}
               >
-                <ComboboxChips
-                  className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1 w-full"
-                >
+                <ComboboxChips className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1 w-full">
                   <ComboboxValue>
                     {(values) => (
                       <React.Fragment>
@@ -482,8 +504,14 @@ const PatientsCreateForm = () => {
                             if (e.key === "Enter") {
                               e.preventDefault();
                               const newValue = familyHistory.trim();
-                              if (newValue && !field.value?.includes(newValue)) {
-                                field.onChange([...(field.value || []), newValue]);
+                              if (
+                                newValue &&
+                                !field.value?.includes(newValue)
+                              ) {
+                                field.onChange([
+                                  ...(field.value || []),
+                                  newValue,
+                                ]);
                               }
                               setFamilyHistory("");
                             }
@@ -509,9 +537,7 @@ const PatientsCreateForm = () => {
                 value={field.value || []}
                 onValueChange={field.onChange}
               >
-                <ComboboxChips
-                  className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1 w-full"
-                >
+                <ComboboxChips className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1 w-full">
                   <ComboboxValue>
                     {(values) => (
                       <React.Fragment>
@@ -528,8 +554,14 @@ const PatientsCreateForm = () => {
                             if (e.key === "Enter") {
                               e.preventDefault();
                               const newValue = allergies.trim();
-                              if (newValue && !field.value?.includes(newValue)) {
-                                field.onChange([...(field.value || []), newValue]);
+                              if (
+                                newValue &&
+                                !field.value?.includes(newValue)
+                              ) {
+                                field.onChange([
+                                  ...(field.value || []),
+                                  newValue,
+                                ]);
                               }
                               setAllergies("");
                             }
@@ -555,9 +587,7 @@ const PatientsCreateForm = () => {
                 value={field.value || []}
                 onValueChange={field.onChange}
               >
-                <ComboboxChips
-                  className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1 w-full"
-                >
+                <ComboboxChips className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1 w-full">
                   <ComboboxValue>
                     {(values) => (
                       <React.Fragment>
@@ -574,8 +604,14 @@ const PatientsCreateForm = () => {
                             if (e.key === "Enter") {
                               e.preventDefault();
                               const newValue = addictions.trim();
-                              if (newValue && !field.value?.includes(newValue)) {
-                                field.onChange([...(field.value || []), newValue]);
+                              if (
+                                newValue &&
+                                !field.value?.includes(newValue)
+                              ) {
+                                field.onChange([
+                                  ...(field.value || []),
+                                  newValue,
+                                ]);
                               }
                               setAddictions("");
                             }
@@ -612,9 +648,7 @@ const PatientsCreateForm = () => {
                       : ""
                   }
                 >
-                  <SelectValue
-                    placeholder="Select Miasm"
-                  />
+                  <SelectValue placeholder="Select Miasm" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
@@ -645,9 +679,7 @@ const PatientsCreateForm = () => {
                       : ""
                   }
                 >
-                  <SelectValue
-                    placeholder="Select Thermal State"
-                  />
+                  <SelectValue placeholder="Select Thermal State" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
@@ -676,9 +708,7 @@ const PatientsCreateForm = () => {
                       : ""
                   }
                 >
-                  <SelectValue
-                    placeholder="Select Temperament"
-                  />
+                  <SelectValue placeholder="Select Temperament" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>

@@ -13,9 +13,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
     return (
       <div className="flex flex-col h-screen w-screen items-center justify-center gap-2">
         <Loader className="size-6 animate-spin text-primary" />
-        <span className="text-sm text-muted-foreground">
-          Loading...
-        </span>
+        <span className="text-sm text-muted-foreground">Loading...</span>
       </div>
     );
   }

@@ -1,21 +1,21 @@
 import { Breadcrumb } from "@/components/partial/breadcrumb";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Home, Edit, User } from "lucide-react";
+import { Home, Edit, Users } from "lucide-react";
 import PermissionGuard from "@/components/guard/permission-guard";
 import { PERMISSIONS } from "@/constants/permission";
-import UsersEditForm from "../../components/patients-edit-form";
+import PatientsEditForm from "../../components/patients-edit-form";
 
 export const metadata = {
-  title: "Edit User",
-  description: "Fill in the details to edit the user.",
+  title: "Edit Patient",
+  description: "Fill in the details to edit the patient.",
 };
 
 const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   const resolvedParams = await params;
-  const userId = resolvedParams.id;
+  const patientId = resolvedParams.id;
 
   return (
-    <PermissionGuard permissions={[PERMISSIONS.UPDATE_USER]}>
+    <PermissionGuard permissions={[PERMISSIONS.UPDATE_PATIENT]}>
       <div className="grid w-full max-w-full grid-cols-1 gap-2">
         <div className="flex w-full flex-col gap-4">
           <Breadcrumb
@@ -26,9 +26,9 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
                 href: "/dashboard",
               },
               {
-                label: "Users",
-                icon: <User className="size-4" />,
-                href: "/users",
+                label: "Patients",
+                icon: <Users className="size-4" />,
+                href: "/patients",
               },
               { label: "Edit", icon: <Edit className="size-4" /> },
             ]}
@@ -41,14 +41,14 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
         <Card className="w-full max-w-full overflow-hidden shadow-md pt-0">
           <CardHeader className="border-b p-4  bg-primary/5">
             <div className="text-xl font-semibold tracking-tight md:text-2xl">
-              User
+              Patient
             </div>
             <p className="text-muted-foreground">
-              Fill in the details to edit the user.
+              Fill in the details to edit the patient.
             </p>
           </CardHeader>
           <CardContent>
-            <UsersEditForm userId={userId} />
+            <PatientsEditForm patientId={patientId} />
           </CardContent>
         </Card>
       </div>

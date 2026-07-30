@@ -53,7 +53,7 @@ export const updatePatient = async (
   patientData: IEditPatientPayload,
 ) => {
   try {
-    const response = await api.put<IApiResponse<IPatient>>(
+    const response = await api.patch<IApiResponse<IPatient>>(
       `/patient/${id}`,
       patientData,
     );

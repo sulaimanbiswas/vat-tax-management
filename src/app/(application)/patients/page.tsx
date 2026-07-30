@@ -9,7 +9,9 @@ import PatientsTable from "./components/patients-table";
 
 const Page = () => {
   return (
-    <PermissionGuard permissions={[PERMISSIONS.READ_ALL_PATIENT, PERMISSIONS.READ_OWN_PATIENT]}>
+    <PermissionGuard
+      permissions={[PERMISSIONS.READ_ALL_PATIENT, PERMISSIONS.READ_OWN_PATIENT]}
+    >
       <div className="grid w-full max-w-full grid-cols-1 gap-6">
         <div className="flex w-full flex-col gap-4">
           <Breadcrumb

@@ -1,7 +1,7 @@
 import { Model, Types, Document } from "mongoose";
 
 export interface IPatient extends Document {
-  patientId: string;
+  patientId: number;
 
   // Personal Information
   name: string;

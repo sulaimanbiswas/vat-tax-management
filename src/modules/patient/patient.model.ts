@@ -4,7 +4,7 @@ import { IPatient, PatientModel } from "./patient.interface";
 const PatientSchema: Schema<IPatient> = new Schema(
   {
     patientId: {
-      type: String,
+      type: Number,
       required: true,
       unique: true,
       index: true,
@@ -137,6 +137,24 @@ PatientSchema.index({
 });
 
 PatientSchema.pre("validate", async function () {
+  if (!this.patientId) {
+    try {
+      const patientModel = this.constructor as Model<IPatient>;
+
+      const lastPatient = await patientModel.findOne().sort({ createdAt: -1 });
+
+      let nextIdNumber = 1;
+
+      if (lastPatient && typeof lastPatient.patientId === "number") {
+        nextIdNumber = lastPatient.patientId + 1;
+      }
+
+      this.patientId = nextIdNumber;
+    } catch (error) {
+      new Error((error as Error).message || "Error generating patientId.");
+    }
+  }
+
   const today = new Date();
 
   if (this.dateOfBirth && this.isModified("dateOfBirth")) {

@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { IEditUserPayload } from "@/modules/user/user.interface";
 import { updateUserZodSchema } from "@/modules/user/user.validation";
 import { fetchRoles } from "@/services/role.service";
 import {
@@ -88,10 +89,11 @@ const UsersEditForm = ({ userId }: { userId: string }) => {
   }, [user, form]);
 
   const { mutate: updateUser, isPending } = useMutation({
-    mutationFn: (payload: any) => updateUserService(userId, payload),
+    mutationFn: (payload: IEditUserPayload) =>
+      updateUserService(userId, payload),
     onSuccess: (data) => {
-      toast.success(data?.message || "User created successfully", {
-        description: "User has been created successfully.",
+      toast.success(data?.message || "User updated successfully", {
+        description: "User has been updated successfully.",
       });
       queryClient.invalidateQueries({ queryKey: ["users"] });
 
@@ -99,8 +101,8 @@ const UsersEditForm = ({ userId }: { userId: string }) => {
       form.reset();
     },
     onError: (error: any) => {
-      toast.error(error?.message, {
-        description: "An error occurred while creating the user.",
+      toast.error(error?.response?.data?.message || "Failed to update user", {
+        description: "An error occurred while updating the user.",
       });
     },
   });
