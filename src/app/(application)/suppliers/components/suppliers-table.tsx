@@ -2,11 +2,6 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  fetchPatients,
-  softDeletePatient,
-  updatePatient,
-} from "@/services/patient.service";
 import { Pagination } from "@/components/partial/pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -46,10 +41,10 @@ import {
   EllipsisVertical,
   Search,
   Trash2,
-  Users,
+  Truck,
   SearchX,
   X,
-  User,
+  Building2,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -74,47 +69,48 @@ import { ConfirmDialog } from "@/components/partial/confirm-dialog";
 import { useRouter } from "nextjs-toploader/app";
 import { PERMISSIONS } from "@/constants/permission";
 import { usePermission } from "@/hooks/use-permission";
+import Link from "next/link";
+import { fetchSuppliers, softDeleteSupplier, updateSupplier } from "@/services/supplier.service";
 
 type ActionType = "activate" | "deactivate" | "delete" | null;
 
-const PatientsTable = () => {
+const SuppliersTable = () => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [searchTerm, setSearchTerm] = useState("");
   const router = useRouter();
 
   const { hasPermission } = usePermission();
-
   const queryClient = useQueryClient();
 
   const [dialogConfig, setDialogConfig] = useState<{
     isOpen: boolean;
     action: ActionType;
-    patientId: string | null;
+    supplierId: string | null;
   }>({
     isOpen: false,
     action: null,
-    patientId: null,
+    supplierId: null,
   });
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["patients", page, limit, searchTerm],
-    queryFn: () => fetchPatients({ page, limit, searchTerm }),
+    queryKey: ["suppliers", page, limit, searchTerm],
+    queryFn: () => fetchSuppliers({ page, limit, searchTerm }),
   });
 
-  const patients = data?.data || [];
+  const suppliers = data?.data || [];
   const meta = data?.meta;
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, payload }: { id: string; payload: any }) => {
-      return await updatePatient(id, payload);
+      return await updateSupplier(id, payload);
     },
     onSuccess: () => {
-      toast.success("Patient updated successfully");
-      queryClient.invalidateQueries({ queryKey: ["patients"] });
+      toast.success("Supplier updated successfully");
+      queryClient.invalidateQueries({ queryKey: ["suppliers"] });
     },
     onError: (error: any) => {
-      toast.error("Failed to update patient", {
+      toast.error("Failed to update supplier", {
         description: error.response?.data?.message,
       });
     },
@@ -122,41 +118,37 @@ const PatientsTable = () => {
 
   const softDeleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      return await softDeletePatient(id);
+      return await softDeleteSupplier(id);
     },
     onSuccess: (data) => {
-      toast.success(data?.message || "Patient deleted successfully", {
-        description:
-          "The patient has been deleted and will no longer be accessible.",
+      toast.success(data?.message || "Supplier deleted successfully", {
+        description: "The supplier has been deleted and will no longer be accessible.",
       });
-      queryClient.invalidateQueries({ queryKey: ["patients"] });
+      queryClient.invalidateQueries({ queryKey: ["suppliers"] });
     },
     onError: (error: any) => {
-      toast.error("Failed to delete patient", {
+      toast.error("Failed to delete supplier", {
         description: error.response?.data?.message,
       });
     },
   });
 
   const closeDialog = () =>
-    setDialogConfig({ isOpen: false, action: null, patientId: null });
+    setDialogConfig({ isOpen: false, action: null, supplierId: null });
 
   const handleActionConfirm = () => {
-    const { action, patientId } = dialogConfig;
-    if (!action || !patientId) return;
+    const { action, supplierId } = dialogConfig;
+    if (!action || !supplierId) return;
 
     switch (action) {
       case "activate":
-        updateMutation.mutate({ id: patientId, payload: { status: "active" } });
+        updateMutation.mutate({ id: supplierId, payload: { status: "active" } });
         break;
       case "deactivate":
-        updateMutation.mutate({
-          id: patientId,
-          payload: { status: "inactive" },
-        });
+        updateMutation.mutate({ id: supplierId, payload: { status: "inactive" } });
         break;
       case "delete":
-        softDeleteMutation.mutate(patientId);
+        softDeleteMutation.mutate(supplierId);
         break;
       default:
         break;
@@ -168,24 +160,24 @@ const PatientsTable = () => {
     switch (action) {
       case "activate":
         return {
-          title: "Activate Patient",
-          description: "Are you sure you want to activate this patient?",
+          title: "Activate Supplier",
+          description: "Are you sure you want to activate this supplier?",
           confirmText: "Activate",
           icon: <Check className="size-8" />,
           variant: "default",
         };
       case "deactivate":
         return {
-          title: "Deactivate Patient",
-          description: "Are you sure you want to deactivate this patient?",
+          title: "Deactivate Supplier",
+          description: "Are you sure you want to deactivate this supplier?",
           confirmText: "Deactivate",
           icon: <X className="size-8" />,
           variant: "destructive",
         };
       case "delete":
         return {
-          title: "Delete Patient",
-          description: "Are you sure you want to delete this patient?",
+          title: "Delete Supplier",
+          description: "Are you sure you want to delete this supplier?",
           confirmText: "Delete",
           icon: <Trash2 className="size-8" />,
           variant: "destructive",
@@ -200,9 +192,7 @@ const PatientsTable = () => {
   const renderSkeletons = () => {
     return Array.from({ length: 5 }).map((_, index) => (
       <TableRow key={`skeleton-${index}`} className="hover:bg-transparent">
-        <TableCell>
-          <Skeleton className="h-4 w-6" />
-        </TableCell>
+        <TableCell><Skeleton className="h-4 w-6" /></TableCell>
         <TableCell>
           <div className="flex items-center gap-3">
             <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
@@ -212,30 +202,9 @@ const PatientsTable = () => {
             </div>
           </div>
         </TableCell>
-        <TableCell>
-          <Skeleton className="h-4 w-30" />
-        </TableCell>
-        <TableCell>
-          <Skeleton className="h-4 w-45" />
-        </TableCell>
-        <TableCell className="text-center">
-          <Skeleton className="mx-auto h-6 w-12 rounded-full" />
-        </TableCell>
-        <TableCell>
-          <Skeleton className="h-4 w-20" />
-        </TableCell>
-        <TableCell>
-          <Skeleton className="h-4 w-20" />
-        </TableCell>
-        <TableCell>
-          <Skeleton className="h-4 w-20" />
-        </TableCell>
-        <TableCell className="text-center">
-          <Skeleton className="mx-auto h-6 w-16 rounded-full" />
-        </TableCell>
-        <TableCell className="text-right">
-          <Skeleton className="h-8 w-8 rounded-md" />
-        </TableCell>
+        <TableCell><Skeleton className="h-4 w-30" /></TableCell>
+        <TableCell className="text-center"><Skeleton className="mx-auto h-6 w-16 rounded-full" /></TableCell>
+        <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto rounded-md" /></TableCell>
       </TableRow>
     ));
   };
@@ -269,7 +238,7 @@ const PatientsTable = () => {
 
           <InputGroup className="bg-background has-[[data-slot=input-group-control]:focus-visible]:border-primary h-9 w-3xs has-[[data-slot=input-group-control]:focus-visible]:border-2 has-[[data-slot=input-group-control]:focus-visible]:ring-0 md:max-w-xs">
             <InputGroupInput
-              placeholder="Search patients..."
+              placeholder="Search suppliers..."
               className="text-sm"
               value={searchTerm}
               onChange={(e) => {
@@ -289,19 +258,13 @@ const PatientsTable = () => {
               <TableHeader>
                 <TableRow className="bg-muted/50 hover:bg-muted/50">
                   <TableHead className="w-16 font-semibold">SL</TableHead>
-                  <TableHead className="pl-15 font-semibold">Name</TableHead>
+                  <TableHead className="pl-15 font-semibold">Company Name</TableHead>
                   <TableHead className="font-semibold">Phone</TableHead>
-                  <TableHead className="text-center font-semibold">
-                    Status
-                  </TableHead>
+                  <TableHead className="text-center font-semibold">Status</TableHead>
                   {hasPermission([
-                    PERMISSIONS.UPDATE_PATIENT,
-                    PERMISSIONS.SOFT_DELETE_PATIENT,
-                  ]) && (
-                    <TableHead className="text-right font-semibold">
-                      Action
-                    </TableHead>
-                  )}
+                    PERMISSIONS.UPDATE_SUPPLIER,
+                    PERMISSIONS.SOFT_DELETE_SUPPLIER,
+                  ]) && <TableHead className="text-right font-semibold">Action</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -309,166 +272,111 @@ const PatientsTable = () => {
                   renderSkeletons()
                 ) : isError ? (
                   <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={9}>
+                    <TableCell colSpan={5}>
                       <Empty>
                         <EmptyHeader>
-                          <EmptyMedia
-                            variant="icon"
-                            className="bg-destructive/10 text-destructive"
-                          >
+                          <EmptyMedia variant="icon" className="bg-destructive/10 text-destructive">
                             <AlertCircle />
                           </EmptyMedia>
-                          <EmptyTitle>Failed to load patients</EmptyTitle>
+                          <EmptyTitle>Failed to load suppliers</EmptyTitle>
                           <EmptyDescription>
-                            Something went wrong while connecting to the server.
-                            Please check your network and try again.
+                            Something went wrong while connecting to the server. Please check your network.
                           </EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
-                          <Button variant="outline" onClick={() => refetch()}>
-                            Try Again
-                          </Button>
+                          <Button variant="outline" onClick={() => refetch()}>Try Again</Button>
                         </EmptyContent>
                       </Empty>
                     </TableCell>
                   </TableRow>
-                ) : patients && patients.length > 0 ? (
-                  patients.map((patient, index) => (
-                    <TableRow
-                      key={index}
-                      className="hover:bg-muted/30 group even:bg-muted/10 transition-colors odd:bg-transparent"
-                    >
+                ) : suppliers && suppliers.length > 0 ? (
+                  suppliers.map((supplier, index) => (
+                    <TableRow key={index} className="hover:bg-muted/30 group even:bg-muted/10 transition-colors odd:bg-transparent">
                       <TableCell className="text-muted-foreground">
-                        {((page - 1) * limit + index + 1)
-                          .toString()
-                          .padStart(2, "0")}
+                        {((page - 1) * limit + index + 1).toString().padStart(2, "0")}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <div className="bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
-                            <User className="size-5" />
+                            <Building2 className="size-5" />
                           </div>
                           <div className="flex flex-col">
-                            <span className="text-foreground">
-                              {patient.name}
+                            <span className="text-foreground font-medium">
+                              {supplier.companyName}
                             </span>
-                            <span className="text-muted-foreground mt-0.5 flex items-center gap-1 text-xs">
-                              {patient.age}
-                              <span className="capitalize">
-                                years, {patient.gender}
-                              </span>
+                            <span className="text-muted-foreground mt-0.5 flex items-center gap-1 text-xs capitalize">
+                              {supplier.supplierCategory} {supplier.supplierType}
                             </span>
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell>
-                        <span className="text-sm">{patient.phone}</span>
-                      </TableCell>
+                      <TableCell><span className="text-sm">{supplier.primaryPhone}</span></TableCell>
                       <TableCell className="text-center">
                         <Badge
-                          variant={
-                            patient.status === "active"
-                              ? "default"
-                              : "destructive"
-                          }
+                          variant={supplier.status === "active" ? "default" : "destructive"}
                           className={cn(
                             "font-normal capitalize",
-                            patient.status === "active"
-                              ? "border-emerald-600 bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/25"
-                              : "",
+                            supplier.status === "active" ? "border-emerald-600 bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/25" : ""
                           )}
                         >
-                          {patient.status}
+                          {supplier.status}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        {hasPermission([
-                          PERMISSIONS.UPDATE_PATIENT,
-                          PERMISSIONS.SOFT_DELETE_PATIENT,
-                        ]) && (
+                        {hasPermission([PERMISSIONS.UPDATE_SUPPLIER, PERMISSIONS.SOFT_DELETE_SUPPLIER]) && (
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button size="icon-sm" variant="outline">
                                 <EllipsisVertical className="size-4" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                              className="bg-background"
-                              align="end"
-                            >
+                            <DropdownMenuContent className="bg-background" align="end">
                               <DropdownMenuGroup>
                                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                {hasPermission([
-                                  PERMISSIONS.UPDATE_PATIENT,
-                                ]) && (
-                                  <DropdownMenuItem
-                                    className="cursor-pointer"
-                                    onClick={() =>
-                                      router.push(
-                                        `/patients/edit/${(patient as any)._id}`,
-                                      )
-                                    }
-                                  >
-                                    <Edit className="size-4" />
-                                    Edit Patient
-                                  </DropdownMenuItem>
-                                )}
-                                {hasPermission([
-                                  PERMISSIONS.UPDATE_PATIENT,
-                                ]) && (
-                                  <DropdownMenuItem
-                                    className="cursor-pointer"
-                                    onClick={() =>
-                                      setDialogConfig({
-                                        isOpen: true,
-                                        action:
-                                          patient?.status === "active"
-                                            ? "deactivate"
-                                            : "activate",
-                                        patientId: (patient as any)._id,
-                                      })
-                                    }
-                                  >
-                                    {patient?.status === "active" ? (
-                                      <>
-                                        <X className="size-4" />
-                                        Deactivate
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Check className="size-4" />
-                                        Activate
-                                      </>
-                                    )}
-                                  </DropdownMenuItem>
+                                {hasPermission([PERMISSIONS.UPDATE_SUPPLIER]) && (
+                                  <>
+                                    <DropdownMenuItem
+                                      className="cursor-pointer"
+                                      onClick={() => router.push(`/suppliers/edit/${(supplier as any)._id}`)}
+                                    >
+                                      <Edit className="size-4" /> Edit Supplier
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      className="cursor-pointer"
+                                      onClick={() =>
+                                        setDialogConfig({
+                                          isOpen: true,
+                                          action: supplier?.status === "active" ? "deactivate" : "activate",
+                                          supplierId: (supplier as any)._id,
+                                        })
+                                      }
+                                    >
+                                      {supplier?.status === "active" ? (
+                                        <><X className="size-4" /> Deactivate</>
+                                      ) : (
+                                        <><Check className="size-4" /> Activate</>
+                                      )}
+                                    </DropdownMenuItem>
+                                  </>
                                 )}
                               </DropdownMenuGroup>
-                              {hasPermission([
-                                PERMISSIONS.SOFT_DELETE_PATIENT,
-                              ]) && (
+                              {hasPermission([PERMISSIONS.SOFT_DELETE_SUPPLIER]) && (
                                 <>
                                   <DropdownMenuSeparator />
                                   <DropdownMenuGroup>
-                                    {hasPermission([
-                                      PERMISSIONS.SOFT_DELETE_PATIENT,
-                                    ]) && (
-                                      <DropdownMenuItem
-                                        className="cursor-pointer"
-                                        variant="destructive"
-                                        onClick={() =>
-                                          setDialogConfig({
-                                            isOpen: true,
-                                            action: "delete",
-                                            patientId: (patient as any)._id,
-                                          })
-                                        }
-                                      >
-                                        <>
-                                          <Trash2 className="size-4" />
-                                          Delete
-                                        </>
-                                      </DropdownMenuItem>
-                                    )}
+                                    <DropdownMenuItem
+                                      className="cursor-pointer"
+                                      variant="destructive"
+                                      onClick={() =>
+                                        setDialogConfig({
+                                          isOpen: true,
+                                          action: "delete",
+                                          supplierId: (supplier as any)._id,
+                                        })
+                                      }
+                                    >
+                                      <Trash2 className="size-4" /> Delete
+                                    </DropdownMenuItem>
                                   </DropdownMenuGroup>
                                 </>
                               )}
@@ -480,27 +388,22 @@ const PatientsTable = () => {
                   ))
                 ) : (
                   <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={9} className="h-96">
+                    <TableCell colSpan={5} className="h-96">
                       <Empty>
                         <EmptyHeader>
-                          <EmptyMedia variant="icon">
-                            <SearchX className="text-muted-foreground" />
-                          </EmptyMedia>
-                          <EmptyTitle>No Patients Found</EmptyTitle>
+                          <EmptyMedia variant="icon"><SearchX className="text-muted-foreground" /></EmptyMedia>
+                          <EmptyTitle>No Suppliers Found</EmptyTitle>
                           <EmptyDescription>
-                            {searchTerm
-                              ? `We couldn't find any patients matching "${searchTerm}".`
-                              : "You haven't added any patients yet."}
+                            {searchTerm ? `We couldn't find any suppliers matching "${searchTerm}".` : "You haven't added any suppliers yet."}
                           </EmptyDescription>
                         </EmptyHeader>
-                        {!searchTerm &&
-                          hasPermission([PERMISSIONS.CREATE_PATIENT]) && (
-                            <EmptyContent>
-                              <Button>
-                                <Users /> Create Patient
-                              </Button>
-                            </EmptyContent>
-                          )}
+                        {!searchTerm && hasPermission([PERMISSIONS.CREATE_SUPPLIER]) && (
+                          <EmptyContent>
+                            <Link href="/suppliers/create">
+                              <Button><Truck className="mr-2" /> Add Supplier</Button>
+                            </Link>
+                          </EmptyContent>
+                        )}
                       </Empty>
                     </TableCell>
                   </TableRow>
@@ -514,15 +417,8 @@ const PatientsTable = () => {
         {!isLoading && !isError && meta && meta.total > 0 && (
           <CardFooter className="bg-muted/10 flex flex-col items-center justify-between gap-4 border-t p-4 md:flex-row">
             <div className="text-muted-foreground w-full text-center text-xs whitespace-nowrap md:w-auto md:text-left">
-              Showing{" "}
-              <span className="text-foreground">{(page - 1) * limit + 1}</span>{" "}
-              to{" "}
-              <span className="text-foreground">
-                {Math.min(page * limit, meta.total)}
-              </span>{" "}
-              of <span className="text-foreground">{meta.total}</span> entries
+              Showing <span className="text-foreground">{(page - 1) * limit + 1}</span> to <span className="text-foreground">{Math.min(page * limit, meta.total)}</span> of <span className="text-foreground">{meta.total}</span> entries
             </div>
-
             <div className="flex w-full items-center justify-center pb-1 md:w-auto md:pb-0">
               <Pagination
                 currentPage={page}
@@ -548,4 +444,4 @@ const PatientsTable = () => {
   );
 };
 
-export default PatientsTable;
+export default SuppliersTable;

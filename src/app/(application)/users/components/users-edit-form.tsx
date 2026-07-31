@@ -52,15 +52,10 @@ const UsersEditForm = ({ userId }: { userId: string }) => {
       role: "",
       type: "staff",
       gender: "male",
-      bloodGroup: undefined,
       address: "",
       profileImage: "",
       joinDate: "",
       designation: "",
-      degrees: [],
-      registrationNo: "",
-      experienceYears: undefined,
-      consultationFee: undefined,
     },
   });
 
@@ -75,15 +70,10 @@ const UsersEditForm = ({ userId }: { userId: string }) => {
         role: userData.role?._id || userData.role || "",
         type: userData.type || "staff",
         gender: userData.gender || "male",
-        bloodGroup: userData.bloodGroup || undefined,
         address: userData.address || "",
         profileImage: userData.profileImage || "",
         joinDate: userData.joinDate || "",
         designation: userData.designation || "",
-        degrees: userData.degrees || [],
-        registrationNo: userData.registrationNo || "",
-        experienceYears: userData.experienceYears || undefined,
-        consultationFee: userData.consultationFee || undefined,
       });
     }
   }, [user, form]);
@@ -219,39 +209,6 @@ const UsersEditForm = ({ userId }: { userId: string }) => {
           )}
         />
 
-        <Controller
-          name="bloodGroup"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="bloodGroup">Blood Group</FieldLabel>
-              <Select onValueChange={field.onChange} value={field.value}>
-                <SelectTrigger
-                  id="bloodGroup"
-                  className={
-                    fieldState.invalid
-                      ? "border-destructive focus:ring-destructive"
-                      : ""
-                  }
-                >
-                  <SelectValue placeholder="Loading blood groups..." />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value={"A+"}>A+</SelectItem>
-                    <SelectItem value={"A-"}>A-</SelectItem>
-                    <SelectItem value={"B+"}>B+</SelectItem>
-                    <SelectItem value={"B-"}>B-</SelectItem>
-                    <SelectItem value={"AB+"}>AB+</SelectItem>
-                    <SelectItem value={"AB-"}>AB-</SelectItem>
-                    <SelectItem value={"O+"}>O+</SelectItem>
-                    <SelectItem value={"O-"}>O-</SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </Field>
-          )}
-        />
         <Field className="col-span-full">
           <Controller
             name="address"
@@ -330,15 +287,12 @@ const UsersEditForm = ({ userId }: { userId: string }) => {
                   }
                 >
                   <SelectValue
-                    placeholder={
-                      isLoading ? "Loading types..." : "Select User Type"
-                    }
+                    placeholder="Select User Type"
                   />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
                     <SelectItem value={"admin"}>Admin</SelectItem>
-                    <SelectItem value={"doctor"}>Doctor</SelectItem>
                     <SelectItem value={"staff"}>Staff</SelectItem>
                   </SelectGroup>
                 </SelectContent>

@@ -7,19 +7,14 @@ export interface IUser extends Document {
   password: string;
   phone: string;
   role: Types.ObjectId;
-  type: "admin" | "staff" | "doctor";
+  type: "admin" | "staff";
 
   gender: "male" | "female" | "other";
-  bloodGroup?: "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
   address?: string;
   profileImage?: string;
 
   joinDate?: Date;
   designation?: string;
-  degrees?: string[];
-  registrationNo?: string;
-  experienceYears?: number;
-  consultationFee?: number;
 
   passwordChangedAt?: Date;
   refreshToken?: string;
@@ -55,14 +50,9 @@ export interface ICreateUserPayload {
   role: string;
   password?: string;
   gender: "male" | "female" | "other";
-  bloodGroup?: "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
   address?: string;
   profileImage?: string;
   designation?: string;
-  degrees?: string[];
-  registrationNo?: string;
-  experienceYears?: number;
-  consultationFee?: number;
 }
 
 export interface IEditUserPayload {
@@ -97,6 +87,5 @@ export interface IUserFilters {
   role?: string;
   status?: string;
   gender?: string;
-  bloodGroup?: string;
   designation?: string;
 }

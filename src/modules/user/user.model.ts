@@ -36,7 +36,7 @@ const UserSchema: Schema<IUser> = new Schema(
     },
     type: {
       type: String,
-      enum: ["admin", "staff", "doctor"],
+      enum: ["admin", "staff"],
       required: true,
     },
     password: {
@@ -48,10 +48,6 @@ const UserSchema: Schema<IUser> = new Schema(
       type: String,
       enum: ["male", "female", "other"],
       required: true,
-    },
-    bloodGroup: {
-      type: String,
-      enum: ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"],
     },
     address: {
       type: String,
@@ -66,18 +62,6 @@ const UserSchema: Schema<IUser> = new Schema(
     },
     designation: {
       type: String,
-    },
-    degrees: {
-      type: [String],
-    },
-    registrationNo: {
-      type: String,
-    },
-    experienceYears: {
-      type: Number,
-    },
-    consultationFee: {
-      type: Number,
     },
     passwordChangedAt: {
       type: Date,

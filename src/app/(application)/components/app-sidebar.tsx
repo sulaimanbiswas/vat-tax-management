@@ -9,8 +9,8 @@ import {
   LucideIcon,
   Settings2,
   ShieldCog,
+  Truck,
   User,
-  Users,
 } from "lucide-react";
 import {
   Sidebar,
@@ -72,19 +72,16 @@ const itemsGroups: itemsGroupsType[] = [
   },
 
   {
-    label: "Patients",
+    label: "Supplier",
     items: [
       {
-        title: "Patients",
-        url: "/patients",
-        icon: Users,
-        // permissions: [
-        //   PERMISSIONS.READ_ALL_PATIENT,
-        //   PERMISSIONS.READ_OWN_PATIENT,
-        //   PERMISSIONS.CREATE_PATIENT,
-        //   PERMISSIONS.UPDATE_PATIENT,
-        //   PERMISSIONS.DELETE_PATIENT,
-        // ],
+        title: "Supplier",
+        url: "/suppliers",
+        icon: Truck,
+        permissions: [
+          PERMISSIONS.READ_ALL_SUPPLIER,
+          PERMISSIONS.READ_OWN_SUPPLIER,
+        ],
       },
     ],
   },
@@ -98,9 +95,6 @@ const itemsGroups: itemsGroupsType[] = [
         icon: User,
         permissions: [
           PERMISSIONS.READ_USER,
-          PERMISSIONS.CREATE_USER,
-          PERMISSIONS.UPDATE_USER,
-          PERMISSIONS.DELETE_USER,
         ],
       },
       {
@@ -109,9 +103,6 @@ const itemsGroups: itemsGroupsType[] = [
         icon: ShieldCog,
         permissions: [
           PERMISSIONS.READ_ROLE,
-          PERMISSIONS.CREATE_ROLE,
-          PERMISSIONS.UPDATE_ROLE,
-          PERMISSIONS.DELETE_ROLE,
         ],
       },
     ],

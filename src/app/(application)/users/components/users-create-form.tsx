@@ -46,15 +46,10 @@ const UsersCreateForm = () => {
       password: "",
       confirmPassword: "",
       gender: "male",
-      bloodGroup: undefined,
       address: "",
       profileImage: "",
       joinDate: "",
       designation: "",
-      degrees: [],
-      registrationNo: "",
-      experienceYears: undefined,
-      consultationFee: undefined,
     },
   });
 
@@ -189,39 +184,6 @@ const UsersCreateForm = () => {
           )}
         />
 
-        <Controller
-          name="bloodGroup"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="bloodGroup">Blood Group</FieldLabel>
-              <Select onValueChange={field.onChange} value={field.value}>
-                <SelectTrigger
-                  id="bloodGroup"
-                  className={
-                    fieldState.invalid
-                      ? "border-destructive focus:ring-destructive"
-                      : ""
-                  }
-                >
-                  <SelectValue placeholder="Loading blood groups..." />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value={"A+"}>A+</SelectItem>
-                    <SelectItem value={"A-"}>A-</SelectItem>
-                    <SelectItem value={"B+"}>B+</SelectItem>
-                    <SelectItem value={"B-"}>B-</SelectItem>
-                    <SelectItem value={"AB+"}>AB+</SelectItem>
-                    <SelectItem value={"AB-"}>AB-</SelectItem>
-                    <SelectItem value={"O+"}>O+</SelectItem>
-                    <SelectItem value={"O-"}>O-</SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </Field>
-          )}
-        />
         <Field className="col-span-full">
           <Controller
             name="address"
@@ -300,15 +262,12 @@ const UsersCreateForm = () => {
                   }
                 >
                   <SelectValue
-                    placeholder={
-                      isLoading ? "Loading types..." : "Select User Type"
-                    }
+                    placeholder="Select User Type"
                   />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
                     <SelectItem value={"admin"}>Admin</SelectItem>
-                    <SelectItem value={"doctor"}>Doctor</SelectItem>
                     <SelectItem value={"staff"}>Staff</SelectItem>
                   </SelectGroup>
                 </SelectContent>

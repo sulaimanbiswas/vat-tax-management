@@ -2,13 +2,13 @@ import dbConnect from "@/config/dbConnect";
 import { PERMISSIONS } from "@/constants/permission";
 import { checkPermission } from "@/helpers/checkPermission";
 import { withActivityLog } from "@/helpers/withActivityLog";
-import patientServices from "@/modules/patient/patient.service";
+import supplierServices from "@/modules/supplier/supplier.service";
 import { catchAsync } from "@/shared/catchAsync";
 import sendResponse from "@/shared/sendResponse";
 import { NextRequest } from "next/server";
 
 export const PUT = withActivityLog(
-  "RESTORE_PATIENT",
+  "RESTORE_SUPPLIER",
   catchAsync(
     async (
       request: NextRequest,
@@ -16,18 +16,27 @@ export const PUT = withActivityLog(
     ) => {
       await dbConnect();
 
-      const currentUserId = request.headers.get("x-user-id") || "";
-
-      checkPermission(request, [PERMISSIONS.RESTORE_PATIENT]);
+      checkPermission(request, [PERMISSIONS.RESTORE_SUPPLIER]);
 
       const { id } = await params;
+      const currentUserId = request.headers.get("x-user-id") || "";
 
-      const result = await patientServices.restorePatient(id, currentUserId);
+      const hasReadAllPermission = checkPermission(
+        request,
+        [PERMISSIONS.READ_ALL_SUPPLIER],
+        false,
+      );
+
+      const result = await supplierServices.restoreSupplier(
+        id,
+        currentUserId,
+        hasReadAllPermission,
+      );
 
       return sendResponse({
         statusCode: 200,
         success: true,
-        message: "Patient restored successfully",
+        message: "Supplier restored successfully",
         data: result.data,
       });
     },

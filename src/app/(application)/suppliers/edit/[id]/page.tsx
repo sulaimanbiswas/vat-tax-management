@@ -1,18 +1,21 @@
 import { Breadcrumb } from "@/components/partial/breadcrumb";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Home, Plus, Users } from "lucide-react";
+import { Home, Edit, Users } from "lucide-react";
 import PermissionGuard from "@/components/guard/permission-guard";
 import { PERMISSIONS } from "@/constants/permission";
-import PatientsCreateForm from "../components/patients-create-form";
+import SuppliersEditForm from "../../components/suppliers-edit-form";
 
 export const metadata = {
-  title: "Create Patient",
-  description: "Fill in the details to create a new patient.",
+  title: "Edit Supplier",
+  description: "Fill in the details to edit the supplier.",
 };
 
-const Page = () => {
+const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
+  const resolvedParams = await params;
+  const supplierId = resolvedParams.id;
+
   return (
-    <PermissionGuard permissions={[PERMISSIONS.CREATE_PATIENT]}>
+    <PermissionGuard permissions={[PERMISSIONS.UPDATE_SUPPLIER]}>
       <div className="grid w-full max-w-full grid-cols-1 gap-2">
         <div className="flex w-full flex-col gap-4">
           <Breadcrumb
@@ -23,11 +26,11 @@ const Page = () => {
                 href: "/dashboard",
               },
               {
-                label: "Patients",
+                label: "Suppliers",
                 icon: <Users className="size-4" />,
-                href: "/patients",
+                href: "/suppliers",
               },
-              { label: "Create", icon: <Plus className="size-4" /> },
+              { label: "Edit", icon: <Edit className="size-4" /> },
             ]}
             itemsToDisplay={4}
             className="mt-6"
@@ -38,14 +41,14 @@ const Page = () => {
         <Card className="w-full max-w-full overflow-hidden shadow-md pt-0">
           <CardHeader className="border-b p-4  bg-primary/5">
             <div className="text-xl font-semibold tracking-tight md:text-2xl">
-              Patient
+              Supplier
             </div>
             <p className="text-muted-foreground">
-              Fill in the details to create a new patient.
+              Fill in the details to edit the supplier.
             </p>
           </CardHeader>
           <CardContent>
-            <PatientsCreateForm />
+            <SuppliersEditForm supplierId={supplierId} />
           </CardContent>
         </Card>
       </div>

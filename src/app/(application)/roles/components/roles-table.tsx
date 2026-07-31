@@ -293,13 +293,13 @@ const RolesTable = () => {
                     Status
                   </TableHead>
                   {hasPermission([
-                    PERMISSIONS.UPDATE_PATIENT,
-                    PERMISSIONS.SOFT_DELETE_PATIENT,
+                    PERMISSIONS.UPDATE_ROLE,
+                    PERMISSIONS.SOFT_DELETE_ROLE,
                   ]) && (
-                    <TableHead className="text-right font-semibold">
-                      Action
-                    </TableHead>
-                  )}
+                      <TableHead className="text-right font-semibold">
+                        Action
+                      </TableHead>
+                    )}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -374,98 +374,98 @@ const RolesTable = () => {
                       </TableCell>
                       <TableCell className="text-right">
                         {hasPermission([
-                          PERMISSIONS.UPDATE_PATIENT,
-                          PERMISSIONS.SOFT_DELETE_PATIENT,
+                          PERMISSIONS.UPDATE_ROLE,
+                          PERMISSIONS.SOFT_DELETE_ROLE,
                         ]) && (
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button size="icon-sm" variant="outline">
-                                <EllipsisVertical className="size-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                              className="bg-background"
-                              align="end"
-                            >
-                              <DropdownMenuGroup>
-                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                {hasPermission([
-                                  PERMISSIONS.UPDATE_PATIENT,
-                                ]) && (
-                                  <DropdownMenuItem
-                                    className="cursor-pointer"
-                                    onClick={() =>
-                                      router.push(
-                                        `/roles/edit/${(role as any)._id}`,
-                                      )
-                                    }
-                                  >
-                                    <Edit className="size-4" />
-                                    Edit Role
-                                  </DropdownMenuItem>
-                                )}
-                                {hasPermission([
-                                  PERMISSIONS.UPDATE_PATIENT,
-                                ]) && (
-                                  <DropdownMenuItem
-                                    className="cursor-pointer"
-                                    onClick={() =>
-                                      setDialogConfig({
-                                        isOpen: true,
-                                        action:
-                                          role?.status === "active"
-                                            ? "deactivate"
-                                            : "activate",
-                                        roleId: (role as any)._id,
-                                      })
-                                    }
-                                  >
-                                    {role?.status === "active" ? (
-                                      <>
-                                        <X className="size-4" />
-                                        Deactivate
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Check className="size-4" />
-                                        Activate
-                                      </>
-                                    )}
-                                  </DropdownMenuItem>
-                                )}
-                              </DropdownMenuGroup>
-                              {hasPermission([
-                                PERMISSIONS.SOFT_DELETE_PATIENT,
-                              ]) && (
-                                <>
-                                  <DropdownMenuSeparator />
-                                  <DropdownMenuGroup>
-                                    {hasPermission([
-                                      PERMISSIONS.SOFT_DELETE_PATIENT,
-                                    ]) && (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button size="icon-sm" variant="outline">
+                                  <EllipsisVertical className="size-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent
+                                className="bg-background"
+                                align="end"
+                              >
+                                <DropdownMenuGroup>
+                                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                  {hasPermission([
+                                    PERMISSIONS.UPDATE_ROLE,
+                                  ]) && (
                                       <DropdownMenuItem
                                         className="cursor-pointer"
-                                        variant="destructive"
+                                        onClick={() =>
+                                          router.push(
+                                            `/roles/edit/${(role as any)._id}`,
+                                          )
+                                        }
+                                      >
+                                        <Edit className="size-4" />
+                                        Edit Role
+                                      </DropdownMenuItem>
+                                    )}
+                                  {hasPermission([
+                                    PERMISSIONS.UPDATE_ROLE,
+                                  ]) && (
+                                      <DropdownMenuItem
+                                        className="cursor-pointer"
                                         onClick={() =>
                                           setDialogConfig({
                                             isOpen: true,
-                                            action: "delete",
+                                            action:
+                                              role?.status === "active"
+                                                ? "deactivate"
+                                                : "activate",
                                             roleId: (role as any)._id,
                                           })
                                         }
                                       >
-                                        <>
-                                          <Trash2 className="size-4" />
-                                          Delete
-                                        </>
+                                        {role?.status === "active" ? (
+                                          <>
+                                            <X className="size-4" />
+                                            Deactivate
+                                          </>
+                                        ) : (
+                                          <>
+                                            <Check className="size-4" />
+                                            Activate
+                                          </>
+                                        )}
                                       </DropdownMenuItem>
                                     )}
-                                  </DropdownMenuGroup>
-                                </>
-                              )}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        )}
+                                </DropdownMenuGroup>
+                                {hasPermission([
+                                  PERMISSIONS.SOFT_DELETE_ROLE,
+                                ]) && (
+                                    <>
+                                      <DropdownMenuSeparator />
+                                      <DropdownMenuGroup>
+                                        {hasPermission([
+                                          PERMISSIONS.SOFT_DELETE_ROLE,
+                                        ]) && (
+                                            <DropdownMenuItem
+                                              className="cursor-pointer"
+                                              variant="destructive"
+                                              onClick={() =>
+                                                setDialogConfig({
+                                                  isOpen: true,
+                                                  action: "delete",
+                                                  roleId: (role as any)._id,
+                                                })
+                                              }
+                                            >
+                                              <>
+                                                <Trash2 className="size-4" />
+                                                Delete
+                                              </>
+                                            </DropdownMenuItem>
+                                          )}
+                                      </DropdownMenuGroup>
+                                    </>
+                                  )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          )}
                       </TableCell>
                     </TableRow>
                   ))
@@ -485,7 +485,7 @@ const RolesTable = () => {
                           </EmptyDescription>
                         </EmptyHeader>
                         {!searchTerm &&
-                          hasPermission([PERMISSIONS.CREATE_PATIENT]) && (
+                          hasPermission([PERMISSIONS.CREATE_ROLE]) && (
                             <EmptyContent>
                               <Button>
                                 <ShieldCog />

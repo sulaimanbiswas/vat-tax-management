@@ -4,11 +4,15 @@ import { NextRequest } from "next/server";
 export const checkPermission = (
   request: NextRequest,
   requiredPermission: string[],
+  throwError: boolean = true,
 ): boolean => {
   const permissionsHeader = request.headers.get("x-user-permissions");
 
   if (!permissionsHeader) {
-    throw new ApiError(403, "Access denied! No permissions found.");
+    if (throwError) {
+      throw new ApiError(403, "Access denied! No permissions found.");
+    }
+    return false;
   }
 
   const userPermissions = permissionsHeader.split(",");
@@ -18,10 +22,13 @@ export const checkPermission = (
   );
 
   if (!hasPermission) {
-    throw new ApiError(
-      403,
-      "You don't have sufficient permission to perform this action.",
-    );
+    if (throwError) {
+      throw new ApiError(
+        403,
+        "You don't have sufficient permission to perform this action.",
+      );
+    }
+    return false;
   }
 
   return hasPermission;

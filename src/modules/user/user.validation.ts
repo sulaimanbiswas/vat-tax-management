@@ -9,7 +9,7 @@ export const createUserZodSchema = z.object({
     .min(10, "Phone number is required")
     .max(15, "Phone number is too long"),
   role: z.string().min(1, "Role is required"),
-  type: z.enum(["admin", "staff", "doctor"]),
+  type: z.enum(["admin", "staff"]),
   password: z
     .string()
     .trim()
@@ -21,23 +21,10 @@ export const createUserZodSchema = z.object({
     .min(6, "Confirm password must be at least 6 characters")
     .optional(),
   gender: z.enum(["male", "female", "other"]),
-  bloodGroup: z
-    .enum(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"])
-    .optional(),
   address: z.string().optional(),
   profileImage: z.string().optional(),
   joinDate: z.string().optional(),
   designation: z.string().optional(),
-  degrees: z.array(z.string()).optional(),
-  registrationNo: z.string().optional(),
-  experienceYears: z
-    .number()
-    .nonnegative("Experience years must be a non-negative number")
-    .optional(),
-  consultationFee: z
-    .number()
-    .nonnegative("Consultation fee must be a non-negative number")
-    .optional(),
   createdBy: z.string().optional(),
 });
 
@@ -47,19 +34,12 @@ export const updateUserZodSchema = z.object({
   email: z.string().trim().toLowerCase().optional(),
   phone: z.string().optional(),
   role: z.string().optional(),
-  type: z.enum(["admin", "staff", "doctor"]).optional(),
+  type: z.enum(["admin", "staff"]).optional(),
   gender: z.enum(["male", "female", "other"]).optional(),
-  bloodGroup: z
-    .enum(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"])
-    .optional(),
   address: z.string().optional(),
   profileImage: z.string().optional(),
   joinDate: z.string().optional(),
   designation: z.string().optional(),
-  degrees: z.array(z.string()).optional(),
-  registrationNo: z.string().optional(),
-  experienceYears: z.number().optional(),
-  consultationFee: z.number().optional(),
   status: z
     .enum([
       "active",

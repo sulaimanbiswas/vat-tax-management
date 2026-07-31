@@ -1,21 +1,18 @@
 import { Breadcrumb } from "@/components/partial/breadcrumb";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Home, Edit, Users } from "lucide-react";
+import { Building2, Home, Plus } from "lucide-react";
 import PermissionGuard from "@/components/guard/permission-guard";
 import { PERMISSIONS } from "@/constants/permission";
-import PatientsEditForm from "../../components/patients-edit-form";
+import SuppliersCreateForm from "../components/suppliers-create-form";
 
 export const metadata = {
-  title: "Edit Patient",
-  description: "Fill in the details to edit the patient.",
+  title: "Create Supplier",
+  description: "Fill in the details to create a new supplier or vendor.",
 };
 
-const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
-  const resolvedParams = await params;
-  const patientId = resolvedParams.id;
-
+const Page = () => {
   return (
-    <PermissionGuard permissions={[PERMISSIONS.UPDATE_PATIENT]}>
+    <PermissionGuard permissions={[PERMISSIONS.CREATE_SUPPLIER]}>
       <div className="grid w-full max-w-full grid-cols-1 gap-2">
         <div className="flex w-full flex-col gap-4">
           <Breadcrumb
@@ -26,11 +23,11 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
                 href: "/dashboard",
               },
               {
-                label: "Patients",
-                icon: <Users className="size-4" />,
-                href: "/patients",
+                label: "Suppliers",
+                icon: <Building2 className="size-4" />,
+                href: "/suppliers",
               },
-              { label: "Edit", icon: <Edit className="size-4" /> },
+              { label: "Create", icon: <Plus className="size-4" /> },
             ]}
             itemsToDisplay={4}
             className="mt-6"
@@ -39,16 +36,16 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
         </div>
 
         <Card className="w-full max-w-full overflow-hidden shadow-md pt-0">
-          <CardHeader className="border-b p-4  bg-primary/5">
+          <CardHeader className="border-b p-4 bg-primary/5">
             <div className="text-xl font-semibold tracking-tight md:text-2xl">
-              Patient
+              Add New Supplier
             </div>
             <p className="text-muted-foreground">
-              Fill in the details to edit the patient.
+              Fill in the details below to onboard a new supplier or vendor to the system.
             </p>
           </CardHeader>
           <CardContent>
-            <PatientsEditForm patientId={patientId} />
+            <SuppliersCreateForm />
           </CardContent>
         </Card>
       </div>

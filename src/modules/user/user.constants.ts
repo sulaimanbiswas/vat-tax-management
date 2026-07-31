@@ -1,18 +1,10 @@
-export const userSearchableFields = [
-  "name",
-  "email",
-  "phone",
-  "username",
-  "designation",
-  "registrationNo",
-];
+export const userSearchableFields = ["name", "email", "phone", "username"];
 
 export const userFilterableFields = [
   "searchTerm",
   "role",
   "status",
   "gender",
-  "bloodGroup",
   "isDeleted",
 ];
 
@@ -23,15 +15,10 @@ export const userDefaultSelectFields = [
   "phone",
   "role",
   "gender",
-  "bloodGroup",
   "address",
   "profileImage",
   "joinDate",
   "designation",
-  "degrees",
-  "registrationNo",
-  "experienceYears",
-  "consultationFee",
   "status",
   "createdAt",
   "updatedAt",
