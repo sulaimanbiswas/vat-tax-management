@@ -15,9 +15,9 @@ const AddressSchema = new Schema(
 
 const ContactPersonSchema = new Schema(
   {
-    name: { type: String, required: true },
+    name: { type: String },
     designation: { type: String },
-    phone: { type: String, required: true },
+    phone: { type: String },
     email: { type: String },
     isPrimary: { type: Boolean, default: false },
   },
@@ -26,10 +26,10 @@ const ContactPersonSchema = new Schema(
 
 const BankDetailsSchema = new Schema(
   {
-    bankName: { type: String, required: true },
+    bankName: { type: String },
     branchName: { type: String },
-    accountName: { type: String, required: true },
-    accountNumber: { type: String, required: true },
+    accountName: { type: String },
+    accountNumber: { type: String },
     routingNumber: { type: String },
     swiftCode: { type: String },
   },

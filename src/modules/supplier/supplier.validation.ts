@@ -10,18 +10,18 @@ const AddressZodSchema = z.object({
 });
 
 const ContactPersonZodSchema = z.object({
-  name: z.string().min(1, "Contact person name is required"),
+  name: z.string().optional(),
   designation: z.string().optional(),
-  phone: z.string().min(1, "Phone number is required"),
+  phone: z.string().optional(),
   email: z.string().email("Invalid email format").optional().or(z.literal("")),
   isPrimary: z.boolean().default(false).optional(),
 });
 
 const BankDetailsZodSchema = z.object({
-  bankName: z.string().min(1, "Bank name is required"),
+  bankName: z.string().optional(),
   branchName: z.string().optional(),
-  accountName: z.string().min(1, "Account name is required"),
-  accountNumber: z.string().min(1, "Account number is required"),
+  accountName: z.string().optional(),
+  accountNumber: z.string().optional(),
   routingNumber: z.string().optional(),
   swiftCode: z.string().optional(),
 });

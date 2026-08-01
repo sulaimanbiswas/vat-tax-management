@@ -10,18 +10,18 @@ export interface IAddress {
 }
 
 export interface IContactPerson {
-  name: string;
+  name?: string;
   designation?: string;
-  phone: string;
+  phone?: string;
   email?: string;
   isPrimary?: boolean;
 }
 
 export interface IBankDetails {
-  bankName: string;
+  bankName?: string;
   branchName?: string;
-  accountName: string;
-  accountNumber: string;
+  accountName?: string;
+  accountNumber?: string;
   routingNumber?: string;
   swiftCode?: string;
 }

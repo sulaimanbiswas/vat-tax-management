@@ -40,7 +40,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useRouter } from "nextjs-toploader/app";
-import React, { useState } from "react";
+import { useState } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
@@ -147,7 +147,7 @@ const SuppliersCreateForm = () => {
     let fieldsToValidate: any[] = [];
 
     if (currentStep === 1) {
-      fieldsToValidate = ["companyName", "primaryPhone", "primaryEmail", "supplierType", "supplierCategory", "supplyType", "contactPersons"];
+      fieldsToValidate = ["companyName", "primaryPhone", "primaryEmail", "supplierType", "supplierCategory", "supplyType"];
     } else if (currentStep === 2) {
       fieldsToValidate = ["address.billing.addressLine1", "address.billing.cityOrUpazila", "address.billing.stateOrDistrict", "address.billing.country", "address.billing.postalCode"];
     } else if (currentStep === 3) {
@@ -347,7 +347,6 @@ const SuppliersCreateForm = () => {
             />
 
             <Separator className="col-span-full my-2" />
-            {/* Dynamic Contact Persons Header & Add Button */}
             <div className="col-span-full flex items-center justify-between">
               <div>
                 <h3 className="text-base font-semibold">Contact Persons</h3>
@@ -363,7 +362,6 @@ const SuppliersCreateForm = () => {
               </Button>
             </div>
 
-            {/* Dynamic Loop for Contact Persons */}
             {fields.map((item, index) => (
               <div key={item.id} className="col-span-full grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 p-4 rounded-lg border bg-muted/10 relative items-end">
                 <Controller
@@ -371,7 +369,7 @@ const SuppliersCreateForm = () => {
                   control={form.control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel>Name <span className="text-destructive">*</span></FieldLabel>
+                      <FieldLabel>Name</FieldLabel>
                       <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
                         <InputGroupInput placeholder="Person's name" {...field} aria-invalid={fieldState.invalid} />
                         <InputGroupAddon><User className="size-4" /></InputGroupAddon>
@@ -385,7 +383,7 @@ const SuppliersCreateForm = () => {
                   control={form.control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel>Phone <span className="text-destructive">*</span></FieldLabel>
+                      <FieldLabel>Phone</FieldLabel>
                       <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
                         <InputGroupInput placeholder="Phone number" {...field} aria-invalid={fieldState.invalid} />
                         <InputGroupAddon><Phone className="size-4" /></InputGroupAddon>
@@ -779,20 +777,29 @@ const SuppliersCreateForm = () => {
               }
             }}
           >
-            {currentStep === 1 ? <X className="mr-2 size-4" /> : <ChevronLeft className="mr-2 size-4" />}
+            {currentStep === 1 ? <X className="size-4" /> : <ChevronLeft className="size-4" />}
             {currentStep === 1 ? "Cancel" : "Previous"}
           </Button>
 
           {currentStep < STEPS.length ? (
             <Button type="button" onClick={handleNext} className="min-w-30">
-              Next Step <ChevronRight className="ml-2 size-4" />
+              Next Step <ChevronRight className="size-4" />
             </Button>
           ) : (
-            <Button type="submit" disabled={isPending} className="min-w-37.5">
+            <Button
+              type="button"
+              disabled={isPending}
+              className="min-w-37.5"
+              onClick={form.handleSubmit(onSubmit)}
+            >
               {isPending ? (
-                <><Loader className="animate-spin mr-2 size-4" /> Saving...</>
+                <>
+                  <Loader className="animate-spin size-4" /> Submitting...
+                </>
               ) : (
-                <><Check className="mr-2 size-4" /> Submit & Finish</>
+                <>
+                  <Check className="size-4" /> Submit & Finish
+                </>
               )}
             </Button>
           )}

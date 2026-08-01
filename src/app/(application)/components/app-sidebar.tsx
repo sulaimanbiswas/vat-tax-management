@@ -72,7 +72,7 @@ const itemsGroups: itemsGroupsType[] = [
   },
 
   {
-    label: "Supplier",
+    label: "Contacts",
     items: [
       {
         title: "Supplier",

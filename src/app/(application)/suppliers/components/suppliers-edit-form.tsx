@@ -61,7 +61,6 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState(1);
 
-  // ১. ডেটাবেস থেকে সাপ্লায়ারের ডেটা ফেচ করা
   const { data: supplierResponse, isLoading: isFetching } = useQuery({
     queryKey: ["supplier", supplierId],
     queryFn: () => fetchSupplierById(supplierId),
@@ -70,7 +69,6 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
 
   const supplierData = supplierResponse?.data;
 
-  // ২. ফর্ম ইনিশিয়ালাইজেশন
   const defaultFormValues = {
     companyName: "",
     displayName: "",
@@ -180,7 +178,7 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
   };
 
   const handleNext = async (e?: React.MouseEvent) => {
-    e?.preventDefault(); // 💡 ফর্মের অযাচিত রিলোড বা সাবমিট থামানোর জন্য
+    e?.preventDefault();
     let fieldsToValidate: any[] = [];
 
     if (currentStep === 1) {
@@ -288,7 +286,6 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
 
       <Separator className="mb-8 mt-16" />
 
-      {/* 💡 এখানে onKeyDown যুক্ত করা হলো যেন Enter চাপলে ফর্ম auto-submit না হয় */}
       <form
         id="suppliers-edit-form"
         onSubmit={(e) => e.preventDefault()}
@@ -301,7 +298,6 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
           }
         }}
       >
-        {/* TAB 1: BASIC INFO */}
         <div
           className={
             currentStep === 1
@@ -635,7 +631,6 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
           </FieldGroup>
         </div>
 
-        {/* TAB 2: ADDRESS */}
         <div
           className={
             currentStep === 2
@@ -754,7 +749,6 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
           </FieldGroup>
         </div>
 
-        {/* TAB 3: LEGAL & FINANCIAL */}
         <div
           className={
             currentStep === 3
@@ -935,7 +929,6 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
           </FieldGroup>
         </div>
 
-        {/* TAB 4: BANK DETAILS & NOTES */}
         <div
           className={
             currentStep === 4
@@ -1093,16 +1086,16 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
             }}
           >
             {currentStep === 1 ? (
-              <X className="mr-2 size-4" />
+              <X className="size-4" />
             ) : (
-              <ChevronLeft className="mr-2 size-4" />
+              <ChevronLeft className="size-4" />
             )}
             {currentStep === 1 ? "Cancel" : "Previous"}
           </Button>
 
           {currentStep < STEPS.length ? (
             <Button type="button" onClick={handleNext} className="min-w-30">
-              Next Step <ChevronRight className="ml-2 size-4" />
+              Next Step <ChevronRight className="size-4" />
             </Button>
           ) : (
             <Button
@@ -1113,11 +1106,11 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
             >
               {isPending ? (
                 <>
-                  <Loader className="animate-spin mr-2 size-4" /> Updating...
+                  <Loader className="animate-spin size-4" /> Updating...
                 </>
               ) : (
                 <>
-                  <Check className="mr-2 size-4" /> Update & Finish
+                  <Check className="size-4" /> Update & Finish
                 </>
               )}
             </Button>
