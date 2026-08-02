@@ -1,0 +1,33 @@
+import z from "zod";
+
+export const createVatCodeZodSchema = z.object({
+  serviceCode: z.string().min(1, "Service code is required"),
+  serviceName: z.string().min(1, "Service name is required"),
+  description: z.string().optional(),
+  vatRate: z
+    .number()
+    .min(0, "VAT rate must be a positive number")
+    .max(100, "VAT rate cannot exceed 100"),
+  sdRate: z
+    .number()
+    .min(0, "SD rate must be a positive number")
+    .max(100, "SD rate cannot exceed 100"),
+  status: z.enum(["active", "inactive"]).default("active"),
+});
+
+export const updateVatCodeZodSchema = createVatCodeZodSchema.partial();
+
+export const createVatCodeFormSchema = z.object({
+  serviceCode: z.string().min(1, "Service code is required"),
+  serviceName: z.string().min(1, "Service name is required"),
+  description: z.string().optional(),
+  vatRate: z
+    .string()
+    .regex(/^(0|[1-9]\d?|100)$/, "VAT rate must be a number between 0 and 100"),
+  sdRate: z
+    .string()
+    .regex(/^(0|[1-9]\d?|100)$/, "SD rate must be a number between 0 and 100"),
+  status: z.enum(["active", "inactive"]),
+});
+
+export const updateVatCodeFormSchema = createVatCodeFormSchema.partial();

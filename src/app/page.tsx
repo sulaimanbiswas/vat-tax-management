@@ -1,4 +1,3 @@
-// import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { Button } from "@/components/ui/button";
 import {
   Stethoscope,

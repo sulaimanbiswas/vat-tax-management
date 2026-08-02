@@ -46,4 +46,8 @@ export const supplierDefaultPopulateFields = [
     path: "updatedBy",
     select: "name phone email",
   },
+  {
+    path: "deletedBy",
+    select: "name phone email",
+  },
 ];

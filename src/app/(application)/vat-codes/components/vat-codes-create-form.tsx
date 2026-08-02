@@ -1,0 +1,213 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupTextarea,
+} from "@/components/ui/input-group";
+import { Separator } from "@/components/ui/separator";
+import { createVatCodeFormSchema } from "@/modules/vat-code/vat-code.validation";
+import { createVatCode } from "@/services/vat-code.service";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { BadgePercent, FileDigit, Loader, Percent, Tag, X } from "lucide-react";
+import { useRouter } from "nextjs-toploader/app";
+import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
+import z from "zod";
+
+const VatCodesCreateForm = () => {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+
+  const form = useForm<z.infer<typeof createVatCodeFormSchema>>({
+    resolver: zodResolver(createVatCodeFormSchema),
+    mode: "all",
+    defaultValues: {
+      serviceCode: "",
+      serviceName: "",
+      description: "",
+      vatRate: "",
+      sdRate: "",
+      status: "active",
+    },
+  });
+
+  const { mutate: submitVatCode, isPending } = useMutation({
+    mutationFn: createVatCode,
+    onSuccess: (data) => {
+      toast.success(data?.message || "User created successfully", {
+        description: "User has been created successfully.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+
+      router.push("/vat-codes");
+      form.reset();
+    },
+
+    onError: (error: any) => {
+      toast.error(error?.message || "Failed to create user", {
+        description: "An error occurred while creating the user.",
+      });
+    },
+  });
+
+  const onSubmit = async (payload: z.infer<typeof createVatCodeFormSchema>) => {
+    const formattedPayload = {
+      ...payload,
+      vatRate: Number(payload.vatRate),
+      sdRate: Number(payload.sdRate),
+    };
+
+    submitVatCode(formattedPayload);
+  };
+
+  return (
+    <form id="users-create-form" onSubmit={form.handleSubmit(onSubmit)}>
+      <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field className="col-span-full">
+          <FieldLabel className="text-lg font-semibold">
+            Personal Information
+          </FieldLabel>
+        </Field>
+        <Controller
+          name="serviceCode"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="serviceCode">Service Code</FieldLabel>
+              <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
+                <InputGroupInput
+                  id="serviceCode"
+                  placeholder="Enter service code"
+                  {...field}
+                  aria-invalid={fieldState.invalid}
+                />
+                <InputGroupAddon>
+                  <FileDigit />
+                </InputGroupAddon>
+              </InputGroup>
+            </Field>
+          )}
+        />
+
+        <Controller
+          name="serviceName"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="serviceName">Service Name</FieldLabel>
+              <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
+                <InputGroupInput
+                  id="serviceName"
+                  placeholder="Enter service name"
+                  {...field}
+                  aria-invalid={fieldState.invalid}
+                />
+                <InputGroupAddon>
+                  <Tag />
+                </InputGroupAddon>
+              </InputGroup>
+            </Field>
+          )}
+        />
+
+
+        <Controller
+          name="vatRate"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="vatRate">VAT Rate</FieldLabel>
+              <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
+                <InputGroupInput
+                  id="vatRate"
+                  placeholder="Enter VAT rate"
+                  {...field}
+                  aria-invalid={fieldState.invalid}
+                />
+                <InputGroupAddon>
+                  <Percent />
+                </InputGroupAddon>
+              </InputGroup>
+            </Field>
+          )}
+        />
+
+        <Controller
+          name="sdRate"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="sdRate">SD Rate</FieldLabel>
+              <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
+                <InputGroupInput
+                  id="sdRate"
+                  placeholder="Enter SD rate"
+                  {...field}
+                  aria-invalid={fieldState.invalid}
+                />
+                <InputGroupAddon>
+                  <BadgePercent />
+                </InputGroupAddon>
+              </InputGroup>
+            </Field>
+          )}
+        />
+
+        <Field className="col-span-full">
+          <Controller
+            name="description"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="description">Description</FieldLabel>
+                <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
+                  <InputGroupTextarea
+                    id="description"
+                    placeholder="Enter description"
+                    {...field}
+                    aria-invalid={fieldState.invalid}
+                  />
+                </InputGroup>
+              </Field>
+            )}
+          />
+        </Field>
+
+        <Separator className="col-span-full my-3" />
+        <Field className="col-span-full flex w-full flex-col justify-start gap-2 sm:flex-row">
+          <Button type="submit" className="w-full md:w-auto">
+            {isPending ? (
+              <>
+                <Loader className="animate-spin" />
+                Creating...
+              </>
+            ) : (
+              <>
+                <BadgePercent className="h-4 w-4" />
+                Create Vat Code
+              </>
+            )}
+          </Button>
+          <Button
+            type="button"
+            className="w-full md:w-auto"
+            variant="outline"
+            onClick={() => {
+              form.reset();
+              router.push("/vat-codes");
+            }}
+          >
+            <X /> Cancel
+          </Button>
+        </Field>
+      </FieldGroup>
+    </form>
+  );
+};
+
+export default VatCodesCreateForm;

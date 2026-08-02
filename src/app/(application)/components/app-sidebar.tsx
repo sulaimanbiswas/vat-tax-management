@@ -2,8 +2,9 @@
 
 import {
   Activity,
+  BadgePercent,
   ChevronRight,
-  HeartPulse,
+  FileDigit,
   History,
   Home,
   LucideIcon,
@@ -81,6 +82,14 @@ const itemsGroups: itemsGroupsType[] = [
         permissions: [
           PERMISSIONS.READ_ALL_SUPPLIER,
           PERMISSIONS.READ_OWN_SUPPLIER,
+        ],
+      },
+      {
+        title: "VAT Code",
+        url: "/vat-codes",
+        icon: BadgePercent,
+        permissions: [
+          PERMISSIONS.READ_VAT_CODE,
         ],
       },
     ],
@@ -215,10 +224,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   className="flex flex-1 items-center gap-2 group-data-[collapsible=icon]:hidden"
                 >
                   <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                    <HeartPulse className="size-4" />
+                    <FileDigit className="size-4" />
                   </div>
                   <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">Homeopathy</span>
+                    <span className="truncate font-medium">
+                      VAT Tax Management
+                    </span>
                     <span className="truncate text-xs">Admin Panel</span>
                   </div>
                 </Link>

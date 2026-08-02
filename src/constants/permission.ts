@@ -28,6 +28,15 @@ export const PERMISSIONS = {
   RESTORE_SUPPLIER: "supplier:restore",
   DELETE_SUPPLIER: "supplier:delete",
 
+  // VAT CODE PERMISSIONS
+  READ_VAT_CODE: "vat_code:read",
+  CREATE_VAT_CODE: "vat_code:create",
+  UPDATE_VAT_CODE: "vat_code:update",
+  SOFT_DELETE_VAT_CODE: "vat_code:soft_delete",
+  READ_TRASHED_VAT_CODE: "vat_code:read_trashed",
+  RESTORE_VAT_CODE: "vat_code:restore",
+  DELETE_VAT_CODE: "vat_code:delete",
+
   // LOGIN HISTORY PERMISSIONS
   READ_ALL_LOGIN_HISTORY: "login_history:read_all",
   READ_OWN_LOGIN_HISTORY: "login_history:read_own",
