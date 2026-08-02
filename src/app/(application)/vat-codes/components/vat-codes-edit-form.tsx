@@ -17,7 +17,15 @@ import {
 } from "@/services/vat-code.service";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BadgePercent, FileDigit, Loader, Percent, Tag, User, X } from "lucide-react";
+import {
+  BadgePercent,
+  FileDigit,
+  Loader,
+  Percent,
+  Tag,
+  User,
+  X,
+} from "lucide-react";
 import { useRouter } from "nextjs-toploader/app";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -64,9 +72,12 @@ const VatCodesEditForm = ({ userId }: { userId: string }) => {
       form.reset();
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || "Failed to update vat code", {
-        description: "An error occurred while updating the vat code.",
-      });
+      toast.error(
+        error?.response?.data?.message || "Failed to update vat code",
+        {
+          description: "An error occurred while updating the vat code.",
+        },
+      );
     },
   });
 
@@ -78,7 +89,6 @@ const VatCodesEditForm = ({ userId }: { userId: string }) => {
     };
     updateVatCode(formattedPayload);
   };
-
 
   if (isLoading) {
     return (
@@ -133,7 +143,6 @@ const VatCodesEditForm = ({ userId }: { userId: string }) => {
             </Field>
           )}
         />
-
 
         <Controller
           name="vatRate"

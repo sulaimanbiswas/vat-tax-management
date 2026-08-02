@@ -286,9 +286,7 @@ const UsersEditForm = ({ userId }: { userId: string }) => {
                       : ""
                   }
                 >
-                  <SelectValue
-                    placeholder="Select User Type"
-                  />
+                  <SelectValue placeholder="Select User Type" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>

@@ -122,20 +122,20 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
     defaultValues: defaultFormValues,
     values: supplierData
       ? {
-        ...defaultFormValues,
-        ...supplierData,
-        status: supplierData.status || "active",
-        bankDetails: {
-          ...defaultFormValues.bankDetails,
-          ...(supplierData.bankDetails || {}),
-        },
-        address: {
-          billing: {
-            ...defaultFormValues.address.billing,
-            ...(supplierData.address?.billing || {}),
+          ...defaultFormValues,
+          ...supplierData,
+          status: supplierData.status || "active",
+          bankDetails: {
+            ...defaultFormValues.bankDetails,
+            ...(supplierData.bankDetails || {}),
           },
-        },
-      }
+          address: {
+            billing: {
+              ...defaultFormValues.address.billing,
+              ...(supplierData.address?.billing || {}),
+            },
+          },
+        }
       : defaultFormValues,
   });
 
@@ -229,7 +229,9 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
     return (
       <div className="flex items-center justify-center p-12 w-full">
         <Loader className="size-8 animate-spin text-primary" />
-        <span className="ml-3 text-lg text-muted-foreground">Loading supplier data...</span>
+        <span className="ml-3 text-lg text-muted-foreground">
+          Loading supplier data...
+        </span>
       </div>
     );
   }
@@ -253,12 +255,13 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
               className="relative z-10 flex flex-col items-center group"
             >
               <div
-                className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-300 bg-background ${currentStep > step.id
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : currentStep === step.id
-                    ? "border-primary text-primary shadow-sm"
-                    : "border-muted text-muted-foreground"
-                  }`}
+                className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-300 bg-background ${
+                  currentStep > step.id
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : currentStep === step.id
+                      ? "border-primary text-primary shadow-sm"
+                      : "border-muted text-muted-foreground"
+                }`}
               >
                 {currentStep > step.id ? (
                   <Check className="size-5" />
@@ -268,10 +271,11 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
               </div>
               <div className="absolute top-12 flex flex-col items-center w-max text-center">
                 <span
-                  className={`text-sm font-semibold transition-colors ${currentStep >= step.id
-                    ? "text-foreground"
-                    : "text-muted-foreground"
-                    }`}
+                  className={`text-sm font-semibold transition-colors ${
+                    currentStep >= step.id
+                      ? "text-foreground"
+                      : "text-muted-foreground"
+                  }`}
                 >
                   {step.title}
                 </span>

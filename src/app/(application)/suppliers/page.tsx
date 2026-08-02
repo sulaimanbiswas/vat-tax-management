@@ -10,7 +10,10 @@ import SuppliersTable from "./components/suppliers-table"; // কম্পোন
 const Page = () => {
   return (
     <PermissionGuard
-      permissions={[PERMISSIONS.READ_ALL_SUPPLIER, PERMISSIONS.READ_OWN_SUPPLIER]}
+      permissions={[
+        PERMISSIONS.READ_ALL_SUPPLIER,
+        PERMISSIONS.READ_OWN_SUPPLIER,
+      ]}
     >
       <div className="grid w-full max-w-full grid-cols-1 gap-6">
         <div className="flex w-full flex-col gap-4">

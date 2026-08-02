@@ -41,7 +41,8 @@ const Page = () => {
               Add New Supplier
             </div>
             <p className="text-muted-foreground">
-              Fill in the details below to onboard a new supplier or vendor to the system.
+              Fill in the details below to onboard a new supplier or vendor to
+              the system.
             </p>
           </CardHeader>
           <CardContent>

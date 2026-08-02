@@ -88,9 +88,7 @@ const itemsGroups: itemsGroupsType[] = [
         title: "VAT Code",
         url: "/vat-codes",
         icon: BadgePercent,
-        permissions: [
-          PERMISSIONS.READ_VAT_CODE,
-        ],
+        permissions: [PERMISSIONS.READ_VAT_CODE],
       },
     ],
   },
@@ -102,17 +100,13 @@ const itemsGroups: itemsGroupsType[] = [
         title: "Users",
         url: "/users",
         icon: User,
-        permissions: [
-          PERMISSIONS.READ_USER,
-        ],
+        permissions: [PERMISSIONS.READ_USER],
       },
       {
         title: "Roles",
         url: "/roles",
         icon: ShieldCog,
-        permissions: [
-          PERMISSIONS.READ_ROLE,
-        ],
+        permissions: [PERMISSIONS.READ_ROLE],
       },
     ],
   },

@@ -137,8 +137,10 @@ const SuppliersCreateForm = () => {
       ...data,
       primaryEmail: data.primaryEmail === "" ? undefined : data.primaryEmail,
       website: data.website === "" ? undefined : data.website,
-      tradeLicenseNo: data.tradeLicenseNo === "" ? undefined : data.tradeLicenseNo,
-      bankDetails: data.bankDetails?.accountNumber === "" ? undefined : data.bankDetails,
+      tradeLicenseNo:
+        data.tradeLicenseNo === "" ? undefined : data.tradeLicenseNo,
+      bankDetails:
+        data.bankDetails?.accountNumber === "" ? undefined : data.bankDetails,
     };
     submitSupplier(payload);
   };
@@ -147,24 +149,46 @@ const SuppliersCreateForm = () => {
     let fieldsToValidate: any[] = [];
 
     if (currentStep === 1) {
-      fieldsToValidate = ["companyName", "primaryPhone", "primaryEmail", "supplierType", "supplierCategory", "supplyType"];
+      fieldsToValidate = [
+        "companyName",
+        "primaryPhone",
+        "primaryEmail",
+        "supplierType",
+        "supplierCategory",
+        "supplyType",
+      ];
     } else if (currentStep === 2) {
-      fieldsToValidate = ["address.billing.addressLine1", "address.billing.cityOrUpazila", "address.billing.stateOrDistrict", "address.billing.country", "address.billing.postalCode"];
+      fieldsToValidate = [
+        "address.billing.addressLine1",
+        "address.billing.cityOrUpazila",
+        "address.billing.stateOrDistrict",
+        "address.billing.country",
+        "address.billing.postalCode",
+      ];
     } else if (currentStep === 3) {
-      fieldsToValidate = ["binNumber", "tinNumber", "tradeLicenseNo", "paymentTerms", "currency", "creditLimit", "defaultVatRate", "defaultTaxRate"];
+      fieldsToValidate = [
+        "binNumber",
+        "tinNumber",
+        "tradeLicenseNo",
+        "paymentTerms",
+        "currency",
+        "creditLimit",
+        "defaultVatRate",
+        "defaultTaxRate",
+      ];
     }
 
     const isValid = await form.trigger(fieldsToValidate);
 
     if (isValid) {
       setCurrentStep((prev) => Math.min(prev + 1, STEPS.length));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
   const handlePrev = () => {
     setCurrentStep((prev) => Math.max(prev - 1, 1));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
@@ -175,24 +199,36 @@ const SuppliersCreateForm = () => {
           <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-muted rounded-full">
             <div
               className="h-full bg-primary transition-all duration-300 rounded-full"
-              style={{ width: `${((currentStep - 1) / (STEPS.length - 1)) * 100}%` }}
+              style={{
+                width: `${((currentStep - 1) / (STEPS.length - 1)) * 100}%`,
+              }}
             />
           </div>
 
           {STEPS.map((step) => (
-            <div key={step.id} className="relative z-10 flex flex-col items-center group">
+            <div
+              key={step.id}
+              className="relative z-10 flex flex-col items-center group"
+            >
               <div
-                className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-300 bg-background ${currentStep > step.id
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : currentStep === step.id
-                    ? "border-primary text-primary shadow-sm"
-                    : "border-muted text-muted-foreground"
-                  }`}
+                className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-300 bg-background ${
+                  currentStep > step.id
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : currentStep === step.id
+                      ? "border-primary text-primary shadow-sm"
+                      : "border-muted text-muted-foreground"
+                }`}
               >
-                {currentStep > step.id ? <Check className="size-5" /> : <span className="font-semibold text-sm">{step.id}</span>}
+                {currentStep > step.id ? (
+                  <Check className="size-5" />
+                ) : (
+                  <span className="font-semibold text-sm">{step.id}</span>
+                )}
               </div>
               <div className="absolute top-12 flex flex-col items-center w-max text-center">
-                <span className={`text-sm font-semibold transition-colors ${currentStep >= step.id ? "text-foreground" : "text-muted-foreground"}`}>
+                <span
+                  className={`text-sm font-semibold transition-colors ${currentStep >= step.id ? "text-foreground" : "text-muted-foreground"}`}
+                >
                   {step.title}
                 </span>
                 <span className="text-xs text-muted-foreground hidden sm:block">
@@ -207,9 +243,14 @@ const SuppliersCreateForm = () => {
       <Separator className="mb-8 mt-16" />
 
       <form id="suppliers-create-form" onSubmit={form.handleSubmit(onSubmit)}>
-
         {/* TAB 1: BASIC INFO */}
-        <div className={currentStep === 1 ? "block animate-in fade-in slide-in-from-right-4 duration-500" : "hidden"}>
+        <div
+          className={
+            currentStep === 1
+              ? "block animate-in fade-in slide-in-from-right-4 duration-500"
+              : "hidden"
+          }
+        >
           <h3 className="text-lg font-semibold mb-4">Basic Information</h3>
           <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Controller
@@ -217,10 +258,19 @@ const SuppliersCreateForm = () => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="companyName">Company Name <span className="text-destructive">*</span></FieldLabel>
+                  <FieldLabel htmlFor="companyName">
+                    Company Name <span className="text-destructive">*</span>
+                  </FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="companyName" placeholder="e.g. Acme Corp" {...field} aria-invalid={fieldState.invalid} />
-                    <InputGroupAddon><Building2 className="size-4" /></InputGroupAddon>
+                    <InputGroupInput
+                      id="companyName"
+                      placeholder="e.g. Acme Corp"
+                      {...field}
+                      aria-invalid={fieldState.invalid}
+                    />
+                    <InputGroupAddon>
+                      <Building2 className="size-4" />
+                    </InputGroupAddon>
                   </InputGroup>
                 </Field>
               )}
@@ -233,8 +283,15 @@ const SuppliersCreateForm = () => {
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="displayName">Display Name</FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="displayName" placeholder="e.g. Acme Corp" {...field} aria-invalid={fieldState.invalid} />
-                    <InputGroupAddon><Building2 className="size-4" /></InputGroupAddon>
+                    <InputGroupInput
+                      id="displayName"
+                      placeholder="e.g. Acme Corp"
+                      {...field}
+                      aria-invalid={fieldState.invalid}
+                    />
+                    <InputGroupAddon>
+                      <Building2 className="size-4" />
+                    </InputGroupAddon>
                   </InputGroup>
                 </Field>
               )}
@@ -245,10 +302,19 @@ const SuppliersCreateForm = () => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="primaryPhone">Primary Phone <span className="text-destructive">*</span></FieldLabel>
+                  <FieldLabel htmlFor="primaryPhone">
+                    Primary Phone <span className="text-destructive">*</span>
+                  </FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="primaryPhone" placeholder="Company phone number" {...field} aria-invalid={fieldState.invalid} />
-                    <InputGroupAddon><Phone className="size-4" /></InputGroupAddon>
+                    <InputGroupInput
+                      id="primaryPhone"
+                      placeholder="Company phone number"
+                      {...field}
+                      aria-invalid={fieldState.invalid}
+                    />
+                    <InputGroupAddon>
+                      <Phone className="size-4" />
+                    </InputGroupAddon>
                   </InputGroup>
                 </Field>
               )}
@@ -261,8 +327,15 @@ const SuppliersCreateForm = () => {
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="primaryEmail">Primary Email</FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="primaryEmail" placeholder="contact@company.com" {...field} aria-invalid={fieldState.invalid} />
-                    <InputGroupAddon><Mail className="size-4" /></InputGroupAddon>
+                    <InputGroupInput
+                      id="primaryEmail"
+                      placeholder="contact@company.com"
+                      {...field}
+                      aria-invalid={fieldState.invalid}
+                    />
+                    <InputGroupAddon>
+                      <Mail className="size-4" />
+                    </InputGroupAddon>
                   </InputGroup>
                 </Field>
               )}
@@ -275,8 +348,15 @@ const SuppliersCreateForm = () => {
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="website">Website</FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="website" placeholder="https://www.company.com" {...field} aria-invalid={fieldState.invalid} />
-                    <InputGroupAddon><Globe className="size-4" /></InputGroupAddon>
+                    <InputGroupInput
+                      id="website"
+                      placeholder="https://www.company.com"
+                      {...field}
+                      aria-invalid={fieldState.invalid}
+                    />
+                    <InputGroupAddon>
+                      <Globe className="size-4" />
+                    </InputGroupAddon>
                   </InputGroup>
                 </Field>
               )}
@@ -287,15 +367,22 @@ const SuppliersCreateForm = () => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="supplierType">Supplier Type <span className="text-destructive">*</span></FieldLabel>
+                  <FieldLabel htmlFor="supplierType">
+                    Supplier Type <span className="text-destructive">*</span>
+                  </FieldLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
-                    <SelectTrigger id="supplierType" className={fieldState.invalid ? "border-destructive" : ""}>
+                    <SelectTrigger
+                      id="supplierType"
+                      className={fieldState.invalid ? "border-destructive" : ""}
+                    >
                       <SelectValue placeholder="Select Type" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>
                         <SelectItem value="company">Company</SelectItem>
-                        <SelectItem value="individual">Individual / Freelancer</SelectItem>
+                        <SelectItem value="individual">
+                          Individual / Freelancer
+                        </SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>
@@ -308,15 +395,22 @@ const SuppliersCreateForm = () => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="supplierCategory">Category <span className="text-destructive">*</span></FieldLabel>
+                  <FieldLabel htmlFor="supplierCategory">
+                    Category <span className="text-destructive">*</span>
+                  </FieldLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
-                    <SelectTrigger id="supplierCategory" className={fieldState.invalid ? "border-destructive" : ""}>
+                    <SelectTrigger
+                      id="supplierCategory"
+                      className={fieldState.invalid ? "border-destructive" : ""}
+                    >
                       <SelectValue placeholder="Select Category" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>
                         <SelectItem value="local">Local (Domestic)</SelectItem>
-                        <SelectItem value="foreign">Foreign (International)</SelectItem>
+                        <SelectItem value="foreign">
+                          Foreign (International)
+                        </SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>
@@ -329,9 +423,14 @@ const SuppliersCreateForm = () => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="supplyType">Supply Nature <span className="text-destructive">*</span></FieldLabel>
+                  <FieldLabel htmlFor="supplyType">
+                    Supply Nature <span className="text-destructive">*</span>
+                  </FieldLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
-                    <SelectTrigger id="supplyType" className={fieldState.invalid ? "border-destructive" : ""}>
+                    <SelectTrigger
+                      id="supplyType"
+                      className={fieldState.invalid ? "border-destructive" : ""}
+                    >
                       <SelectValue placeholder="Select Nature" />
                     </SelectTrigger>
                     <SelectContent>
@@ -350,20 +449,33 @@ const SuppliersCreateForm = () => {
             <div className="col-span-full flex items-center justify-between">
               <div>
                 <h3 className="text-base font-semibold">Contact Persons</h3>
-                <p className="text-xs text-muted-foreground">Add one or more contact persons for this supplier.</p>
+                <p className="text-xs text-muted-foreground">
+                  Add one or more contact persons for this supplier.
+                </p>
               </div>
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={() => append({ name: "", phone: "", email: "", designation: "", isPrimary: false })}
+                onClick={() =>
+                  append({
+                    name: "",
+                    phone: "",
+                    email: "",
+                    designation: "",
+                    isPrimary: false,
+                  })
+                }
               >
                 <Plus className="size-4 mr-1" /> Add Person
               </Button>
             </div>
 
             {fields.map((item, index) => (
-              <div key={item.id} className="col-span-full grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 p-4 rounded-lg border bg-muted/10 relative items-end">
+              <div
+                key={item.id}
+                className="col-span-full grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 p-4 rounded-lg border bg-muted/10 relative items-end"
+              >
                 <Controller
                   name={`contactPersons.${index}.name`}
                   control={form.control}
@@ -371,8 +483,14 @@ const SuppliersCreateForm = () => {
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel>Name</FieldLabel>
                       <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                        <InputGroupInput placeholder="Person's name" {...field} aria-invalid={fieldState.invalid} />
-                        <InputGroupAddon><User className="size-4" /></InputGroupAddon>
+                        <InputGroupInput
+                          placeholder="Person's name"
+                          {...field}
+                          aria-invalid={fieldState.invalid}
+                        />
+                        <InputGroupAddon>
+                          <User className="size-4" />
+                        </InputGroupAddon>
                       </InputGroup>
                     </Field>
                   )}
@@ -385,8 +503,14 @@ const SuppliersCreateForm = () => {
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel>Phone</FieldLabel>
                       <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                        <InputGroupInput placeholder="Phone number" {...field} aria-invalid={fieldState.invalid} />
-                        <InputGroupAddon><Phone className="size-4" /></InputGroupAddon>
+                        <InputGroupInput
+                          placeholder="Phone number"
+                          {...field}
+                          aria-invalid={fieldState.invalid}
+                        />
+                        <InputGroupAddon>
+                          <Phone className="size-4" />
+                        </InputGroupAddon>
                       </InputGroup>
                     </Field>
                   )}
@@ -399,8 +523,14 @@ const SuppliersCreateForm = () => {
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel>Designation</FieldLabel>
                       <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                        <InputGroupInput placeholder="e.g. Manager" {...field} aria-invalid={fieldState.invalid} />
-                        <InputGroupAddon><BriefcaseBusiness className="size-4" /></InputGroupAddon>
+                        <InputGroupInput
+                          placeholder="e.g. Manager"
+                          {...field}
+                          aria-invalid={fieldState.invalid}
+                        />
+                        <InputGroupAddon>
+                          <BriefcaseBusiness className="size-4" />
+                        </InputGroupAddon>
                       </InputGroup>
                     </Field>
                   )}
@@ -411,10 +541,17 @@ const SuppliersCreateForm = () => {
                     name={`contactPersons.${index}.email`}
                     control={form.control}
                     render={({ field, fieldState }) => (
-                      <Field className="w-full" data-invalid={fieldState.invalid}>
+                      <Field
+                        className="w-full"
+                        data-invalid={fieldState.invalid}
+                      >
                         <FieldLabel>Email</FieldLabel>
                         <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                          <InputGroupInput placeholder="Email address" {...field} aria-invalid={fieldState.invalid} />
+                          <InputGroupInput
+                            placeholder="Email address"
+                            {...field}
+                            aria-invalid={fieldState.invalid}
+                          />
                         </InputGroup>
                       </Field>
                     )}
@@ -437,17 +574,35 @@ const SuppliersCreateForm = () => {
         </div>
 
         {/* TAB 2: ADDRESS */}
-        <div className={currentStep === 2 ? "block animate-in fade-in slide-in-from-right-4 duration-500" : "hidden"}>
+        <div
+          className={
+            currentStep === 2
+              ? "block animate-in fade-in slide-in-from-right-4 duration-500"
+              : "hidden"
+          }
+        >
           <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-2">
             <Controller
               name="address.billing.addressLine1"
               control={form.control}
               render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid} className="sm:col-span-2">
-                  <FieldLabel htmlFor="addressLine1">Street Address <span className="text-destructive">*</span></FieldLabel>
+                <Field
+                  data-invalid={fieldState.invalid}
+                  className="sm:col-span-2"
+                >
+                  <FieldLabel htmlFor="addressLine1">
+                    Street Address <span className="text-destructive">*</span>
+                  </FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="addressLine1" placeholder="House/Road/Village name" {...field} aria-invalid={fieldState.invalid} />
-                    <InputGroupAddon><MapPin className="size-4" /></InputGroupAddon>
+                    <InputGroupInput
+                      id="addressLine1"
+                      placeholder="House/Road/Village name"
+                      {...field}
+                      aria-invalid={fieldState.invalid}
+                    />
+                    <InputGroupAddon>
+                      <MapPin className="size-4" />
+                    </InputGroupAddon>
                   </InputGroup>
                 </Field>
               )}
@@ -458,9 +613,16 @@ const SuppliersCreateForm = () => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="city">City / Upazila <span className="text-destructive">*</span></FieldLabel>
+                  <FieldLabel htmlFor="city">
+                    City / Upazila <span className="text-destructive">*</span>
+                  </FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="city" placeholder="City or Upazila" {...field} aria-invalid={fieldState.invalid} />
+                    <InputGroupInput
+                      id="city"
+                      placeholder="City or Upazila"
+                      {...field}
+                      aria-invalid={fieldState.invalid}
+                    />
                   </InputGroup>
                 </Field>
               )}
@@ -471,9 +633,16 @@ const SuppliersCreateForm = () => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="district">State / District <span className="text-destructive">*</span></FieldLabel>
+                  <FieldLabel htmlFor="district">
+                    State / District <span className="text-destructive">*</span>
+                  </FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="district" placeholder="State or District" {...field} aria-invalid={fieldState.invalid} />
+                    <InputGroupInput
+                      id="district"
+                      placeholder="State or District"
+                      {...field}
+                      aria-invalid={fieldState.invalid}
+                    />
                   </InputGroup>
                 </Field>
               )}
@@ -484,10 +653,19 @@ const SuppliersCreateForm = () => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="country">Country <span className="text-destructive">*</span></FieldLabel>
+                  <FieldLabel htmlFor="country">
+                    Country <span className="text-destructive">*</span>
+                  </FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="country" placeholder="Country name" {...field} aria-invalid={fieldState.invalid} />
-                    <InputGroupAddon><Globe className="size-4" /></InputGroupAddon>
+                    <InputGroupInput
+                      id="country"
+                      placeholder="Country name"
+                      {...field}
+                      aria-invalid={fieldState.invalid}
+                    />
+                    <InputGroupAddon>
+                      <Globe className="size-4" />
+                    </InputGroupAddon>
                   </InputGroup>
                 </Field>
               )}
@@ -498,9 +676,15 @@ const SuppliersCreateForm = () => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="postalCode">Postal / Zip Code</FieldLabel>
+                  <FieldLabel htmlFor="postalCode">
+                    Postal / Zip Code
+                  </FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="postalCode" placeholder="e.g. 1200" {...field} />
+                    <InputGroupInput
+                      id="postalCode"
+                      placeholder="e.g. 1200"
+                      {...field}
+                    />
                   </InputGroup>
                 </Field>
               )}
@@ -509,7 +693,13 @@ const SuppliersCreateForm = () => {
         </div>
 
         {/* TAB 3: LEGAL & FINANCIAL */}
-        <div className={currentStep === 3 ? "block animate-in fade-in slide-in-from-right-4 duration-500" : "hidden"}>
+        <div
+          className={
+            currentStep === 3
+              ? "block animate-in fade-in slide-in-from-right-4 duration-500"
+              : "hidden"
+          }
+        >
           <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-2">
             <Controller
               name="binNumber"
@@ -518,8 +708,14 @@ const SuppliersCreateForm = () => {
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="binNumber">BIN Number</FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="binNumber" placeholder="BIN Number" {...field} />
-                    <InputGroupAddon><FileText className="size-4" /></InputGroupAddon>
+                    <InputGroupInput
+                      id="binNumber"
+                      placeholder="BIN Number"
+                      {...field}
+                    />
+                    <InputGroupAddon>
+                      <FileText className="size-4" />
+                    </InputGroupAddon>
                   </InputGroup>
                 </Field>
               )}
@@ -532,8 +728,14 @@ const SuppliersCreateForm = () => {
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="tinNumber">TIN Number</FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="tinNumber" placeholder="TIN Number" {...field} />
-                    <InputGroupAddon><FileText className="size-4" /></InputGroupAddon>
+                    <InputGroupInput
+                      id="tinNumber"
+                      placeholder="TIN Number"
+                      {...field}
+                    />
+                    <InputGroupAddon>
+                      <FileText className="size-4" />
+                    </InputGroupAddon>
                   </InputGroup>
                 </Field>
               )}
@@ -544,9 +746,15 @@ const SuppliersCreateForm = () => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="tradeLicenseNo">Trade License No.</FieldLabel>
+                  <FieldLabel htmlFor="tradeLicenseNo">
+                    Trade License No.
+                  </FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="tradeLicenseNo" placeholder="Trade License" {...field} />
+                    <InputGroupInput
+                      id="tradeLicenseNo"
+                      placeholder="Trade License"
+                      {...field}
+                    />
                   </InputGroup>
                 </Field>
               )}
@@ -570,7 +778,9 @@ const SuppliersCreateForm = () => {
                         <SelectItem value="Net 30">Net 30</SelectItem>
                         <SelectItem value="Net 45">Net 45</SelectItem>
                         <SelectItem value="Net 60">Net 60</SelectItem>
-                        <SelectItem value="Cash on Delivery">Cash on Delivery</SelectItem>
+                        <SelectItem value="Cash on Delivery">
+                          Cash on Delivery
+                        </SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>
@@ -624,7 +834,9 @@ const SuppliersCreateForm = () => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="defaultVatRate">Default VAT Rate</FieldLabel>
+                  <FieldLabel htmlFor="defaultVatRate">
+                    Default VAT Rate
+                  </FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1">
                     <InputGroupInput
                       id="defaultVatRate"
@@ -643,7 +855,9 @@ const SuppliersCreateForm = () => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="defaultTaxRate">Default Tax Rate</FieldLabel>
+                  <FieldLabel htmlFor="defaultTaxRate">
+                    Default Tax Rate
+                  </FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1">
                     <InputGroupInput
                       id="defaultTaxRate"
@@ -660,7 +874,13 @@ const SuppliersCreateForm = () => {
         </div>
 
         {/* TAB 4: BANK DETAILS & NOTES */}
-        <div className={currentStep === 4 ? "block animate-in fade-in slide-in-from-right-4 duration-500" : "hidden"}>
+        <div
+          className={
+            currentStep === 4
+              ? "block animate-in fade-in slide-in-from-right-4 duration-500"
+              : "hidden"
+          }
+        >
           <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Controller
               name="bankDetails.bankName"
@@ -669,8 +889,14 @@ const SuppliersCreateForm = () => {
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="bankName">Bank Name</FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="bankName" placeholder="e.g. City Bank" {...field} />
-                    <InputGroupAddon><Landmark className="size-4" /></InputGroupAddon>
+                    <InputGroupInput
+                      id="bankName"
+                      placeholder="e.g. City Bank"
+                      {...field}
+                    />
+                    <InputGroupAddon>
+                      <Landmark className="size-4" />
+                    </InputGroupAddon>
                   </InputGroup>
                 </Field>
               )}
@@ -683,7 +909,11 @@ const SuppliersCreateForm = () => {
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="accountName">Account Name</FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="accountName" placeholder="Account Holder Name" {...field} />
+                    <InputGroupInput
+                      id="accountName"
+                      placeholder="Account Holder Name"
+                      {...field}
+                    />
                   </InputGroup>
                 </Field>
               )}
@@ -694,9 +924,15 @@ const SuppliersCreateForm = () => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="accountNumber">Account Number</FieldLabel>
+                  <FieldLabel htmlFor="accountNumber">
+                    Account Number
+                  </FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="accountNumber" placeholder="Account Number" {...field} />
+                    <InputGroupInput
+                      id="accountNumber"
+                      placeholder="Account Number"
+                      {...field}
+                    />
                   </InputGroup>
                 </Field>
               )}
@@ -709,7 +945,11 @@ const SuppliersCreateForm = () => {
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="branchName">Branch Name</FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="branchName" placeholder="Branch Name" {...field} />
+                    <InputGroupInput
+                      id="branchName"
+                      placeholder="Branch Name"
+                      {...field}
+                    />
                   </InputGroup>
                 </Field>
               )}
@@ -720,9 +960,15 @@ const SuppliersCreateForm = () => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="routingNumber">Routing Number</FieldLabel>
+                  <FieldLabel htmlFor="routingNumber">
+                    Routing Number
+                  </FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="routingNumber" placeholder="For local transfers" {...field} />
+                    <InputGroupInput
+                      id="routingNumber"
+                      placeholder="For local transfers"
+                      {...field}
+                    />
                   </InputGroup>
                 </Field>
               )}
@@ -735,7 +981,11 @@ const SuppliersCreateForm = () => {
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="swiftCode">SWIFT Code</FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="swiftCode" placeholder="For international" {...field} />
+                    <InputGroupInput
+                      id="swiftCode"
+                      placeholder="For international"
+                      {...field}
+                    />
                   </InputGroup>
                 </Field>
               )}
@@ -747,7 +997,10 @@ const SuppliersCreateForm = () => {
               name="notes"
               control={form.control}
               render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid} className="col-span-full">
+                <Field
+                  data-invalid={fieldState.invalid}
+                  className="col-span-full"
+                >
                   <FieldLabel htmlFor="notes">Internal Notes</FieldLabel>
                   <Textarea
                     {...field}
@@ -777,7 +1030,11 @@ const SuppliersCreateForm = () => {
               }
             }}
           >
-            {currentStep === 1 ? <X className="size-4" /> : <ChevronLeft className="size-4" />}
+            {currentStep === 1 ? (
+              <X className="size-4" />
+            ) : (
+              <ChevronLeft className="size-4" />
+            )}
             {currentStep === 1 ? "Cancel" : "Previous"}
           </Button>
 
@@ -804,8 +1061,8 @@ const SuppliersCreateForm = () => {
             </Button>
           )}
         </div>
-      </form >
-    </div >
+      </form>
+    </div>
   );
 };
 

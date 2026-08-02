@@ -70,7 +70,11 @@ import { useRouter } from "nextjs-toploader/app";
 import { PERMISSIONS } from "@/constants/permission";
 import { usePermission } from "@/hooks/use-permission";
 import Link from "next/link";
-import { fetchSuppliers, softDeleteSupplier, updateSupplier } from "@/services/supplier.service";
+import {
+  fetchSuppliers,
+  softDeleteSupplier,
+  updateSupplier,
+} from "@/services/supplier.service";
 
 type ActionType = "activate" | "deactivate" | "delete" | null;
 
@@ -122,7 +126,8 @@ const SuppliersTable = () => {
     },
     onSuccess: (data) => {
       toast.success(data?.message || "Supplier deleted successfully", {
-        description: "The supplier has been deleted and will no longer be accessible.",
+        description:
+          "The supplier has been deleted and will no longer be accessible.",
       });
       queryClient.invalidateQueries({ queryKey: ["suppliers"] });
     },
@@ -142,10 +147,16 @@ const SuppliersTable = () => {
 
     switch (action) {
       case "activate":
-        updateMutation.mutate({ id: supplierId, payload: { status: "active" } });
+        updateMutation.mutate({
+          id: supplierId,
+          payload: { status: "active" },
+        });
         break;
       case "deactivate":
-        updateMutation.mutate({ id: supplierId, payload: { status: "inactive" } });
+        updateMutation.mutate({
+          id: supplierId,
+          payload: { status: "inactive" },
+        });
         break;
       case "delete":
         softDeleteMutation.mutate(supplierId);
@@ -192,7 +203,9 @@ const SuppliersTable = () => {
   const renderSkeletons = () => {
     return Array.from({ length: 5 }).map((_, index) => (
       <TableRow key={`skeleton-${index}`} className="hover:bg-transparent">
-        <TableCell><Skeleton className="h-4 w-6" /></TableCell>
+        <TableCell>
+          <Skeleton className="h-4 w-6" />
+        </TableCell>
         <TableCell>
           <div className="flex items-center gap-3">
             <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
@@ -202,9 +215,15 @@ const SuppliersTable = () => {
             </div>
           </div>
         </TableCell>
-        <TableCell><Skeleton className="h-4 w-30" /></TableCell>
-        <TableCell className="text-center"><Skeleton className="mx-auto h-6 w-16 rounded-full" /></TableCell>
-        <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto rounded-md" /></TableCell>
+        <TableCell>
+          <Skeleton className="h-4 w-30" />
+        </TableCell>
+        <TableCell className="text-center">
+          <Skeleton className="mx-auto h-6 w-16 rounded-full" />
+        </TableCell>
+        <TableCell className="text-right">
+          <Skeleton className="h-8 w-8 ml-auto rounded-md" />
+        </TableCell>
       </TableRow>
     ));
   };
@@ -258,13 +277,21 @@ const SuppliersTable = () => {
               <TableHeader>
                 <TableRow className="bg-muted/50 hover:bg-muted/50">
                   <TableHead className="w-16 font-semibold">SL</TableHead>
-                  <TableHead className="pl-15 font-semibold">Company Name</TableHead>
+                  <TableHead className="pl-15 font-semibold">
+                    Company Name
+                  </TableHead>
                   <TableHead className="font-semibold">Phone</TableHead>
-                  <TableHead className="text-center font-semibold">Status</TableHead>
+                  <TableHead className="text-center font-semibold">
+                    Status
+                  </TableHead>
                   {hasPermission([
                     PERMISSIONS.UPDATE_SUPPLIER,
                     PERMISSIONS.SOFT_DELETE_SUPPLIER,
-                  ]) && <TableHead className="text-right font-semibold">Action</TableHead>}
+                  ]) && (
+                    <TableHead className="text-right font-semibold">
+                      Action
+                    </TableHead>
+                  )}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -275,25 +302,36 @@ const SuppliersTable = () => {
                     <TableCell colSpan={5}>
                       <Empty>
                         <EmptyHeader>
-                          <EmptyMedia variant="icon" className="bg-destructive/10 text-destructive">
+                          <EmptyMedia
+                            variant="icon"
+                            className="bg-destructive/10 text-destructive"
+                          >
                             <AlertCircle />
                           </EmptyMedia>
                           <EmptyTitle>Failed to load suppliers</EmptyTitle>
                           <EmptyDescription>
-                            Something went wrong while connecting to the server. Please check your network.
+                            Something went wrong while connecting to the server.
+                            Please check your network.
                           </EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
-                          <Button variant="outline" onClick={() => refetch()}>Try Again</Button>
+                          <Button variant="outline" onClick={() => refetch()}>
+                            Try Again
+                          </Button>
                         </EmptyContent>
                       </Empty>
                     </TableCell>
                   </TableRow>
                 ) : suppliers && suppliers.length > 0 ? (
                   suppliers.map((supplier, index) => (
-                    <TableRow key={index} className="hover:bg-muted/30 group even:bg-muted/10 transition-colors odd:bg-transparent">
+                    <TableRow
+                      key={index}
+                      className="hover:bg-muted/30 group even:bg-muted/10 transition-colors odd:bg-transparent"
+                    >
                       <TableCell className="text-muted-foreground">
-                        {((page - 1) * limit + index + 1).toString().padStart(2, "0")}
+                        {((page - 1) * limit + index + 1)
+                          .toString()
+                          .padStart(2, "0")}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -305,39 +343,60 @@ const SuppliersTable = () => {
                               {supplier.companyName}
                             </span>
                             <span className="text-muted-foreground mt-0.5 flex items-center gap-1 text-xs capitalize">
-                              {supplier.supplierCategory} {supplier.supplierType}
+                              {supplier.supplierCategory}{" "}
+                              {supplier.supplierType}
                             </span>
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell><span className="text-sm">{supplier.primaryPhone}</span></TableCell>
+                      <TableCell>
+                        <span className="text-sm">{supplier.primaryPhone}</span>
+                      </TableCell>
                       <TableCell className="text-center">
                         <Badge
-                          variant={supplier.status === "active" ? "default" : "destructive"}
+                          variant={
+                            supplier.status === "active"
+                              ? "default"
+                              : "destructive"
+                          }
                           className={cn(
                             "font-normal capitalize",
-                            supplier.status === "active" ? "border-emerald-600 bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/25" : ""
+                            supplier.status === "active"
+                              ? "border-emerald-600 bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/25"
+                              : "",
                           )}
                         >
                           {supplier.status}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        {hasPermission([PERMISSIONS.UPDATE_SUPPLIER, PERMISSIONS.SOFT_DELETE_SUPPLIER]) && (
+                        {hasPermission([
+                          PERMISSIONS.UPDATE_SUPPLIER,
+                          PERMISSIONS.SOFT_DELETE_SUPPLIER,
+                        ]) && (
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button size="icon-sm" variant="outline">
                                 <EllipsisVertical className="size-4" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent className="bg-background" align="end">
+                            <DropdownMenuContent
+                              className="bg-background"
+                              align="end"
+                            >
                               <DropdownMenuGroup>
                                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                {hasPermission([PERMISSIONS.UPDATE_SUPPLIER]) && (
+                                {hasPermission([
+                                  PERMISSIONS.UPDATE_SUPPLIER,
+                                ]) && (
                                   <>
                                     <DropdownMenuItem
                                       className="cursor-pointer"
-                                      onClick={() => router.push(`/suppliers/edit/${(supplier as any)._id}`)}
+                                      onClick={() =>
+                                        router.push(
+                                          `/suppliers/edit/${(supplier as any)._id}`,
+                                        )
+                                      }
                                     >
                                       <Edit className="size-4" /> Edit Supplier
                                     </DropdownMenuItem>
@@ -346,21 +405,30 @@ const SuppliersTable = () => {
                                       onClick={() =>
                                         setDialogConfig({
                                           isOpen: true,
-                                          action: supplier?.status === "active" ? "deactivate" : "activate",
+                                          action:
+                                            supplier?.status === "active"
+                                              ? "deactivate"
+                                              : "activate",
                                           supplierId: (supplier as any)._id,
                                         })
                                       }
                                     >
                                       {supplier?.status === "active" ? (
-                                        <><X className="size-4" /> Deactivate</>
+                                        <>
+                                          <X className="size-4" /> Deactivate
+                                        </>
                                       ) : (
-                                        <><Check className="size-4" /> Activate</>
+                                        <>
+                                          <Check className="size-4" /> Activate
+                                        </>
                                       )}
                                     </DropdownMenuItem>
                                   </>
                                 )}
                               </DropdownMenuGroup>
-                              {hasPermission([PERMISSIONS.SOFT_DELETE_SUPPLIER]) && (
+                              {hasPermission([
+                                PERMISSIONS.SOFT_DELETE_SUPPLIER,
+                              ]) && (
                                 <>
                                   <DropdownMenuSeparator />
                                   <DropdownMenuGroup>
@@ -391,19 +459,26 @@ const SuppliersTable = () => {
                     <TableCell colSpan={5} className="h-96">
                       <Empty>
                         <EmptyHeader>
-                          <EmptyMedia variant="icon"><SearchX className="text-muted-foreground" /></EmptyMedia>
+                          <EmptyMedia variant="icon">
+                            <SearchX className="text-muted-foreground" />
+                          </EmptyMedia>
                           <EmptyTitle>No Suppliers Found</EmptyTitle>
                           <EmptyDescription>
-                            {searchTerm ? `We couldn't find any suppliers matching "${searchTerm}".` : "You haven't added any suppliers yet."}
+                            {searchTerm
+                              ? `We couldn't find any suppliers matching "${searchTerm}".`
+                              : "You haven't added any suppliers yet."}
                           </EmptyDescription>
                         </EmptyHeader>
-                        {!searchTerm && hasPermission([PERMISSIONS.CREATE_SUPPLIER]) && (
-                          <EmptyContent>
-                            <Link href="/suppliers/create">
-                              <Button><Truck className="mr-2" /> Add Supplier</Button>
-                            </Link>
-                          </EmptyContent>
-                        )}
+                        {!searchTerm &&
+                          hasPermission([PERMISSIONS.CREATE_SUPPLIER]) && (
+                            <EmptyContent>
+                              <Link href="/suppliers/create">
+                                <Button>
+                                  <Truck className="mr-2" /> Add Supplier
+                                </Button>
+                              </Link>
+                            </EmptyContent>
+                          )}
                       </Empty>
                     </TableCell>
                   </TableRow>
@@ -417,7 +492,13 @@ const SuppliersTable = () => {
         {!isLoading && !isError && meta && meta.total > 0 && (
           <CardFooter className="bg-muted/10 flex flex-col items-center justify-between gap-4 border-t p-4 md:flex-row">
             <div className="text-muted-foreground w-full text-center text-xs whitespace-nowrap md:w-auto md:text-left">
-              Showing <span className="text-foreground">{(page - 1) * limit + 1}</span> to <span className="text-foreground">{Math.min(page * limit, meta.total)}</span> of <span className="text-foreground">{meta.total}</span> entries
+              Showing{" "}
+              <span className="text-foreground">{(page - 1) * limit + 1}</span>{" "}
+              to{" "}
+              <span className="text-foreground">
+                {Math.min(page * limit, meta.total)}
+              </span>{" "}
+              of <span className="text-foreground">{meta.total}</span> entries
             </div>
             <div className="flex w-full items-center justify-center pb-1 md:w-auto md:pb-0">
               <Pagination
