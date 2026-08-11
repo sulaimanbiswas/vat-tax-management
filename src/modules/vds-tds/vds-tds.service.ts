@@ -1,0 +1,425 @@
+import { IGenericResponse, IPaginationOptions } from "@/interface/response";
+import {
+  ICreateVdsTdsPayload,
+  IEditVdsTdsPayload,
+  IVdsTds,
+  IVdsTdsFilters,
+} from "./vds-tds.interface";
+import VdsTds from "./vds-tds.model";
+import { ApiError } from "@/errors/api-error";
+import { calculatePagination } from "@/helpers/paginationHelper";
+import {
+  vdsTdsDefaultPopulateFields,
+  vdsTdsDefaultSelectFields,
+  vdsTdsSearchableFields,
+} from "./vds-tds.constants";
+import { SortOrder } from "mongoose";
+
+const calculateVdsTds = (
+  payload: ICreateVdsTdsPayload | IEditVdsTdsPayload,
+) => {
+  const invoiceAmount = payload.invoiceAmount || 0;
+  const vatRate = payload.vatRate || 0;
+  const taxRate = payload.taxRate || 0;
+  const isIncludedInVat = payload.isIncludedInVat || false;
+  const isMfgStd = payload.isMfgStd || false;
+
+  const vRate = vatRate / 100;
+  const tRate = taxRate / 100;
+
+  let vdsAmount = 0;
+  let tdsAmount = 0;
+  let netPayableAmount = invoiceAmount;
+
+  if (isIncludedInVat) {
+    vdsAmount = (invoiceAmount / (1 + vRate)) * vRate;
+  } else {
+    vdsAmount = invoiceAmount * vRate;
+  }
+
+  if (isIncludedInVat) {
+    tdsAmount = (invoiceAmount - vdsAmount) * tRate;
+  } else {
+    tdsAmount = invoiceAmount * tRate;
+  }
+
+  if (isMfgStd) {
+    netPayableAmount = invoiceAmount - tdsAmount;
+  } else {
+    if (isIncludedInVat) {
+      netPayableAmount = invoiceAmount - vdsAmount - tdsAmount;
+    } else {
+      netPayableAmount = invoiceAmount - tdsAmount;
+    }
+  }
+
+  return {
+    vdsAmount: Number(vdsAmount.toFixed(2)),
+    tdsAmount: Number(tdsAmount.toFixed(2)),
+    netPayableAmount: Number(netPayableAmount.toFixed(2)),
+  };
+};
+
+const createVdsTds = async (
+  payload: ICreateVdsTdsPayload,
+): Promise<IGenericResponse<IVdsTds>> => {
+  const calculatedAmounts = calculateVdsTds(payload);
+
+  payload.vdsAmount = calculatedAmounts.vdsAmount;
+  payload.tdsAmount = calculatedAmounts.tdsAmount;
+  payload.netPayableAmount = calculatedAmounts.netPayableAmount;
+
+  const result = await VdsTds.create(payload);
+
+  if (!result) {
+    throw new ApiError(400, "Failed to create VDS/TDS Assessment");
+  }
+
+  const vdsTdsObject = result.toObject();
+
+  return {
+    data: vdsTdsObject,
+  };
+};
+
+const getAllVdsTds = async (
+  filter?: IVdsTdsFilters,
+  pagination?: IPaginationOptions,
+): Promise<IGenericResponse<IVdsTds[]>> => {
+  const { searchTerm, ...filters } = filter || {};
+  const { page, skip, limit, sortBy, sortOrder } = calculatePagination(
+    pagination || {},
+  );
+
+  const andConditions: any[] = [];
+
+  // Searching
+  if (searchTerm) {
+    andConditions.push({
+      $or: vdsTdsSearchableFields.map((field) => ({
+        [field]: { $regex: searchTerm, $options: "i" },
+      })),
+    });
+  }
+
+  // Filtering
+  if (Object.keys(filters).length) {
+    andConditions.push({
+      $and: Object.entries(filters).map(([field, value]) => ({
+        [field]: value,
+      })),
+    });
+  }
+
+  // Sorting
+  const sortConditions: { [key: string]: SortOrder } = {};
+  if (sortBy && sortOrder) {
+    sortConditions[sortBy] = sortOrder;
+  } else {
+    sortConditions["createdAt"] = "desc";
+  }
+
+  const whereConditions =
+    andConditions.length > 0 ? { $and: andConditions } : {};
+
+  // Database Query
+  const result = await VdsTds.find(whereConditions)
+    .populate(vdsTdsDefaultPopulateFields)
+    .select(vdsTdsDefaultSelectFields.join(" "))
+    .sort(sortConditions)
+    .skip(skip)
+    .limit(limit)
+    .lean();
+
+  if (!result) {
+    throw new ApiError(404, "Failed to retrieve VDS/TDS records");
+  }
+
+  const total = await VdsTds.countDocuments(whereConditions);
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+    },
+    data: result,
+  };
+};
+
+const getVdsTdsById = async (
+  id: string,
+  currentUserId: string,
+  hasReadAllPermission: boolean,
+): Promise<IGenericResponse<IVdsTds>> => {
+  const result = await VdsTds.findById(id)
+    .populate(vdsTdsDefaultPopulateFields)
+    .select(vdsTdsDefaultSelectFields.join(" "));
+
+  if (!result) {
+    throw new ApiError(404, "VdsTds not found");
+  }
+
+  if (!hasReadAllPermission) {
+    const creatorId =
+      result.createdBy?._id?.toString() || result.createdBy?.toString();
+
+    if (creatorId !== currentUserId) {
+      throw new ApiError(
+        403,
+        "Access denied! You can only view your own created VDS/TDS records.",
+      );
+    }
+  }
+
+  return {
+    data: result,
+  };
+};
+
+const updateVdsTdsById = async (
+  id: string,
+  payload: IEditVdsTdsPayload,
+  currentUserId: string,
+  hasReadAllPermission: boolean,
+): Promise<IGenericResponse<IVdsTds>> => {
+  const existingVdsTds = await VdsTds.findById(id);
+
+  if (!existingVdsTds) {
+    throw new ApiError(404, "VdsTds not found");
+  }
+
+  if (!hasReadAllPermission) {
+    const creatorId = existingVdsTds.createdBy?.toString();
+
+    if (creatorId !== currentUserId) {
+      throw new ApiError(
+        403,
+        "Access denied! You can only update your own created VDS/TDS records.",
+      );
+    }
+  }
+
+  if (
+    payload.invoiceAmount !== undefined ||
+    payload.vatRate !== undefined ||
+    payload.taxRate !== undefined ||
+    payload.isIncludedInVat !== undefined ||
+    payload.isMfgStd !== undefined
+  ) {
+    const mergedDataForCalc = { ...existingVdsTds.toObject(), ...payload };
+    const calculatedAmounts = calculateVdsTds(
+      mergedDataForCalc as IEditVdsTdsPayload,
+    );
+    payload.vdsAmount = calculatedAmounts.vdsAmount;
+    payload.tdsAmount = calculatedAmounts.tdsAmount;
+    payload.netPayableAmount = calculatedAmounts.netPayableAmount;
+  }
+
+  payload.updatedBy = currentUserId;
+
+  const result = await VdsTds.findByIdAndUpdate(id, payload, {
+    returnDocument: "after",
+    runValidators: true,
+  })
+    .populate(vdsTdsDefaultPopulateFields)
+    .select(vdsTdsDefaultSelectFields.join(" "));
+
+  if (!result) {
+    throw new ApiError(404, "Failed to update VDS/TDS record");
+  }
+
+  return {
+    data: result,
+  };
+};
+
+const softDelete = async (
+  id: string,
+  currentUserId: string,
+  hasReadAllPermission: boolean,
+): Promise<IGenericResponse<IVdsTds>> => {
+  const existingVdsTds = await VdsTds.findById(id);
+
+  if (!existingVdsTds) {
+    throw new ApiError(404, "VdsTds not found");
+  }
+
+  if (!hasReadAllPermission) {
+    const creatorId = existingVdsTds.createdBy?.toString();
+    if (creatorId !== currentUserId) {
+      throw new ApiError(
+        403,
+        "Access denied! You can only delete your own created VDS/TDS records.",
+      );
+    }
+  }
+
+  const result = await VdsTds.findByIdAndUpdate(
+    id,
+    { isDeleted: true, deletedBy: currentUserId, status: "cancelled" },
+    { returnDocument: "after", runValidators: true },
+  )
+    .populate(vdsTdsDefaultPopulateFields)
+    .select(vdsTdsDefaultSelectFields.join(" "));
+
+  if (!result) {
+    throw new ApiError(404, "Failed to delete VDS/TDS record");
+  }
+
+  return {
+    data: result,
+  };
+};
+
+const restoreVdsTds = async (
+  id: string,
+  currentUserId: string,
+  hasReadAllPermission: boolean,
+): Promise<IGenericResponse<IVdsTds>> => {
+  const existingVdsTds = await VdsTds.findById(id).setOptions({
+    skipIsDeleted: true,
+  });
+
+  if (!existingVdsTds) {
+    throw new ApiError(404, "VdsTds not found");
+  }
+
+  if (!hasReadAllPermission) {
+    const creatorId = existingVdsTds.createdBy?.toString();
+    if (creatorId !== currentUserId) {
+      throw new ApiError(
+        403,
+        "Access denied! You can only restore your own created VDS/TDS records.",
+      );
+    }
+  }
+
+  const result = await VdsTds.findByIdAndUpdate(
+    id,
+    { isDeleted: false, updatedBy: currentUserId, status: "draft" },
+    { returnDocument: "after", runValidators: true },
+  )
+    .populate(vdsTdsDefaultPopulateFields)
+    .select(vdsTdsDefaultSelectFields.join(" ") + " deletedBy")
+    .setOptions({ skipIsDeleted: true });
+
+  if (result) {
+    result.deletedBy = undefined;
+  }
+
+  return {
+    data: result as IVdsTds,
+  };
+};
+
+const getTrashedVdsTds = async (
+  filter?: IVdsTdsFilters,
+  pagination?: IPaginationOptions,
+): Promise<IGenericResponse<IVdsTds[]>> => {
+  const { searchTerm, ...filters } = filter || {};
+  const { page, skip, limit, sortBy, sortOrder } = calculatePagination(
+    pagination || {},
+  );
+
+  const andConditions: Record<string, unknown>[] = [{ isDeleted: true }];
+
+  if (searchTerm) {
+    andConditions.push({
+      $or: vdsTdsSearchableFields.map((field) => ({
+        [field]: { $regex: searchTerm, $options: "i" },
+      })),
+    });
+  }
+
+  if (Object.keys(filters).length) {
+    andConditions.push({
+      $and: Object.entries(filters).map(([field, value]) => ({
+        [field]: value,
+      })),
+    });
+  }
+
+  const sortConditions: { [key: string]: SortOrder } = {};
+  if (sortBy && sortOrder) {
+    sortConditions[sortBy] = sortOrder;
+  } else {
+    sortConditions["updatedAt"] = "desc";
+  }
+
+  const whereConditions = { $and: andConditions };
+
+  const result = await VdsTds.find(whereConditions)
+    .populate(vdsTdsDefaultPopulateFields)
+    .select(vdsTdsDefaultSelectFields.join(" ") + " deletedBy")
+    .setOptions({ skipIsDeleted: true })
+    .sort(sortConditions)
+    .skip(skip)
+    .limit(limit)
+    .lean();
+
+  if (!result) {
+    throw new ApiError(404, "Failed to retrieve trashed VDS/TDS records");
+  }
+
+  const total = await VdsTds.countDocuments(whereConditions).setOptions({
+    skipIsDeleted: true,
+  });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+    },
+    data: result,
+  };
+};
+
+const deleteVdsTds = async (
+  id: string,
+  currentUserId: string,
+  hasReadAllPermission: boolean,
+): Promise<IGenericResponse<IVdsTds>> => {
+  const existingVdsTds = await VdsTds.findById(id).setOptions({
+    skipIsDeleted: true,
+  });
+
+  if (!existingVdsTds) {
+    throw new ApiError(404, "VdsTds not found");
+  }
+
+  if (!hasReadAllPermission) {
+    const creatorId = existingVdsTds.createdBy?.toString();
+    if (creatorId !== currentUserId) {
+      throw new ApiError(
+        403,
+        "Access denied! You can only permanently delete your own created VDS/TDS records.",
+      );
+    }
+  }
+
+  const result = await VdsTds.findByIdAndDelete(id)
+    .populate(vdsTdsDefaultPopulateFields)
+    .select(vdsTdsDefaultSelectFields.join(" "))
+    .setOptions({
+      skipIsDeleted: true,
+    });
+
+  return {
+    data: result as IVdsTds,
+  };
+};
+
+const vdsTdsServices = {
+  createVdsTds,
+  getAllVdsTds,
+  getTrashedVdsTds,
+  getVdsTdsById,
+  updateVdsTdsById,
+  softDelete,
+  restoreVdsTds,
+  deleteVdsTds,
+};
+
+export default vdsTdsServices;

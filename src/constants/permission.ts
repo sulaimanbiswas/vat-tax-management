@@ -37,6 +37,16 @@ export const PERMISSIONS = {
   RESTORE_VAT_CODE: "vat_code:restore",
   DELETE_VAT_CODE: "vat_code:delete",
 
+  // VDS/TDS PERMISSIONS
+  READ_ALL_VDS_TDS: "vds_tds:read_all",
+  READ_OWN_VDS_TDS: "vds_tds:read_own",
+  CREATE_VDS_TDS: "vds_tds:create",
+  UPDATE_VDS_TDS: "vds_tds:update",
+  SOFT_DELETE_VDS_TDS: "vds_tds:soft_delete",
+  READ_TRASHED_VDS_TDS: "vds_tds:read_trashed",
+  RESTORE_VDS_TDS: "vds_tds:restore",
+  DELETE_VDS_TDS: "vds_tds:delete",
+
   // LOGIN HISTORY PERMISSIONS
   READ_ALL_LOGIN_HISTORY: "login_history:read_all",
   READ_OWN_LOGIN_HISTORY: "login_history:read_own",
