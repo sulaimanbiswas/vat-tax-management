@@ -9,7 +9,7 @@ export interface IVdsTds extends Document {
   supplierAddress?: string;
   vatServiceCode?: string;
 
-  supplierType: "goods" | "services";
+  supplyType: "goods" | "services";
   isMfgStd?: boolean;
   isIncludedInVat?: boolean;
   mushakNo?: string;
@@ -46,7 +46,7 @@ export interface ICreateVdsTdsPayload {
   supplierAddress?: string;
   vatServiceCode?: string;
 
-  supplierType: "goods" | "services";
+  supplyType: "goods" | "services";
   isMfgStd?: boolean;
   isIncludedInVat?: boolean;
   mushakNo?: string;
@@ -75,7 +75,7 @@ export interface IEditVdsTdsPayload {
   supplierAddress?: string;
   vatServiceCode?: string;
 
-  supplierType?: "goods" | "services";
+  supplyType?: "goods" | "services";
   isMfgStd?: boolean;
   isIncludedInVat?: boolean;
   mushakNo?: string;
@@ -99,6 +99,6 @@ export interface IVdsTdsFilters {
   searchTerm?: string;
   supplierId?: string;
   vatCodeId?: string;
-  supplierType?: "goods" | "services";
+  supplyType?: "goods" | "services";
   status?: "draft" | "finalized" | "cancelled";
 }

@@ -27,7 +27,7 @@ const VdsTdsSchema: Schema<IVdsTds> = new Schema(
     vatServiceCode: {
       type: String,
     },
-    supplierType: {
+    supplyType: {
       type: String,
       enum: ["goods", "services"],
       required: true,

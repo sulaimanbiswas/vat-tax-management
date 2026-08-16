@@ -11,7 +11,7 @@ export const vdsTdsFilterableFields = [
   "searchTerm",
   "supplierId",
   "vatCodeId",
-  "supplierType",
+  "supplyType",
   "status",
 ];
 
@@ -22,7 +22,7 @@ export const vdsTdsDefaultSelectFields = [
   "supplierBinNumber",
   "supplierAddress",
   "vatServiceCode",
-  "supplierType",
+  "supplyType",
   "isMfgStd",
   "isIncludedInVat",
   "mushakNo",
@@ -45,7 +45,7 @@ export const vdsTdsDefaultPopulateFields = [
   {
     path: "supplierId",
     select:
-      "companyName displayName primaryPhone primaryEmail address binNumber tinNumber tradeLicenseNo nidNumber contractStartDate supplierType supplierCategory supplyType industrySector bankDetails paymentTerms currency creditLimit defaultVatRate defaultTaxRate documents status notes isDeleted createdBy updatedBy deletedBy createdAt updatedAt",
+      "companyName displayName primaryPhone primaryEmail address binNumber tinNumber tradeLicenseNo nidNumber contractStartDate supplyType supplierCategory supplyType industrySector bankDetails paymentTerms currency creditLimit defaultVatRate defaultTaxRate documents status notes isDeleted createdBy updatedBy deletedBy createdAt updatedAt",
   },
   {
     path: "vatCodeId",

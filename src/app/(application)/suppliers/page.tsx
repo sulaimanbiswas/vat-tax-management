@@ -3,9 +3,9 @@ import Protect from "@/components/guard/protect";
 import { Breadcrumb } from "@/components/partial/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { PERMISSIONS } from "@/constants/permission";
-import { Home, Plus, Truck } from "lucide-react"; // Users এর বদলে Truck আইকন
+import { Home, Plus, Truck } from "lucide-react";
 import Link from "next/link";
-import SuppliersTable from "./components/suppliers-table"; // কম্পোনেন্টের নাম পরিবর্তন
+import SuppliersTable from "./components/suppliers-table";
 
 const Page = () => {
   return (

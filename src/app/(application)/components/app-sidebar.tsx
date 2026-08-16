@@ -90,6 +90,12 @@ const itemsGroups: itemsGroupsType[] = [
         icon: BadgePercent,
         permissions: [PERMISSIONS.READ_VAT_CODE],
       },
+      {
+        title: "VDS TDS",
+        url: "/vds-tds",
+        icon: BadgePercent,
+        permissions: [PERMISSIONS.READ_ALL_VDS_TDS, PERMISSIONS.READ_OWN_VDS_TDS],
+      },
     ],
   },
 
