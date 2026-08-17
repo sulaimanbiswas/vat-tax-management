@@ -18,7 +18,7 @@ import { Separator } from "@/components/ui/separator";
 import { createVdsTdsZodSchema } from "@/modules/vds-tds/vds-tds.validation";
 import { createVdsTds } from "@/services/vds-tds.service";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
     Calculator,
     Check,
@@ -26,17 +26,40 @@ import {
     Loader,
     Percent,
     Receipt,
+    Search,
     X,
 } from "lucide-react";
 import { useRouter } from "nextjs-toploader/app";
-import { useEffect, } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
 
+// 💡 নিশ্চিত করুন যে আপনার supplier.service এ fetchSuppliers ফাংশনটি আছে
+import { fetchSuppliers } from "@/services/supplier.service";
+
 const VdsTdsCreateForm = () => {
     const queryClient = useQueryClient();
     const router = useRouter();
+
+    // --- Search & Autocomplete States ---
+    const [searchTerm, setSearchTerm] = useState("");
+    const [debouncedSearch, setDebouncedSearch] = useState("");
+    const [isSupplierDropdownOpen, setIsSupplierDropdownOpen] = useState(false);
+
+    // Debounce the search term to avoid too many API calls
+    useEffect(() => {
+        const timer = setTimeout(() => setDebouncedSearch(searchTerm), 500);
+        return () => clearTimeout(timer);
+    }, [searchTerm]);
+
+    // Fetch Suppliers based on search term
+    const { data: suppliersResponse, isLoading: isSuppliersLoading } = useQuery({
+        queryKey: ["suppliers-search", debouncedSearch],
+        queryFn: () => fetchSuppliers({ searchTerm: debouncedSearch, limit: 10 }),
+        enabled: true,
+    });
+    const suppliersList = suppliersResponse?.data || [];
 
     const form = useForm<z.infer<typeof createVdsTdsZodSchema>>({
         resolver: zodResolver(createVdsTdsZodSchema) as any,
@@ -63,6 +86,22 @@ const VdsTdsCreateForm = () => {
         },
     });
 
+    // --- Auto-fill Function ---
+    const handleSupplierSelect = (supplier: any) => {
+        // Set values directly to form
+        form.setValue("supplierId", supplier._id, { shouldValidate: true });
+        form.setValue("supplierName", supplier.companyName, { shouldValidate: true });
+        form.setValue("supplierBinNumber", supplier.binNumber || "", { shouldValidate: true });
+
+        const address = supplier.address?.billing?.addressLine1 || "";
+        form.setValue("supplierAddress", address, { shouldValidate: true });
+
+        // Close dropdown and clear search visually (optional)
+        setIsSupplierDropdownOpen(false);
+        setSearchTerm(supplier.companyName);
+    };
+
+    // --- Calculations Watchers ---
     const invoiceAmount = form.watch("invoiceAmount") || 0;
     const vatRate = form.watch("vatRate") || 0;
     const taxRate = form.watch("taxRate") || 0;
@@ -129,14 +168,62 @@ const VdsTdsCreateForm = () => {
                             <Separator className="my-2" />
                         </Field>
 
+                        {/* 💡 Custom Searchable Dropdown for Supplier */}
+                        <div className="col-span-full relative">
+                            <FieldLabel>Search Supplier Database</FieldLabel>
+                            <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1">
+                                <InputGroupInput
+                                    placeholder="Type name, phone or BIN to search..."
+                                    value={searchTerm}
+                                    onChange={(e) => {
+                                        setSearchTerm(e.target.value);
+                                        setIsSupplierDropdownOpen(true);
+                                    }}
+                                    onFocus={() => setIsSupplierDropdownOpen(true)}
+                                    // Delay blur to allow click event on dropdown items
+                                    onBlur={() => setTimeout(() => setIsSupplierDropdownOpen(false), 200)}
+                                />
+                                <InputGroupAddon><Search className="size-4 text-muted-foreground" /></InputGroupAddon>
+                            </InputGroup>
+
+                            {/* Dropdown List */}
+                            {isSupplierDropdownOpen && (
+                                <div className="absolute z-50 w-full mt-1 bg-background border rounded-md shadow-lg max-h-60 overflow-y-auto">
+                                    {isSuppliersLoading ? (
+                                        <div className="p-3 text-sm text-muted-foreground flex items-center">
+                                            <Loader className="size-4 animate-spin mr-2" /> Searching...
+                                        </div>
+                                    ) : suppliersList.length > 0 ? (
+                                        suppliersList.map((sup: any) => (
+                                            <div
+                                                key={sup._id}
+                                                className="p-3 hover:bg-muted cursor-pointer border-b last:border-0 transition-colors"
+                                                onClick={() => handleSupplierSelect(sup)}
+                                            >
+                                                <div className="font-semibold text-sm">{sup.companyName}</div>
+                                                <div className="text-xs text-muted-foreground mt-0.5">
+                                                    Phone: {sup.primaryPhone || 'N/A'} | BIN: {sup.binNumber || 'N/A'}
+                                                </div>
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <div className="p-3 text-sm text-muted-foreground">No suppliers found.</div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Hidden Supplier ID Field for Zod Validation */}
+                        <input type="hidden" {...form.register("supplierId")} />
+
                         <Controller
                             name="supplierName"
                             control={form.control}
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor="supplierName">Supplier Name <span className="text-destructive">*</span></FieldLabel>
-                                    <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                                        <InputGroupInput id="supplierName" placeholder="Supplier Name" {...field} />
+                                    <FieldLabel htmlFor="supplierName">Supplier Name (Editable) <span className="text-destructive">*</span></FieldLabel>
+                                    <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1 bg-muted/20">
+                                        <InputGroupInput id="supplierName" placeholder="Auto-filled from search" {...field} />
                                     </InputGroup>
                                     {fieldState.error && <p className="text-xs text-destructive mt-1">{fieldState.error.message}</p>}
                                 </Field>
@@ -148,13 +235,28 @@ const VdsTdsCreateForm = () => {
                             control={form.control}
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor="supplierBinNumber">BIN Number</FieldLabel>
-                                    <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                                        <InputGroupInput id="supplierBinNumber" placeholder="e.g. 123456789-0101" {...field} />
+                                    <FieldLabel htmlFor="supplierBinNumber">BIN Number (Editable)</FieldLabel>
+                                    <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1 bg-muted/20">
+                                        <InputGroupInput id="supplierBinNumber" placeholder="Auto-filled from search" {...field} />
                                     </InputGroup>
                                 </Field>
                             )}
                         />
+
+                        <Controller
+                            name="supplierAddress"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                                <Field data-invalid={fieldState.invalid} className="col-span-full">
+                                    <FieldLabel htmlFor="supplierAddress">Supplier Address (Editable)</FieldLabel>
+                                    <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1 bg-muted/20">
+                                        <InputGroupInput id="supplierAddress" placeholder="Auto-filled from search" {...field} />
+                                    </InputGroup>
+                                </Field>
+                            )}
+                        />
+
+                        <Separator className="col-span-full my-2 opacity-50" />
 
                         <Controller
                             name="invoiceNo"
