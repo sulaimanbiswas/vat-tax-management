@@ -14,13 +14,23 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
 import { Separator } from "@/components/ui/separator";
 import { createVdsTdsZodSchema } from "@/modules/vds-tds/vds-tds.validation";
 import { createVdsTds } from "@/services/vds-tds.service";
+import { fetchSuppliers } from "@/services/supplier.service";
+import { fetchVatCodes } from "@/services/vat-code.service";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { format } from "date-fns";
 import {
     Calculator,
+    Calendar as CalendarIcon,
     Check,
     FileText,
     Loader,
@@ -35,31 +45,40 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
 
-// 💡 নিশ্চিত করুন যে আপনার supplier.service এ fetchSuppliers ফাংশনটি আছে
-import { fetchSuppliers } from "@/services/supplier.service";
-
 const VdsTdsCreateForm = () => {
     const queryClient = useQueryClient();
     const router = useRouter();
 
-    // --- Search & Autocomplete States ---
-    const [searchTerm, setSearchTerm] = useState("");
-    const [debouncedSearch, setDebouncedSearch] = useState("");
+    const [supplierSearch, setSupplierSearch] = useState("");
+    const [debouncedSupplierSearch, setDebouncedSupplierSearch] = useState("");
     const [isSupplierDropdownOpen, setIsSupplierDropdownOpen] = useState(false);
 
-    // Debounce the search term to avoid too many API calls
-    useEffect(() => {
-        const timer = setTimeout(() => setDebouncedSearch(searchTerm), 500);
-        return () => clearTimeout(timer);
-    }, [searchTerm]);
+    const [vatSearch, setVatSearch] = useState("");
+    const [debouncedVatSearch, setDebouncedVatSearch] = useState("");
+    const [isVatDropdownOpen, setIsVatDropdownOpen] = useState(false);
 
-    // Fetch Suppliers based on search term
+    useEffect(() => {
+        const timer = setTimeout(() => setDebouncedSupplierSearch(supplierSearch), 500);
+        return () => clearTimeout(timer);
+    }, [supplierSearch]);
+
+    useEffect(() => {
+        const timer = setTimeout(() => setDebouncedVatSearch(vatSearch), 500);
+        return () => clearTimeout(timer);
+    }, [vatSearch]);
+
     const { data: suppliersResponse, isLoading: isSuppliersLoading } = useQuery({
-        queryKey: ["suppliers-search", debouncedSearch],
-        queryFn: () => fetchSuppliers({ searchTerm: debouncedSearch, limit: 10 }),
-        enabled: true,
+        queryKey: ["suppliers-search", debouncedSupplierSearch],
+        queryFn: () => fetchSuppliers({ searchTerm: debouncedSupplierSearch, limit: 10 }),
     });
+
+    const { data: vatCodesResponse, isLoading: isVatCodesLoading } = useQuery({
+        queryKey: ["vat-codes-search", debouncedVatSearch],
+        queryFn: () => fetchVatCodes({ searchTerm: debouncedVatSearch, limit: 10 }),
+    });
+
     const suppliersList = suppliersResponse?.data || [];
+    const vatCodesList = vatCodesResponse?.data || [];
 
     const form = useForm<z.infer<typeof createVdsTdsZodSchema>>({
         resolver: zodResolver(createVdsTdsZodSchema) as any,
@@ -75,7 +94,9 @@ const VdsTdsCreateForm = () => {
             isMfgStd: false,
             isIncludedInVat: false,
             mushakNo: "",
+            mushakDate: undefined,
             invoiceNo: "",
+            invoiceDate: undefined,
             invoiceAmount: 0,
             vatRate: 0,
             taxRate: 0,
@@ -86,22 +107,23 @@ const VdsTdsCreateForm = () => {
         },
     });
 
-    // --- Auto-fill Function ---
     const handleSupplierSelect = (supplier: any) => {
-        // Set values directly to form
         form.setValue("supplierId", supplier._id, { shouldValidate: true });
         form.setValue("supplierName", supplier.companyName, { shouldValidate: true });
         form.setValue("supplierBinNumber", supplier.binNumber || "", { shouldValidate: true });
-
-        const address = supplier.address?.billing?.addressLine1 || "";
-        form.setValue("supplierAddress", address, { shouldValidate: true });
-
-        // Close dropdown and clear search visually (optional)
+        form.setValue("supplierAddress", supplier.address?.billing?.addressLine1 || "", { shouldValidate: true });
         setIsSupplierDropdownOpen(false);
-        setSearchTerm(supplier.companyName);
+        setSupplierSearch(supplier.companyName);
     };
 
-    // --- Calculations Watchers ---
+    const handleVatCodeSelect = (vatCode: any) => {
+        form.setValue("vatCodeId", vatCode._id, { shouldValidate: true });
+        form.setValue("vatServiceCode", vatCode.serviceCode, { shouldValidate: true });
+        form.setValue("vatRate", vatCode.vatRate, { shouldValidate: true });
+        setIsVatDropdownOpen(false);
+        setVatSearch(`${vatCode.serviceCode} - ${vatCode.serviceName}`);
+    };
+
     const invoiceAmount = form.watch("invoiceAmount") || 0;
     const vatRate = form.watch("vatRate") || 0;
     const taxRate = form.watch("taxRate") || 0;
@@ -159,34 +181,31 @@ const VdsTdsCreateForm = () => {
 
     return (
         <form id="vds-tds-create-form" onSubmit={form.handleSubmit(onSubmit)} className="mt-4 pb-10">
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 ">
 
                 <div className="xl:col-span-2 space-y-6">
                     <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2 p-5 border rounded-lg bg-background shadow-sm">
                         <Field className="col-span-full">
-                            <FieldLabel className="text-lg font-semibold text-primary">Supplier & Invoice Info</FieldLabel>
+                            <FieldLabel className="text-lg font-semibold text-primary">Supplier Info</FieldLabel>
                             <Separator className="my-2" />
                         </Field>
 
-                        {/* 💡 Custom Searchable Dropdown for Supplier */}
-                        <div className="col-span-full relative">
-                            <FieldLabel>Search Supplier Database</FieldLabel>
+                        <div className="col-span-full relative flex flex-col gap-2">
+                            <FieldLabel>Search Supplier <span className="text-destructive">*</span></FieldLabel>
                             <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1">
                                 <InputGroupInput
                                     placeholder="Type name, phone or BIN to search..."
-                                    value={searchTerm}
+                                    value={supplierSearch}
                                     onChange={(e) => {
-                                        setSearchTerm(e.target.value);
+                                        setSupplierSearch(e.target.value);
                                         setIsSupplierDropdownOpen(true);
                                     }}
                                     onFocus={() => setIsSupplierDropdownOpen(true)}
-                                    // Delay blur to allow click event on dropdown items
                                     onBlur={() => setTimeout(() => setIsSupplierDropdownOpen(false), 200)}
                                 />
                                 <InputGroupAddon><Search className="size-4 text-muted-foreground" /></InputGroupAddon>
                             </InputGroup>
 
-                            {/* Dropdown List */}
                             {isSupplierDropdownOpen && (
                                 <div className="absolute z-50 w-full mt-1 bg-background border rounded-md shadow-lg max-h-60 overflow-y-auto">
                                     {isSuppliersLoading ? (
@@ -197,7 +216,7 @@ const VdsTdsCreateForm = () => {
                                         suppliersList.map((sup: any) => (
                                             <div
                                                 key={sup._id}
-                                                className="p-3 hover:bg-muted cursor-pointer border-b last:border-0 transition-colors"
+                                                className="p-3 hover:bg-muted cursor-pointer border-b last:border-0"
                                                 onClick={() => handleSupplierSelect(sup)}
                                             >
                                                 <div className="font-semibold text-sm">{sup.companyName}</div>
@@ -213,17 +232,17 @@ const VdsTdsCreateForm = () => {
                             )}
                         </div>
 
-                        {/* Hidden Supplier ID Field for Zod Validation */}
                         <input type="hidden" {...form.register("supplierId")} />
+                        <input type="hidden" {...form.register("vatCodeId")} />
 
                         <Controller
                             name="supplierName"
                             control={form.control}
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor="supplierName">Supplier Name (Editable) <span className="text-destructive">*</span></FieldLabel>
+                                    <FieldLabel htmlFor="supplierName">Supplier Name <span className="text-destructive">*</span></FieldLabel>
                                     <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1 bg-muted/20">
-                                        <InputGroupInput id="supplierName" placeholder="Auto-filled from search" {...field} />
+                                        <InputGroupInput id="supplierName" placeholder="Auto-filled" {...field} />
                                     </InputGroup>
                                     {fieldState.error && <p className="text-xs text-destructive mt-1">{fieldState.error.message}</p>}
                                 </Field>
@@ -235,9 +254,9 @@ const VdsTdsCreateForm = () => {
                             control={form.control}
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor="supplierBinNumber">BIN Number (Editable)</FieldLabel>
+                                    <FieldLabel htmlFor="supplierBinNumber">BIN Number</FieldLabel>
                                     <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1 bg-muted/20">
-                                        <InputGroupInput id="supplierBinNumber" placeholder="Auto-filled from search" {...field} />
+                                        <InputGroupInput id="supplierBinNumber" placeholder="Auto-filled" {...field} />
                                     </InputGroup>
                                 </Field>
                             )}
@@ -248,15 +267,20 @@ const VdsTdsCreateForm = () => {
                             control={form.control}
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid} className="col-span-full">
-                                    <FieldLabel htmlFor="supplierAddress">Supplier Address (Editable)</FieldLabel>
+                                    <FieldLabel htmlFor="supplierAddress">Supplier Address</FieldLabel>
                                     <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1 bg-muted/20">
-                                        <InputGroupInput id="supplierAddress" placeholder="Auto-filled from search" {...field} />
+                                        <InputGroupInput id="supplierAddress" placeholder="Auto-filled" {...field} />
                                     </InputGroup>
                                 </Field>
                             )}
                         />
+                    </FieldGroup>
 
-                        <Separator className="col-span-full my-2 opacity-50" />
+                    <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2 p-5 border rounded-lg bg-background shadow-sm">
+                        <Field className="col-span-full">
+                            <FieldLabel className="text-lg font-semibold text-primary">Invoice Details</FieldLabel>
+                            <Separator className="my-2" />
+                        </Field>
 
                         <Controller
                             name="invoiceNo"
@@ -268,6 +292,38 @@ const VdsTdsCreateForm = () => {
                                         <InputGroupInput id="invoiceNo" placeholder="Invoice No" {...field} />
                                         <InputGroupAddon><FileText className="size-4" /></InputGroupAddon>
                                     </InputGroup>
+                                    {fieldState.error && <p className="text-xs text-destructive mt-1">{fieldState.error.message}</p>}
+                                </Field>
+                            )}
+                        />
+
+                        {/* 💡 Shadcn Popover DatePicker for Invoice Date */}
+                        <Controller
+                            name="invoiceDate"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                                <Field data-invalid={fieldState.invalid} className="flex flex-col">
+                                    <FieldLabel>Invoice Date <span className="text-destructive">*</span></FieldLabel>
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                            <Button
+                                                variant="outline"
+                                                data-empty={!field.value}
+                                                className={`w-full justify-start text-left font-normal data-[empty=true]:text-muted-foreground ${fieldState.invalid ? 'border-destructive ring-destructive focus-visible:ring-destructive' : ''}`}
+                                            >
+                                                <CalendarIcon className="h-4 w-4" />
+                                                {field.value ? format(new Date(field.value), "PPP") : <span>Pick a date</span>}
+                                            </Button>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-0" align="start">
+                                            <Calendar
+                                                mode="single"
+                                                selected={field.value ? new Date(field.value) : undefined}
+                                                onSelect={field.onChange}
+                                            // initialFocus
+                                            />
+                                        </PopoverContent>
+                                    </Popover>
                                     {fieldState.error && <p className="text-xs text-destructive mt-1">{fieldState.error.message}</p>}
                                 </Field>
                             )}
@@ -286,16 +342,85 @@ const VdsTdsCreateForm = () => {
                             )}
                         />
 
+                        {/* 💡 Shadcn Popover DatePicker for Mushak Date */}
+                        <Controller
+                            name="mushakDate"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                                <Field data-invalid={fieldState.invalid} className="flex flex-col">
+                                    <FieldLabel>Mushak Date</FieldLabel>
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                            <Button
+                                                variant="outline"
+                                                data-empty={!field.value}
+                                                className="w-full justify-start text-left font-normal data-[empty=true]:text-muted-foreground"
+                                            >
+                                                <CalendarIcon className="h-4 w-4" />
+                                                {field.value ? format(new Date(field.value), "PPP") : <span>Pick a date</span>}
+                                            </Button>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-0" align="start">
+                                            <Calendar
+                                                mode="single"
+                                                selected={field.value ? new Date(field.value) : undefined}
+                                                onSelect={field.onChange}
+                                            // initialFocus
+                                            />
+                                        </PopoverContent>
+                                    </Popover>
+                                </Field>
+                            )}
+                        />
+
+                        <div className="relative flex flex-col gap-2">
+                            <FieldLabel>Search VAT Service Code <span className="text-destructive">*</span></FieldLabel>
+                            <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1">
+                                <InputGroupInput
+                                    placeholder="Type VAT Code (e.g., S074.00) or Service Name..."
+                                    value={vatSearch}
+                                    onChange={(e) => {
+                                        setVatSearch(e.target.value);
+                                        setIsVatDropdownOpen(true);
+                                    }}
+                                    onFocus={() => setIsVatDropdownOpen(true)}
+                                    onBlur={() => setTimeout(() => setIsVatDropdownOpen(false), 200)}
+                                />
+                                <InputGroupAddon><Search className="size-4 text-muted-foreground" /></InputGroupAddon>
+                            </InputGroup>
+
+                            {isVatDropdownOpen && (
+                                <div className="absolute z-50 w-full mt-1 bg-background border rounded-md shadow-lg max-h-60 overflow-y-auto">
+                                    {isVatCodesLoading ? (
+                                        <div className="p-3 text-sm text-muted-foreground flex items-center">
+                                            <Loader className="size-4 animate-spin mr-2" /> Searching...
+                                        </div>
+                                    ) : vatCodesList.length > 0 ? (
+                                        vatCodesList.map((code: any) => (
+                                            <div
+                                                key={code._id}
+                                                className="p-3 hover:bg-muted cursor-pointer border-b last:border-0"
+                                                onClick={() => handleVatCodeSelect(code)}
+                                            >
+                                                <div className="font-semibold text-sm text-primary">{code.serviceCode}</div>
+                                                <div className="text-xs text-muted-foreground mt-0.5">
+                                                    {code.serviceName} | <span className="font-medium text-foreground">Rate: {code.vatRate}%</span>
+                                                </div>
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <div className="p-3 text-sm text-muted-foreground">No VAT Code found.</div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+
                         <Controller
                             name="vatServiceCode"
                             control={form.control}
                             render={({ field, fieldState }) => (
-                                <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor="vatServiceCode">Service Code <span className="text-destructive">*</span></FieldLabel>
-                                    <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                                        <InputGroupInput id="vatServiceCode" placeholder="e.g. S074.00" {...field} />
-                                    </InputGroup>
-                                    {fieldState.error && <p className="text-xs text-destructive mt-1">{fieldState.error.message}</p>}
+                                <Field data-invalid={fieldState.invalid} className="hidden">
+                                    <InputGroupInput id="vatServiceCode" {...field} />
                                 </Field>
                             )}
                         />
@@ -304,8 +429,8 @@ const VdsTdsCreateForm = () => {
                             name="supplyType"
                             control={form.control}
                             render={({ field, fieldState }) => (
-                                <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor="supplyType">Supply Type</FieldLabel>
+                                <Field data-invalid={fieldState.invalid} className="">
+                                    <FieldLabel htmlFor="supplyType">Supply Type <span className="text-destructive">*</span></FieldLabel>
                                     <Select onValueChange={field.onChange} value={field.value}>
                                         <SelectTrigger id="supplyType">
                                             <SelectValue placeholder="Select type" />
@@ -331,7 +456,7 @@ const VdsTdsCreateForm = () => {
                             control={form.control}
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor="isMfgStd">Manufacturer / Standard?</FieldLabel>
+                                    <FieldLabel htmlFor="isMfgStd">Manufacturer / Standard? <span className="text-destructive">*</span></FieldLabel>
                                     <Select onValueChange={(val) => field.onChange(val === "true")} value={field.value ? "true" : "false"}>
                                         <SelectTrigger id="isMfgStd">
                                             <SelectValue placeholder="Select" />
@@ -350,7 +475,7 @@ const VdsTdsCreateForm = () => {
                             control={form.control}
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor="isIncludedInVat">VAT Term (Inclusive?)</FieldLabel>
+                                    <FieldLabel htmlFor="isIncludedInVat">VAT Term (Inclusive?) <span className="text-destructive">*</span></FieldLabel>
                                     <Select onValueChange={(val) => field.onChange(val === "true")} value={field.value ? "true" : "false"}>
                                         <SelectTrigger id="isIncludedInVat">
                                             <SelectValue placeholder="Select" />
@@ -369,8 +494,8 @@ const VdsTdsCreateForm = () => {
                             control={form.control}
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor="vatRate">VAT Rate <span className="text-destructive">*</span></FieldLabel>
-                                    <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
+                                    <FieldLabel htmlFor="vatRate">VAT Rate (Auto-filled) <span className="text-destructive">*</span></FieldLabel>
+                                    <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1 bg-muted/20">
                                         <InputGroupInput type="number" placeholder="0" {...field} onChange={(e) => field.onChange(Number(e.target.value))} />
                                         <InputGroupAddon><Percent className="size-4" /></InputGroupAddon>
                                     </InputGroup>
@@ -384,7 +509,7 @@ const VdsTdsCreateForm = () => {
                             control={form.control}
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor="taxRate">Tax Rate <span className="text-destructive">*</span></FieldLabel>
+                                    <FieldLabel htmlFor="taxRate">Tax Rate (TDS) <span className="text-destructive">*</span></FieldLabel>
                                     <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
                                         <InputGroupInput type="number" placeholder="0" {...field} onChange={(e) => field.onChange(Number(e.target.value))} />
                                         <InputGroupAddon><Percent className="size-4" /></InputGroupAddon>
@@ -411,7 +536,7 @@ const VdsTdsCreateForm = () => {
                     </FieldGroup>
                 </div>
 
-                <div className="xl:col-span-1">
+                <div className="xl:col-span-1 relative">
                     <div className="sticky top-6 p-6 border-2 border-primary/20 rounded-xl bg-primary/5 shadow-md flex flex-col gap-4">
                         <div className="flex items-center gap-2 text-primary pb-2 border-b border-primary/20">
                             <Calculator className="size-5" />
