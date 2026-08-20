@@ -38,7 +38,7 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"></div>
         </div>
 
-        <Card className="w-full max-w-full overflow-hidden shadow-md pt-0">
+        <Card className="w-full max-w-full overflow-visible shadow-md pt-0">
           <CardHeader className="border-b p-4  bg-primary/5">
             <div className="text-xl font-semibold tracking-tight md:text-2xl">
               User

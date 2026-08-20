@@ -7,7 +7,6 @@ const VdsTdsSchema: Schema<IVdsTds> = new Schema(
       type: Schema.Types.ObjectId,
       ref: "Supplier",
       required: true,
-      index: true,
     },
     vatCodeId: {
       type: Schema.Types.ObjectId,
@@ -111,7 +110,6 @@ const VdsTdsSchema: Schema<IVdsTds> = new Schema(
   },
 );
 
-VdsTdsSchema.index({ supplierId: 1, vatCodeId: 1 }, { unique: true });
 VdsTdsSchema.index({ isDeleted: 1, status: 1 });
 
 VdsTdsSchema.pre(/^find/, function (this: Query<IVdsTds, IVdsTds>) {

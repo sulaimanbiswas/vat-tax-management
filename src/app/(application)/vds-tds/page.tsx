@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { PERMISSIONS } from "@/constants/permission";
 import { Home, Plus, Truck } from "lucide-react";
 import Link from "next/link";
+import VdsTdsTable from "./components/vat-codes-table";
 
 const Page = () => {
   return (
@@ -50,7 +51,7 @@ const Page = () => {
             </Protect>
           </div>
         </div>
-        {/* <VDS/TDSsTable /> */}
+        <VdsTdsTable />
       </div>
     </PermissionGuard>
   );
