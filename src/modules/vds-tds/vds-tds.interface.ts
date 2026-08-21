@@ -101,4 +101,6 @@ export interface IVdsTdsFilters {
   vatCodeId?: string;
   supplyType?: "goods" | "services";
   status?: "draft" | "finalized" | "cancelled";
+  startDate?: Date;
+  endDate?: Date;
 }

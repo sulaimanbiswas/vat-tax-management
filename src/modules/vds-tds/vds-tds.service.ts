@@ -86,7 +86,7 @@ const getAllVdsTds = async (
   filter?: IVdsTdsFilters,
   pagination?: IPaginationOptions,
 ): Promise<IGenericResponse<IVdsTds[]>> => {
-  const { searchTerm, ...filters } = filter || {};
+  const { searchTerm, startDate, endDate, ...filters } = filter || {};
   const { page, skip, limit, sortBy, sortOrder } = calculatePagination(
     pagination || {},
   );
@@ -108,6 +108,15 @@ const getAllVdsTds = async (
       $and: Object.entries(filters).map(([field, value]) => ({
         [field]: value,
       })),
+    });
+  }
+
+  if (startDate && endDate) {
+    andConditions.push({
+      $and: [
+        { invoiceDate: { $gte: new Date(startDate) } },
+        { invoiceDate: { $lte: new Date(endDate) } },
+      ],
     });
   }
 
@@ -257,7 +266,7 @@ const softDelete = async (
 
   const result = await VdsTds.findByIdAndUpdate(
     id,
-    { isDeleted: true, deletedBy: currentUserId, status: "cancelled" },
+    { isDeleted: true, deletedBy: currentUserId, updatedBy: currentUserId },
     { returnDocument: "after", runValidators: true },
   )
     .populate(vdsTdsDefaultPopulateFields)
@@ -277,12 +286,18 @@ const restoreVdsTds = async (
   currentUserId: string,
   hasReadAllPermission: boolean,
 ): Promise<IGenericResponse<IVdsTds>> => {
-  const existingVdsTds = await VdsTds.findById(id).setOptions({
-    skipIsDeleted: true,
-  });
+  const existingVdsTds = await VdsTds.findById(id)
+    .select("+isDeleted")
+    .setOptions({
+      skipIsDeleted: true,
+    });
 
   if (!existingVdsTds) {
-    throw new ApiError(404, "VdsTds not found");
+    throw new ApiError(404, "VDS/TDS Assessment not found");
+  }
+
+  if (!existingVdsTds.isDeleted) {
+    throw new ApiError(400, "Only deleted VDS/TDS records can be restored");
   }
 
   if (!hasReadAllPermission) {
@@ -297,7 +312,7 @@ const restoreVdsTds = async (
 
   const result = await VdsTds.findByIdAndUpdate(
     id,
-    { isDeleted: false, updatedBy: currentUserId, status: "draft" },
+    { isDeleted: false, updatedBy: currentUserId },
     { returnDocument: "after", runValidators: true },
   )
     .populate(vdsTdsDefaultPopulateFields)
@@ -381,12 +396,21 @@ const deleteVdsTds = async (
   currentUserId: string,
   hasReadAllPermission: boolean,
 ): Promise<IGenericResponse<IVdsTds>> => {
-  const existingVdsTds = await VdsTds.findById(id).setOptions({
-    skipIsDeleted: true,
-  });
+  const existingVdsTds = await VdsTds.findById(id)
+    .select("+isDeleted")
+    .setOptions({
+      skipIsDeleted: true,
+    });
 
   if (!existingVdsTds) {
-    throw new ApiError(404, "VdsTds not found");
+    throw new ApiError(404, "VDS/TDS Assessment not found");
+  }
+
+  if (!existingVdsTds.isDeleted) {
+    throw new ApiError(
+      400,
+      "Move the VDS/TDS record to trash before permanently deleting it",
+    );
   }
 
   if (!hasReadAllPermission) {
