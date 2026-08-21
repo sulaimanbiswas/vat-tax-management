@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { PERMISSIONS } from "@/constants/permission";
 import { Home, Plus, Truck } from "lucide-react";
 import Link from "next/link";
-import VdsTdsTable from "./components/vat-codes-table";
+import VdsTdsTable from "./components/vds-tds-table";
 
 const Page = () => {
   return (

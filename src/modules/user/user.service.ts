@@ -81,7 +81,16 @@ const getAllUsers = async (
     throw new ApiError(404, "Failed to retrieve users");
   }
 
-  const total = await User.countDocuments(whereConditions);
+  const total = await User.countDocuments({
+    $and: [
+      whereConditions,
+      {
+        isDeleted: {
+          $ne: true,
+        },
+      },
+    ],
+  });
 
   return {
     meta: {

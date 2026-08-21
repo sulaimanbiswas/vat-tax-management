@@ -84,7 +84,16 @@ const getAllSuppliers = async (
     throw new ApiError(404, "Failed to retrieve suppliers");
   }
 
-  const total = await Supplier.countDocuments(whereConditions);
+  const total = await Supplier.countDocuments({
+    $and: [
+      whereConditions,
+      {
+        isDeleted: {
+          $ne: true,
+        },
+      },
+    ],
+  });
 
   return {
     meta: {

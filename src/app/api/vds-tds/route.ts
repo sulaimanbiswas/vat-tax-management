@@ -55,9 +55,7 @@ export const GET = catchAsync(async (request: NextRequest) => {
     false,
   );
 
-  if (!hasReadAllPermission) {
-    filters.createdBy = currentUserId;
-  }
+  if (!hasReadAllPermission) filters.createdBy = currentUserId;
 
   const result = await vdsTdsServices.getAllVdsTds(filters, paginationOptions);
 

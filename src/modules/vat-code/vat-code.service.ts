@@ -84,7 +84,16 @@ const getAllVatCodes = async (
     throw new ApiError(404, "Failed to retrieve vatCodes");
   }
 
-  const total = await VatCode.countDocuments(whereConditions);
+  const total = await VatCode.countDocuments({
+    $and: [
+      whereConditions,
+      {
+        isDeleted: {
+          $ne: true,
+        },
+      },
+    ],
+  });
 
   return {
     meta: {

@@ -74,7 +74,16 @@ const getAllRoles = async (
     throw new ApiError(404, "Failed to retrieve roles");
   }
 
-  const total = await Role.countDocuments(whereConditions);
+  const total = await Role.countDocuments({
+    $and: [
+      whereConditions,
+      {
+        isDeleted: {
+          $ne: true,
+        },
+      },
+    ],
+  });
 
   return {
     meta: {

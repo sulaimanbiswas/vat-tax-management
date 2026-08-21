@@ -78,7 +78,16 @@ const getAllActivityLogs = async (
     throw new ApiError(404, "Failed to retrieve activityLogs");
   }
 
-  const total = await ActivityLog.countDocuments(whereConditions);
+  const total = await ActivityLog.countDocuments({
+    $and: [
+      whereConditions,
+      {
+        isDeleted: {
+          $ne: true,
+        },
+      },
+    ],
+  });
 
   return {
     meta: {

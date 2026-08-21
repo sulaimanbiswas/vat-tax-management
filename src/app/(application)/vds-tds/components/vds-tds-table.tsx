@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   fetchVdsTds,
@@ -71,6 +71,8 @@ import { useRouter } from "nextjs-toploader/app";
 import { PERMISSIONS } from "@/constants/permission";
 import { usePermission } from "@/hooks/use-permission";
 import { format } from "date-fns";
+import VdsTdsFilter from "./vds-tds-filter";
+import { DateRange } from "react-day-picker";
 
 type ActionType = "delete" | null;
 
@@ -78,11 +80,25 @@ const VdsTdsTable = () => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [searchTerm, setSearchTerm] = useState("");
-  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const router = useRouter();
+  const [date, setDate] = useState<DateRange | undefined>();
+  const [supplierId, setSupplierId] = useState<string | null>(null);
+  const [vatCodeId, setVatCodeId] = useState<string | null>(null);
+  const [supplyType, setSupplyType] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
 
   const { hasPermission } = usePermission();
   const queryClient = useQueryClient();
+
+  const canUpdateVdsTds = hasPermission([PERMISSIONS.UPDATE_VDS_TDS]);
+  const canDeleteVdsTds = hasPermission([PERMISSIONS.SOFT_DELETE_VDS_TDS]);
+  const canCreateVdsTds = hasPermission([PERMISSIONS.CREATE_VDS_TDS]);
+  const canManageVdsTds = canUpdateVdsTds || canDeleteVdsTds;
+  const tableColumnCount = canManageVdsTds ? 8 : 7;
+
+  const hasActiveFilters = Boolean(
+    date?.from || supplierId || vatCodeId || supplyType || status,
+  );
 
   const [dialogConfig, setDialogConfig] = useState<{
     isOpen: boolean;
@@ -94,14 +110,9 @@ const VdsTdsTable = () => {
     recordId: null,
   });
 
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearchTerm(searchTerm), 500);
-    return () => clearTimeout(timer);
-  }, [searchTerm]);
-
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["vds-tds", page, limit, debouncedSearchTerm],
-    queryFn: () => fetchVdsTds({ page, limit, searchTerm: debouncedSearchTerm }),
+    queryKey: ["vds-tds", page, limit, searchTerm, date, supplierId, vatCodeId, supplyType, status],
+    queryFn: () => fetchVdsTds({ page, limit, searchTerm, date, supplierId, vatCodeId, supplyType, status }),
   });
 
   const vdsTdsList = data?.data || [];
@@ -117,9 +128,15 @@ const VdsTdsTable = () => {
       });
       queryClient.invalidateQueries({ queryKey: ["vds-tds"] });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
+      const apiError = error as {
+        response?: { data?: { message?: string } };
+      };
+
       toast.error("Failed to delete record", {
-        description: error.response?.data?.message,
+        description:
+          apiError.response?.data?.message ||
+          "Something went wrong while deleting the record.",
       });
     },
   });
@@ -133,6 +150,7 @@ const VdsTdsTable = () => {
 
     if (action === "delete") {
       softDeleteMutation.mutate(recordId);
+      closeDialog();
     }
   };
 
@@ -151,6 +169,41 @@ const VdsTdsTable = () => {
   };
 
   const dialogContent = getDialogContent();
+
+  const handleClearFilters = () => {
+    setDate(undefined);
+    setSupplierId(null);
+    setVatCodeId(null);
+    setSupplyType(null);
+    setStatus(null);
+    setSearchTerm("");
+    setPage(1);
+  };
+
+  const handleDateChange = (value: DateRange | undefined) => {
+    setDate(value);
+    setPage(1);
+  };
+
+  const handleSupplierChange = (value: string | null) => {
+    setSupplierId(value);
+    setPage(1);
+  };
+
+  const handleVatCodeChange = (value: string | null) => {
+    setVatCodeId(value);
+    setPage(1);
+  };
+
+  const handleSupplyTypeChange = (value: string | null) => {
+    setSupplyType(value);
+    setPage(1);
+  };
+
+  const handleStatusChange = (value: string | null) => {
+    setStatus(value);
+    setPage(1);
+  };
 
   const renderSkeletons = () => {
     return Array.from({ length: 5 }).map((_, index) => (
@@ -179,15 +232,30 @@ const VdsTdsTable = () => {
         <TableCell className="text-center">
           <Skeleton className="mx-auto h-6 w-16 rounded-full" />
         </TableCell>
-        <TableCell className="text-right">
-          <Skeleton className="ml-auto h-8 w-8 rounded-md" />
-        </TableCell>
+        {canManageVdsTds && (
+          <TableCell className="text-right">
+            <Skeleton className="ml-auto h-8 w-8 rounded-md" />
+          </TableCell>
+        )}
       </TableRow>
     ));
   };
 
   return (
     <>
+      <VdsTdsFilter
+        date={date}
+        setDate={handleDateChange}
+        supplierId={supplierId}
+        setSupplierId={handleSupplierChange}
+        vatCodeId={vatCodeId}
+        setVatCodeId={handleVatCodeChange}
+        supplyType={supplyType}
+        setSupplyType={handleSupplyTypeChange}
+        status={status}
+        setStatus={handleStatusChange}
+        onClearFilters={handleClearFilters}
+      />
       <Card className="w-full max-w-full overflow-hidden shadow-md pt-0">
         <CardHeader className="flex items-start justify-between gap-4 border-b p-4 md:items-center bg-primary/5">
           <div className="text-muted-foreground flex items-center gap-2 text-sm">
@@ -241,14 +309,9 @@ const VdsTdsTable = () => {
                   <TableHead>Deductions (VDS & TDS)</TableHead>
                   <TableHead>Net Payable</TableHead>
                   <TableHead className="text-center ">Status</TableHead>
-                  {hasPermission([
-                    PERMISSIONS.UPDATE_VAT_CODE,
-                    PERMISSIONS.SOFT_DELETE_VAT_CODE,
-                  ]) && (
-                      <TableHead className="text-right ">
-                        Action
-                      </TableHead>
-                    )}
+                  {canManageVdsTds && (
+                    <TableHead className="text-right">Action</TableHead>
+                  )}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -256,7 +319,7 @@ const VdsTdsTable = () => {
                   renderSkeletons()
                 ) : isError ? (
                   <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={8}>
+                    <TableCell colSpan={tableColumnCount}>
                       <Empty>
                         <EmptyHeader>
                           <EmptyMedia
@@ -282,7 +345,7 @@ const VdsTdsTable = () => {
                 ) : vdsTdsList && vdsTdsList.length > 0 ? (
                   vdsTdsList.map((item, index) => (
                     <TableRow
-                      key={index}
+                      key={(item as any)._id}
                       className="hover:bg-muted/30 group even:bg-muted/10 transition-colors odd:bg-transparent"
                     >
                       <TableCell className="text-muted-foreground">
@@ -308,24 +371,24 @@ const VdsTdsTable = () => {
                       </TableCell>
 
                       <TableCell>
-                        <div>৳ {Number(item.invoiceAmount || item.invoiceAmount).toFixed(2)}</div>
+                        <div>৳ {Number(item.invoiceAmount ?? 0).toFixed(2)}</div>
                         <div className="text-xs text-muted-foreground mt-0.5">
-                          {item.isIncludedInVat || item.isIncludedInVat ? "Inclusive VAT" : "Exclusive VAT"}
+                          {item.isIncludedInVat ? "Inclusive VAT" : "Exclusive VAT"}
                         </div>
                       </TableCell>
 
                       <TableCell>
                         <div className="text-sm ">
-                          VDS: ৳ {Number(item.vdsAmount).toFixed(2)}
+                          VDS: ৳ {Number(item.vdsAmount ?? 0).toFixed(2)}
                         </div>
                         <div className="text-sm ">
-                          TDS: ৳ {Number(item.tdsAmount).toFixed(2)}
+                          TDS: ৳ {Number(item.tdsAmount ?? 0).toFixed(2)}
                         </div>
                       </TableCell>
 
                       <TableCell>
                         <div>
-                          ৳ {Number(item.netPayableAmount || item.netPayableAmount).toFixed(2)}
+                          ৳ {Number(item.netPayableAmount ?? 0).toFixed(2)}
                         </div>
                       </TableCell>
 
@@ -343,72 +406,63 @@ const VdsTdsTable = () => {
                         </Badge>
                       </TableCell>
 
-                      <TableCell className="text-right">
-                        {hasPermission([
-                          PERMISSIONS.UPDATE_VAT_CODE,
-                          PERMISSIONS.SOFT_DELETE_VAT_CODE,
-                        ]) && (
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button size="icon-sm" variant="outline">
-                                  <EllipsisVertical className="size-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent
-                                className="bg-background"
-                                align="end"
-                              >
-                                <DropdownMenuGroup>
-                                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                  {hasPermission([
-                                    PERMISSIONS.UPDATE_VAT_CODE,
-                                  ]) && (
-                                      <DropdownMenuItem
-                                        className="cursor-pointer"
-                                        onClick={() =>
-                                          router.push(
-                                            `/vds-tds/edit/${item._id}`,
-                                          )
-                                        }
-                                      >
-                                        <Edit className="size-4 mr-2" />
-                                        Edit Record
-                                      </DropdownMenuItem>
-                                    )}
-                                </DropdownMenuGroup>
+                      {canManageVdsTds && (
+                        <TableCell className="text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button size="icon-sm" variant="outline">
+                                <EllipsisVertical className="size-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              className="bg-background"
+                              align="end"
+                            >
+                              <DropdownMenuGroup>
+                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                {canUpdateVdsTds && (
+                                  <DropdownMenuItem
+                                    className="cursor-pointer"
+                                    onClick={() =>
+                                      router.push(`/vds-tds/edit/${item._id}`)
+                                    }
+                                  >
+                                    <Edit className="size-4" />
+                                    Edit Record
+                                  </DropdownMenuItem>
+                                )}
+                              </DropdownMenuGroup>
 
-                                {hasPermission([
-                                  PERMISSIONS.SOFT_DELETE_VAT_CODE,
-                                ]) && (
-                                    <>
-                                      <DropdownMenuSeparator />
-                                      <DropdownMenuGroup>
-                                        <DropdownMenuItem
-                                          className="cursor-pointer"
-                                          variant="destructive"
-                                          onClick={() =>
-                                            setDialogConfig({
-                                              isOpen: true,
-                                              action: "delete",
-                                              recordId: (item as any)._id,
-                                            })
-                                          }
-                                        >
-                                          <Trash2 className="size-4 mr-2" />
-                                          Delete
-                                        </DropdownMenuItem>
-                                      </DropdownMenuGroup>
-                                    </>
-                                  )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          )}
-                      </TableCell>
+                              {canDeleteVdsTds && (
+                                <>
+                                  {canUpdateVdsTds && <DropdownMenuSeparator />}
+                                  <DropdownMenuGroup>
+                                    <DropdownMenuItem
+                                      className="cursor-pointer"
+                                      variant="destructive"
+                                      onClick={() =>
+                                        setDialogConfig({
+                                          isOpen: true,
+                                          action: "delete",
+                                          recordId: (item as any)._id,
+                                        })
+                                      }
+                                    >
+                                      <Trash2 className="size-4" />
+                                      Delete
+                                    </DropdownMenuItem>
+                                  </DropdownMenuGroup>
+                                </>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      )}
                     </TableRow>
                   ))
                 ) : (
                   <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={8} className="h-96">
+                    <TableCell colSpan={tableColumnCount} className="h-96">
                       <Empty>
                         <EmptyHeader>
                           <EmptyMedia variant="icon">
@@ -418,14 +472,17 @@ const VdsTdsTable = () => {
                           <EmptyDescription>
                             {searchTerm
                               ? `We couldn't find any records matching "${searchTerm}".`
-                              : "You haven't added any VDS/TDS assessments yet."}
+                              : hasActiveFilters
+                                ? "No VDS/TDS records match the selected filters."
+                                : "You haven't added any VDS/TDS assessments yet."}
                           </EmptyDescription>
                         </EmptyHeader>
                         {!searchTerm &&
-                          hasPermission([PERMISSIONS.CREATE_VAT_CODE]) && (
+                          !hasActiveFilters &&
+                          canCreateVdsTds && (
                             <EmptyContent>
                               <Button onClick={() => router.push("/vds-tds/create")}>
-                                <Plus className="mr-2 size-4" /> Create Assessment
+                                <Plus className="size-4" /> Create Assessment
                               </Button>
                             </EmptyContent>
                           )}

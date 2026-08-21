@@ -78,7 +78,16 @@ const getAllLoginHistories = async (
     throw new ApiError(404, "Failed to retrieve loginHistories");
   }
 
-  const total = await LoginHistory.countDocuments(whereConditions);
+  const total = await LoginHistory.countDocuments({
+    $and: [
+      whereConditions,
+      {
+        isDeleted: {
+          $ne: true,
+        },
+      },
+    ],
+  });
 
   return {
     meta: {
