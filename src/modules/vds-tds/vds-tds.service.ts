@@ -9,6 +9,7 @@ import VdsTds from "./vds-tds.model";
 import { ApiError } from "@/errors/api-error";
 import { calculatePagination } from "@/helpers/paginationHelper";
 import {
+  mushakReportDefaultSelectFields,
   vdsTdsDefaultPopulateFields,
   vdsTdsDefaultSelectFields,
   vdsTdsSearchableFields,
@@ -443,6 +444,60 @@ const deleteVdsTds = async (
   };
 };
 
+const getMushakReport = async (
+  filter: IVdsTdsFilters & { startFrom?: string; endTo?: string },
+): Promise<IGenericResponse<IVdsTds[]>> => {
+  const { startFrom, endTo, searchTerm, ...filters } = filter || {};
+
+  const andConditions: any[] = [{ isDeleted: { $ne: true } }];
+
+  if (searchTerm) {
+    andConditions.push({
+      $or: vdsTdsSearchableFields.map((field) => ({
+        [field]: { $regex: searchTerm, $options: "i" },
+      })),
+    });
+  }
+
+  if (Object.keys(filters).length) {
+    andConditions.push({
+      $and: Object.entries(filters).map(([field, value]) => ({
+        [field]: value,
+      })),
+    });
+  }
+
+  if (startFrom && endTo) {
+    const dateCondition: { $gte?: Date; $lte?: Date } = {};
+
+    if (startFrom) {
+      dateCondition.$gte = createDateInTimezone(startFrom);
+    }
+
+    if (endTo) {
+      dateCondition.$lte = createDateInTimezone(endTo, true);
+    }
+
+    andConditions.push({ invoiceDate: dateCondition });
+  }
+
+  const whereConditions =
+    andConditions.length > 0 ? { $and: andConditions } : {};
+
+  const result = await VdsTds.find(whereConditions)
+    .select(mushakReportDefaultSelectFields.join(" "))
+    .sort({ invoiceDate: "asc" })
+    .lean();
+
+  if (!result) {
+    throw new ApiError(404, "Failed to retrieve report data");
+  }
+
+  return {
+    data: result as unknown as IVdsTds[],
+  };
+};
+
 const vdsTdsServices = {
   createVdsTds,
   getAllVdsTds,
@@ -452,6 +507,7 @@ const vdsTdsServices = {
   softDelete,
   restoreVdsTds,
   deleteVdsTds,
+  getMushakReport,
 };
 
 export default vdsTdsServices;

@@ -42,7 +42,9 @@ import {
   AlertCircle,
   Edit,
   EllipsisVertical,
+  FileText,
   Plus,
+  Printer,
   Receipt,
   Search,
   Trash2,
@@ -205,6 +207,24 @@ const VdsTdsTable = () => {
     setPage(1);
   };
 
+  const handleGenerateReport = (type: string) => {
+    if (type === "6.6" && !supplierId) {
+      toast.error("Supplier Selection Required", {
+        description: "Please select a Supplier from the filter panel to generate Mushak 6.6.",
+      });
+      return;
+    }
+
+    const queryParams = new URLSearchParams();
+    if (supplierId) queryParams.append("supplierId", supplierId);
+    if (date?.from) queryParams.append("startFrom", format(date.from, "yyyy-MM-dd"));
+    if (date?.to) queryParams.append("endTo", format(date.to, "yyyy-MM-dd"));
+    if (status) queryParams.append("status", status);
+
+    const url = `/share/mushak/${type}?${queryParams.toString()}`;
+    window.open(url, "_blank");
+  };
+
   const renderSkeletons = () => {
     return Array.from({ length: 5 }).map((_, index) => (
       <TableRow key={`skeleton-${index}`} className="hover:bg-transparent">
@@ -281,7 +301,7 @@ const VdsTdsTable = () => {
             <p>entries</p>
           </div>
 
-          <InputGroup className="bg-background has-[[data-slot=input-group-control]:focus-visible]:border-primary h-9 w-3xs has-[[data-slot=input-group-control]:focus-visible]:border-2 has-[[data-slot=input-group-control]:focus-visible]:ring-0 md:max-w-xs">
+          {/* <InputGroup className="bg-background has-[[data-slot=input-group-control]:focus-visible]:border-primary h-9 w-3xs has-[[data-slot=input-group-control]:focus-visible]:border-2 has-[[data-slot=input-group-control]:focus-visible]:ring-0 md:max-w-xs">
             <InputGroupInput
               placeholder="Search supplier or invoice..."
               className="text-sm"
@@ -294,7 +314,25 @@ const VdsTdsTable = () => {
             <InputGroupAddon className="text-muted-foreground border-l-0 bg-transparent">
               <Search className="size-4" />
             </InputGroupAddon>
-          </InputGroup>
+          </InputGroup> */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="h-9 shrink-0 bg-white">
+                <Printer className="mr-2 size-4 text-primary" /> Reports
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuLabel>Generate Mushak</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => handleGenerateReport("6.6")}
+                className="cursor-pointer"
+              >
+                <FileText className="mr-2 size-4 text-muted-foreground" />
+                Mushak 6.6
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </CardHeader>
 
         <CardContent className="p-0">

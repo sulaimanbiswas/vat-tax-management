@@ -56,6 +56,29 @@ export const fetchVdsTdsById = async (id: string) => {
   }
 };
 
+export const fetchMushakReport = async (filters: any) => {
+  const params: Record<string, string> = {};
+
+  if (filters?.supplierId) params.supplierId = filters.supplierId;
+  if (filters?.vatCodeId) params.vatCodeId = filters.vatCodeId;
+  if (filters?.supplyType) params.supplyType = filters.supplyType;
+  if (filters?.status) params.status = filters.status;
+
+  if (filters?.date?.from) {
+    params.startFrom = format(filters.date.from, "yyyy-MM-dd");
+    params.endTo = format(filters.date.to ?? filters.date.from, "yyyy-MM-dd");
+  }
+
+  try {
+    const response = await api.get<IApiResponse<IVdsTds[]>>("/vds-tds/report", {
+      params,
+    });
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const updateVdsTds = async (
   id: string,
   supplierData: IEditVdsTdsPayload,

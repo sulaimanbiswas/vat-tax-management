@@ -3,6 +3,9 @@ const ENV = {
   NODE_ENV: process.env.NODE_ENV!,
   APP_NAME: process.env.APP_NAME!,
   TIMEZONE: process.env.TIMEZONE!,
+  COMPANY_NAME: process.env.COMPANY_NAME!,
+  COMPANY_ADDRESS: process.env.COMPANY_ADDRESS!,
+  COMPANY_BIN: process.env.COMPANY_BIN!,
   // Database Configuration
   MONGODB_URI: process.env.MONGODB_URI!,
   // API Configuration

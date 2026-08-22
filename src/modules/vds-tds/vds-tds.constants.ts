@@ -43,6 +43,20 @@ export const vdsTdsDefaultSelectFields = [
   "deletedBy",
 ];
 
+export const mushakReportDefaultSelectFields = [
+  "supplierName",
+  "supplierBinNumber",
+  "invoiceNo",
+  "invoiceDate",
+  "invoiceAmount",
+  "vatRate",
+  "vdsAmount",
+  "tdsAmount",
+  "netPayableAmount",
+  "isIncludedInVat",
+  "isMfgStd",
+];
+
 export const vdsTdsDefaultPopulateFields = [
   {
     path: "supplierId",
