@@ -13,8 +13,8 @@ export const vdsTdsFilterableFields = [
   "vatCodeId",
   "supplyType",
   "status",
-  "startDate",
-  "endDate",
+  "startFrom",
+  "endTo",
 ];
 
 export const vdsTdsDefaultSelectFields = [

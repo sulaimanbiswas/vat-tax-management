@@ -14,6 +14,7 @@ import {
   vdsTdsSearchableFields,
 } from "./vds-tds.constants";
 import { SortOrder } from "mongoose";
+import { createDateInTimezone } from "@/helpers/date-time";
 
 const calculateVdsTds = (
   payload: ICreateVdsTdsPayload | IEditVdsTdsPayload,
@@ -86,7 +87,7 @@ const getAllVdsTds = async (
   filter?: IVdsTdsFilters,
   pagination?: IPaginationOptions,
 ): Promise<IGenericResponse<IVdsTds[]>> => {
-  const { searchTerm, startDate, endDate, ...filters } = filter || {};
+  const { searchTerm, startFrom, endTo, ...filters } = filter || {};
   const { page, skip, limit, sortBy, sortOrder } = calculatePagination(
     pagination || {},
   );
@@ -111,12 +112,19 @@ const getAllVdsTds = async (
     });
   }
 
-  if (startDate && endDate) {
+  if (startFrom && endTo) {
+    const dateCondition: { $gte?: Date; $lte?: Date } = {};
+
+    if (startFrom) {
+      dateCondition.$gte = createDateInTimezone(startFrom);
+    }
+
+    if (endTo) {
+      dateCondition.$lte = createDateInTimezone(endTo, true);
+    }
+
     andConditions.push({
-      $and: [
-        { invoiceDate: { $gte: new Date(startDate) } },
-        { invoiceDate: { $lte: new Date(endDate) } },
-      ],
+      createdAt: dateCondition,
     });
   }
 

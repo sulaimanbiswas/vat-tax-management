@@ -5,6 +5,7 @@ import {
   IEditVdsTdsPayload,
   IVdsTds,
 } from "@/modules/vds-tds/vds-tds.interface";
+import { format } from "date-fns";
 
 export const createVdsTds = async (supplierData: ICreateVdsTdsPayload) => {
   try {
@@ -31,6 +32,10 @@ export const fetchVdsTds = async (filters: any) => {
   if (filters?.supplierCategory)
     params.supplierCategory = filters.supplierCategory;
   if (filters?.supplyType) params.supplyType = filters.supplyType;
+  if (filters?.date?.from) {
+    params.startFrom = format(filters.date.from, "yyyy-MM-dd");
+    params.endTo = format(filters.date.to ?? filters.date.from, "yyyy-MM-dd");
+  }
 
   try {
     const response = await api.get<IApiResponse<IVdsTds[]>>("/vds-tds", {
