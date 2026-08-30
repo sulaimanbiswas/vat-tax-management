@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/context/auth-context";
 import QueryProvider from "./query-provider";
+import { SiteSettingsProvider } from "@/context/site-settings-context";
 
 const Providers = ({ children }: { children: React.ReactNode }) => {
   return (
@@ -16,9 +17,11 @@ const Providers = ({ children }: { children: React.ReactNode }) => {
             enableSystem
             disableTransitionOnChange
           >
-            <NextTopLoader color="var(--primary)" showSpinner={false} />
-            <Toaster position="top-right" richColors closeButton />
-            {children}
+            <SiteSettingsProvider>
+              <NextTopLoader color="var(--primary)" showSpinner={false} />
+              <Toaster position="top-right" richColors closeButton />
+              {children}
+            </SiteSettingsProvider>
           </ThemeProvider>
         </TooltipProvider>
       </AuthProvider>

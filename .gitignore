@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# runtime-uploaded branding and document assets
+/uploads/*
+!/uploads/*/
+/uploads/*/*
+!/uploads/*/.gitkeep

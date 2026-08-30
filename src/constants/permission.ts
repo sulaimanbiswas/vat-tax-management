@@ -47,6 +47,19 @@ export const PERMISSIONS = {
   RESTORE_VDS_TDS: "vds_tds:restore",
   DELETE_VDS_TDS: "vds_tds:delete",
 
+  // TAX DOCUMENT PERMISSIONS
+  READ_ALL_TAX_DOCUMENT: "tax_document:read_all",
+  READ_OWN_TAX_DOCUMENT: "tax_document:read_own",
+  CREATE_TAX_DOCUMENT: "tax_document:create",
+
+  // COMPANY & COMPLIANCE SETTINGS PERMISSIONS
+  READ_COMPANY_SETTINGS: "company_settings:read",
+  UPDATE_COMPANY_SETTINGS: "company_settings:update",
+  READ_SITE_SETTINGS: "site_settings:read",
+  UPDATE_SITE_SETTINGS: "site_settings:update",
+  READ_DOCUMENT_SETTINGS: "document_settings:read",
+  UPDATE_DOCUMENT_SETTINGS: "document_settings:update",
+
   // LOGIN HISTORY PERMISSIONS
   READ_ALL_LOGIN_HISTORY: "login_history:read_all",
   READ_OWN_LOGIN_HISTORY: "login_history:read_own",

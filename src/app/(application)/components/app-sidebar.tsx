@@ -5,10 +5,13 @@ import {
   BadgePercent,
   ChevronRight,
   FileDigit,
+  FileCheck2,
   History,
   Home,
   LucideIcon,
-  Settings2,
+  Building2,
+  Palette,
+  Files,
   ShieldCog,
   Truck,
   User,
@@ -40,6 +43,7 @@ import {
 } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { useSiteSettings } from "@/context/site-settings-context";
 
 interface itemsType {
   title: string;
@@ -94,7 +98,21 @@ const itemsGroups: itemsGroupsType[] = [
         title: "VDS TDS",
         url: "/vds-tds",
         icon: BadgePercent,
-        permissions: [PERMISSIONS.READ_ALL_VDS_TDS, PERMISSIONS.READ_OWN_VDS_TDS],
+        permissions: [
+          PERMISSIONS.READ_ALL_VDS_TDS,
+          PERMISSIONS.READ_OWN_VDS_TDS,
+        ],
+      },
+      {
+        title: "Generated Documents",
+        url: "/tax-documents",
+        icon: FileCheck2,
+        permissions: [
+          PERMISSIONS.READ_ALL_TAX_DOCUMENT,
+          PERMISSIONS.READ_OWN_TAX_DOCUMENT,
+          PERMISSIONS.READ_ALL_VDS_TDS,
+          PERMISSIONS.READ_OWN_VDS_TDS,
+        ],
       },
     ],
   },
@@ -120,9 +138,36 @@ const itemsGroups: itemsGroupsType[] = [
     label: "Settings",
     items: [
       {
-        title: "Settings",
-        url: "",
-        icon: Settings2,
+        title: "Company Settings",
+        url: "/company-settings",
+        icon: Building2,
+        permissions: [
+          PERMISSIONS.READ_COMPANY_SETTINGS,
+          PERMISSIONS.UPDATE_COMPANY_SETTINGS,
+          PERMISSIONS.READ_ALL_VDS_TDS,
+        ],
+      },
+      {
+        title: "Document Settings",
+        url: "/document-settings",
+        icon: Files,
+        permissions: [
+          PERMISSIONS.READ_DOCUMENT_SETTINGS,
+          PERMISSIONS.UPDATE_DOCUMENT_SETTINGS,
+          PERMISSIONS.READ_COMPANY_SETTINGS,
+          PERMISSIONS.READ_ALL_VDS_TDS,
+        ],
+      },
+      {
+        title: "Site Settings",
+        url: "/site-settings",
+        icon: Palette,
+        permissions: [
+          PERMISSIONS.READ_SITE_SETTINGS,
+          PERMISSIONS.UPDATE_SITE_SETTINGS,
+          PERMISSIONS.READ_COMPANY_SETTINGS,
+          PERMISSIONS.READ_ALL_VDS_TDS,
+        ],
       },
     ],
   },
@@ -174,6 +219,7 @@ const getActiveTitle = (pathname: string) => {
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
   const { hasPermission } = usePermission();
+  const { settings } = useSiteSettings();
 
   const [openItem, setOpenItem] = useState<string | null>(() =>
     getActiveTitle(pathname),
@@ -223,14 +269,36 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   href="/dashboard"
                   className="flex flex-1 items-center gap-2 group-data-[collapsible=icon]:hidden"
                 >
-                  <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                    <FileDigit className="size-4" />
+                  <div className="flex aspect-square size-8 items-center justify-center overflow-hidden rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+                    {settings.branding.logoLight ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={settings.branding.logoLight}
+                        alt=""
+                        className={cn(
+                          "size-full object-contain",
+                          settings.branding.logoDark && "dark:hidden",
+                        )}
+                      />
+                    ) : (
+                      <FileDigit className="size-4" />
+                    )}
+                    {settings.branding.logoDark && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={settings.branding.logoDark}
+                        alt=""
+                        className="hidden size-full object-contain dark:block"
+                      />
+                    )}
                   </div>
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-medium">
-                      VAT Tax Management
+                      {settings.general.siteName}
                     </span>
-                    <span className="truncate text-xs">Admin Panel</span>
+                    <span className="truncate text-xs">
+                      {settings.general.tagline || "Admin Panel"}
+                    </span>
                   </div>
                 </Link>
                 <SidebarTrigger className="group-data-[collapsible=icon]:hover:bg-background p-4 group-data-[collapsible=icon]:p-2 group-data-[collapsible=icon]:m-0" />

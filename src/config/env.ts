@@ -9,7 +9,9 @@ const ENV = {
   // Database Configuration
   MONGODB_URI: process.env.MONGODB_URI!,
   // API Configuration
+  APP_URL: process.env.APP_URL!,
   API_BASE_URL: process.env.API_BASE_URL!,
+  CHROME_EXECUTABLE_PATH: process.env.CHROME_EXECUTABLE_PATH!,
   // Authentication Configuration
   BCRYPT_SALT_ROUNDS: process.env.BCRYPT_SALT_ROUNDS!,
   // JWT Configuration

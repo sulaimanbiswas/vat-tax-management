@@ -12,6 +12,11 @@ const authRoutes = [
   "/api/user",
   "/api/vat-code",
   "/api/vds-tds",
+  "/api/tax-document",
+  "/api/company-settings",
+  "/api/site-settings",
+  "/api/document-settings",
+  "/api/asset-upload",
 ];
 
 export default async function proxy(request: NextRequest) {

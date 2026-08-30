@@ -1,0 +1,636 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  BadgeCheck,
+  CheckCircle2,
+  FileCheck2,
+  FileImage,
+  Files,
+  ImageIcon,
+  Landmark,
+  Loader2,
+  Printer,
+  Save,
+  ShieldCheck,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  DocumentSettingsPayload,
+  documentSettingsSchema,
+} from "@/modules/document-settings/document-settings.validation";
+import {
+  fetchDocumentSettings,
+  saveDocumentSettings,
+} from "@/services/document-settings.service";
+import { DocumentAssetKind } from "@/modules/upload/upload.constants";
+import { uploadAsset } from "@/services/upload.service";
+
+const defaults: DocumentSettingsPayload = {
+  fiscal: {
+    fiscalYearStartMonth: 7,
+    timezone: "Asia/Dhaka",
+    currency: "BDT",
+    locale: "bn-BD",
+    decimalPlaces: 2,
+  },
+  numbering: {
+    mushak66Prefix: "M66",
+    mushak66NextSequence: 1,
+    sequencePadding: 6,
+    resetSequenceEachFiscalYear: true,
+  },
+  assets: {
+    governmentLogoUrl: "",
+    companyLogoUrl: "",
+    signatureUrl: "",
+    sealUrl: "",
+  },
+  printing: {
+    fontFamily: "Kalpurush",
+    paperSize: "A4",
+    orientation: "portrait",
+    marginMm: 10,
+    showCopyLabel: false,
+    footerNote: "",
+  },
+  compliance: {
+    certificateRetentionYears: 5,
+    requireBinForMushak66: true,
+    requireAuthorizedOfficer: true,
+  },
+  notifications: {
+    complianceEmail: "",
+    reminderDaysBeforeDue: 7,
+    emailOnDocumentIssue: false,
+  },
+};
+
+function InputField({ label, name, register, type = "text", required }: any) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={name}>
+        {label}
+        {required && <span className="text-destructive"> *</span>}
+      </Label>
+      <Input id={name} type={type} {...register(name)} />
+    </div>
+  );
+}
+
+function SectionCard({ icon: Icon, title, description, children }: any) {
+  return (
+    <Card className="border-border/70 shadow-sm">
+      <CardHeader className="border-b bg-muted/25">
+        <div className="flex items-start gap-3">
+          <div className="rounded-lg bg-primary/10 p-2 text-primary">
+            <Icon className="size-5" />
+          </div>
+          <div>
+            <CardTitle className="text-base">{title}</CardTitle>
+            <CardDescription className="mt-1">{description}</CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="grid gap-5 pt-6 sm:grid-cols-2 lg:grid-cols-3">
+        {children}
+      </CardContent>
+    </Card>
+  );
+}
+
+function DocumentAssetField({
+  label,
+  value,
+  hint,
+  onChange,
+  assetKind,
+  square = false,
+}: {
+  label: string;
+  value?: string;
+  hint: string;
+  onChange: (value: string) => void;
+  assetKind: DocumentAssetKind;
+  square?: boolean;
+}) {
+  const [isUploading, setIsUploading] = useState(false);
+
+  const readFile = async (file?: File) => {
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Image must be 2 MB or smaller");
+      return;
+    }
+    try {
+      setIsUploading(true);
+      const response = await uploadAsset(file, "document-assets", assetKind);
+      if (!response.data?.url) throw new Error("Upload returned no file path");
+      onChange(response.data.url);
+      toast.success("Image stored in uploads/document-assets");
+    } catch (error: any) {
+      toast.error(
+        error?.response?.data?.message || error?.message || "Upload failed",
+      );
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-3 rounded-xl border p-4">
+      <div>
+        <Label>{label}</Label>
+        <p className="mt-1 text-xs leading-4 text-muted-foreground">{hint}</p>
+      </div>
+      <div
+        className={`flex items-center justify-center overflow-hidden rounded-lg border bg-muted/30 ${
+          square ? "h-32" : "h-28"
+        }`}
+      >
+        {value ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={value}
+            alt={`${label} preview`}
+            className="max-h-full max-w-full object-contain p-2"
+          />
+        ) : (
+          <ImageIcon className="size-9 text-muted-foreground/40" />
+        )}
+      </div>
+      <Input
+        value={value || ""}
+        readOnly
+        placeholder="Uploaded file path will appear here"
+        className="bg-muted/30 text-xs"
+      />
+      <div className="flex gap-2">
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          asChild
+          disabled={isUploading}
+        >
+          <label className="cursor-pointer">
+            {isUploading ? (
+              <Loader2 className="mr-2 size-4 animate-spin" />
+            ) : (
+              <Upload className="mr-2 size-4" />
+            )}
+            {isUploading ? "Uploading..." : "Upload"}
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/x-icon"
+              className="hidden"
+              disabled={isUploading}
+              onChange={async (event) => {
+                const input = event.currentTarget;
+                await readFile(input.files?.[0]);
+                input.value = "";
+              }}
+            />
+          </label>
+        </Button>
+        {value && (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => onChange("")}
+          >
+            <Trash2 className="mr-2 size-4" /> Remove
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function DocumentSettingsForm() {
+  const queryClient = useQueryClient();
+  const form = useForm<DocumentSettingsPayload>({
+    resolver: zodResolver(documentSettingsSchema) as any,
+    defaultValues: defaults,
+  });
+  const { register, control, setValue, reset, handleSubmit, formState } = form;
+  const numbering = useWatch({ control, name: "numbering" });
+  const assets = useWatch({ control, name: "assets" });
+  const printing = useWatch({ control, name: "printing" });
+  const compliance = useWatch({ control, name: "compliance" });
+  const notifications = useWatch({ control, name: "notifications" });
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["document-settings"],
+    queryFn: fetchDocumentSettings,
+  });
+
+  useEffect(() => {
+    if (data?.data) reset(data.data);
+  }, [data, reset]);
+
+  const mutation = useMutation({
+    mutationFn: saveDocumentSettings,
+    onSuccess: (response) => {
+      toast.success(response.message || "Document settings saved successfully");
+      queryClient.invalidateQueries({ queryKey: ["document-settings"] });
+    },
+    onError: (error: any) =>
+      toast.error(
+        error?.response?.data?.message || "Failed to save document settings",
+      ),
+  });
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-96 items-center justify-center">
+        <Loader2 className="size-7 animate-spin text-primary" />
+      </div>
+    );
+  }
+  if (isError) {
+    return (
+      <Card>
+        <CardContent className="py-12 text-center text-destructive">
+          Document settings could not be loaded.
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit((values) => mutation.mutate(values))}
+      className="space-y-6 pb-12"
+    >
+      <div className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-sm md:flex-row md:items-center md:justify-between">
+        <div className="flex items-start gap-3">
+          <div className="rounded-xl bg-primary p-3 text-primary-foreground">
+            <Files className="size-6" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              Document Settings
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Statutory numbering, government assets, print policy and
+              compliance controls.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          {!formState.isDirty && (
+            <span className="flex items-center gap-1.5 text-xs text-emerald-600">
+              <CheckCircle2 className="size-4" /> All changes saved
+            </span>
+          )}
+          <Button type="submit" disabled={mutation.isPending}>
+            <Save className="mr-2 size-4" />
+            {mutation.isPending ? "Saving..." : "Save Document Settings"}
+          </Button>
+        </div>
+      </div>
+
+      {Object.keys(formState.errors).length > 0 && (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          Please review the invalid document-setting fields before saving.
+        </div>
+      )}
+
+      <Tabs defaultValue="numbering" className="space-y-5">
+        <TabsList className="h-auto w-full justify-start overflow-x-auto rounded-lg border bg-card p-1">
+          <TabsTrigger value="numbering">Fiscal & Numbering</TabsTrigger>
+          <TabsTrigger value="assets">Official Assets</TabsTrigger>
+          <TabsTrigger value="printing">Print Layout</TabsTrigger>
+          <TabsTrigger value="compliance">Compliance</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="numbering" className="space-y-5">
+          <SectionCard
+            icon={FileCheck2}
+            title="Mushak 6.6 numbering"
+            description="Atomic sequence configuration used for newly issued certificates."
+          >
+            <InputField
+              label="Certificate prefix"
+              name="numbering.mushak66Prefix"
+              register={register}
+              required
+            />
+            <InputField
+              label="Initial sequence"
+              name="numbering.mushak66NextSequence"
+              register={register}
+              type="number"
+            />
+            <InputField
+              label="Sequence padding"
+              name="numbering.sequencePadding"
+              register={register}
+              type="number"
+            />
+            <div className="flex items-center justify-between rounded-lg border p-3 sm:col-span-2">
+              <div>
+                <Label>Reset every fiscal year</Label>
+                <p className="text-xs text-muted-foreground">
+                  Maintains a separate auditable sequence per Bangladesh fiscal
+                  year.
+                </p>
+              </div>
+              <Switch
+                checked={numbering.resetSequenceEachFiscalYear}
+                onCheckedChange={(value) =>
+                  setValue("numbering.resetSequenceEachFiscalYear", value, {
+                    shouldDirty: true,
+                  })
+                }
+              />
+            </div>
+          </SectionCard>
+
+          <SectionCard
+            icon={Landmark}
+            title="Fiscal defaults"
+            description="Calendar, locale and amount defaults for statutory documents."
+          >
+            <InputField
+              label="Fiscal year starts (month)"
+              name="fiscal.fiscalYearStartMonth"
+              register={register}
+              type="number"
+            />
+            <InputField
+              label="Timezone"
+              name="fiscal.timezone"
+              register={register}
+            />
+            <InputField
+              label="Currency"
+              name="fiscal.currency"
+              register={register}
+            />
+            <InputField
+              label="Locale"
+              name="fiscal.locale"
+              register={register}
+            />
+            <InputField
+              label="Decimal places"
+              name="fiscal.decimalPlaces"
+              register={register}
+              type="number"
+            />
+          </SectionCard>
+        </TabsContent>
+
+        <TabsContent value="assets" className="space-y-5">
+          <SectionCard
+            icon={FileImage}
+            title="Official document assets"
+            description="Upload transparent, high-resolution files. Each image is snapshotted when a document is issued."
+          >
+            <DocumentAssetField
+              label="Bangladesh Government emblem"
+              assetKind="government-emblem"
+              value={assets.governmentLogoUrl}
+              hint="Used at the top-left of Mushak 6.6 and other statutory NBR forms."
+              square
+              onChange={(value) =>
+                setValue("assets.governmentLogoUrl", value, {
+                  shouldDirty: true,
+                })
+              }
+            />
+            <DocumentAssetField
+              label="Company document logo"
+              assetKind="company-logo"
+              value={assets.companyLogoUrl}
+              hint="Reserved for company-issued and future non-statutory document headers."
+              onChange={(value) =>
+                setValue("assets.companyLogoUrl", value, { shouldDirty: true })
+              }
+            />
+            <DocumentAssetField
+              label="Authorized signature"
+              assetKind="authorized-signature"
+              value={assets.signatureUrl}
+              hint="Printed above the authorized officer name in the signature area."
+              onChange={(value) =>
+                setValue("assets.signatureUrl", value, { shouldDirty: true })
+              }
+            />
+            <DocumentAssetField
+              label="Official seal"
+              assetKind="official-seal"
+              value={assets.sealUrl}
+              hint="Printed beside the signature on issued certificates."
+              square
+              onChange={(value) =>
+                setValue("assets.sealUrl", value, { shouldDirty: true })
+              }
+            />
+          </SectionCard>
+          <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+            Upload only an authorized government emblem and approved
+            signature/seal. The company logo is intentionally not placed on
+            Mushak 6.6 because it is an NBR statutory layout.
+          </div>
+        </TabsContent>
+
+        <TabsContent value="printing" className="space-y-5">
+          <SectionCard
+            icon={Printer}
+            title="Print layout"
+            description="Document typography, paper and print presentation defaults."
+          >
+            <div className="space-y-2">
+              <Label>Bangla document font</Label>
+              <Select value={printing.fontFamily} disabled>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Kalpurush">
+                    Kalpurush (self-hosted)
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Paper size</Label>
+              <Select
+                value={printing.paperSize}
+                onValueChange={(value) =>
+                  setValue("printing.paperSize", value as "A4" | "Letter", {
+                    shouldDirty: true,
+                  })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="A4">A4</SelectItem>
+                  <SelectItem value="Letter">Letter</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Orientation</Label>
+              <Select
+                value={printing.orientation}
+                onValueChange={(value) =>
+                  setValue(
+                    "printing.orientation",
+                    value as "portrait" | "landscape",
+                    { shouldDirty: true },
+                  )
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="portrait">Portrait</SelectItem>
+                  <SelectItem value="landscape">Landscape</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <InputField
+              label="Print margin (mm)"
+              name="printing.marginMm"
+              register={register}
+              type="number"
+            />
+            <div className="flex items-center justify-between rounded-lg border p-3 sm:col-span-2">
+              <div>
+                <Label>Show copy label</Label>
+                <p className="text-xs text-muted-foreground">
+                  Displays office/supplier copy information on supported forms.
+                </p>
+              </div>
+              <Switch
+                checked={printing.showCopyLabel}
+                onCheckedChange={(value) =>
+                  setValue("printing.showCopyLabel", value, {
+                    shouldDirty: true,
+                  })
+                }
+              />
+            </div>
+            <div className="space-y-2 sm:col-span-2 lg:col-span-3">
+              <Label>Statutory footer note</Label>
+              <Textarea rows={4} {...register("printing.footerNote")} />
+            </div>
+          </SectionCard>
+        </TabsContent>
+
+        <TabsContent value="compliance" className="space-y-5">
+          <SectionCard
+            icon={ShieldCheck}
+            title="Issuance controls"
+            description="Required data and statutory retention safeguards."
+          >
+            <InputField
+              label="Certificate retention (years)"
+              name="compliance.certificateRetentionYears"
+              register={register}
+              type="number"
+            />
+            <div className="flex items-center justify-between rounded-lg border p-3">
+              <div>
+                <Label>Require company BIN</Label>
+                <p className="text-xs text-muted-foreground">
+                  Blocks issuance when Company Settings has no BIN.
+                </p>
+              </div>
+              <Switch
+                checked={compliance.requireBinForMushak66}
+                onCheckedChange={(value) =>
+                  setValue("compliance.requireBinForMushak66", value, {
+                    shouldDirty: true,
+                  })
+                }
+              />
+            </div>
+            <div className="flex items-center justify-between rounded-lg border p-3">
+              <div>
+                <Label>Require authorized officer</Label>
+                <p className="text-xs text-muted-foreground">
+                  Blocks issuance if officer name/designation is incomplete.
+                </p>
+              </div>
+              <Switch
+                checked={compliance.requireAuthorizedOfficer}
+                onCheckedChange={(value) =>
+                  setValue("compliance.requireAuthorizedOfficer", value, {
+                    shouldDirty: true,
+                  })
+                }
+              />
+            </div>
+          </SectionCard>
+          <SectionCard
+            icon={BadgeCheck}
+            title="Compliance notifications"
+            description="Destination and timing for document reminders."
+          >
+            <InputField
+              label="Compliance email"
+              name="notifications.complianceEmail"
+              register={register}
+              type="email"
+            />
+            <InputField
+              label="Reminder lead time (days)"
+              name="notifications.reminderDaysBeforeDue"
+              register={register}
+              type="number"
+            />
+            <div className="flex items-center justify-between rounded-lg border p-3">
+              <div>
+                <Label>Email on issue</Label>
+                <p className="text-xs text-muted-foreground">
+                  Send a notification after a document is issued.
+                </p>
+              </div>
+              <Switch
+                checked={notifications.emailOnDocumentIssue}
+                onCheckedChange={(value) =>
+                  setValue("notifications.emailOnDocumentIssue", value, {
+                    shouldDirty: true,
+                  })
+                }
+              />
+            </div>
+          </SectionCard>
+        </TabsContent>
+      </Tabs>
+    </form>
+  );
+}

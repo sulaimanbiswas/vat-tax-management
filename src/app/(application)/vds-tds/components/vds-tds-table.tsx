@@ -2,10 +2,7 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  fetchVdsTds,
-  softDeleteVdsTds,
-} from "@/services/vds-tds.service";
+import { fetchVdsTds, softDeleteVdsTds } from "@/services/vds-tds.service";
 import { Pagination } from "@/components/partial/pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,11 +12,6 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import {
   Select,
@@ -46,7 +38,6 @@ import {
   Plus,
   Printer,
   Receipt,
-  Search,
   Trash2,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -75,6 +66,7 @@ import { usePermission } from "@/hooks/use-permission";
 import { format } from "date-fns";
 import VdsTdsFilter from "./vds-tds-filter";
 import { DateRange } from "react-day-picker";
+import { generateTaxDocument } from "@/services/tax-document.service";
 
 type ActionType = "delete" | null;
 
@@ -113,8 +105,28 @@ const VdsTdsTable = () => {
   });
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["vds-tds", page, limit, searchTerm, date, supplierId, vatCodeId, supplyType, status],
-    queryFn: () => fetchVdsTds({ page, limit, searchTerm, date, supplierId, vatCodeId, supplyType, status }),
+    queryKey: [
+      "vds-tds",
+      page,
+      limit,
+      searchTerm,
+      date,
+      supplierId,
+      vatCodeId,
+      supplyType,
+      status,
+    ],
+    queryFn: () =>
+      fetchVdsTds({
+        page,
+        limit,
+        searchTerm,
+        date,
+        supplierId,
+        vatCodeId,
+        supplyType,
+        status,
+      }),
   });
 
   const vdsTdsList = data?.data || [];
@@ -126,7 +138,8 @@ const VdsTdsTable = () => {
     },
     onSuccess: (data) => {
       toast.success(data?.message || "Assessment deleted successfully", {
-        description: "The record has been deleted and will no longer be accessible.",
+        description:
+          "The record has been deleted and will no longer be accessible.",
       });
       queryClient.invalidateQueries({ queryKey: ["vds-tds"] });
     },
@@ -139,6 +152,23 @@ const VdsTdsTable = () => {
         description:
           apiError.response?.data?.message ||
           "Something went wrong while deleting the record.",
+      });
+    },
+  });
+
+  const generateDocumentMutation = useMutation({
+    mutationFn: generateTaxDocument,
+    onSuccess: (response) => {
+      toast.success(response.message || "Mushak 6.6 generated successfully", {
+        description: `${response.data.documentNumber} has been saved permanently.`,
+      });
+      router.push(`/share/mushak/6.6?id=${response.data._id}`);
+    },
+    onError: (error: any) => {
+      toast.error("Could not generate Mushak 6.6", {
+        description:
+          error?.response?.data?.message ||
+          "Please verify the selected filters and Company Settings.",
       });
     },
   });
@@ -208,34 +238,42 @@ const VdsTdsTable = () => {
   };
 
   const handleGenerateReport = (type: string) => {
-    if (type === "6.6" && !supplierId) {
-      toast.error("Supplier Selection Required", {
-        description: "Please select a Supplier from the filter panel to generate Mushak 6.6.",
-      });
-      return;
-    }
-
-    const queryParams = new URLSearchParams();
-    if (supplierId) queryParams.append("supplierId", supplierId);
-    if (date?.from) queryParams.append("startFrom", format(date.from, "yyyy-MM-dd"));
-    if (date?.to) queryParams.append("endTo", format(date.to, "yyyy-MM-dd"));
-    if (status) queryParams.append("status", status);
-
-    const url = `/share/mushak/${type}?${queryParams.toString()}`;
-    window.open(url, "_blank");
+    if (type !== "6.6") return;
+    generateDocumentMutation.mutate({
+      documentType: "mushak-6.6",
+      filters: {
+        ...(supplierId ? { supplierId } : {}),
+        ...(vatCodeId ? { vatCodeId } : {}),
+        ...(supplyType
+          ? { supplyType: supplyType as "goods" | "services" }
+          : {}),
+        ...(status
+          ? { status: status as "draft" | "finalized" | "cancelled" }
+          : {}),
+        ...(searchTerm ? { searchTerm } : {}),
+        ...(date?.from ? { startFrom: format(date.from, "yyyy-MM-dd") } : {}),
+        ...(date?.from
+          ? { endTo: format(date.to ?? date.from, "yyyy-MM-dd") }
+          : {}),
+      },
+    });
   };
 
   const renderSkeletons = () => {
     return Array.from({ length: 5 }).map((_, index) => (
       <TableRow key={`skeleton-${index}`} className="hover:bg-transparent">
-        <TableCell><Skeleton className="h-4 w-6" /></TableCell>
+        <TableCell>
+          <Skeleton className="h-4 w-6" />
+        </TableCell>
         <TableCell>
           <div className="space-y-2">
             <Skeleton className="h-4 w-32" />
             <Skeleton className="h-3 w-20" />
           </div>
         </TableCell>
-        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+        <TableCell>
+          <Skeleton className="h-4 w-24" />
+        </TableCell>
         <TableCell>
           <div className="space-y-2">
             <Skeleton className="h-4 w-24" />
@@ -248,7 +286,9 @@ const VdsTdsTable = () => {
             <Skeleton className="h-3 w-24" />
           </div>
         </TableCell>
-        <TableCell><Skeleton className="h-5 w-24 font-bold" /></TableCell>
+        <TableCell>
+          <Skeleton className="h-5 w-24 font-bold" />
+        </TableCell>
         <TableCell className="text-center">
           <Skeleton className="mx-auto h-6 w-16 rounded-full" />
         </TableCell>
@@ -327,10 +367,17 @@ const VdsTdsTable = () => {
               <DropdownMenuItem
                 onClick={() => handleGenerateReport("6.6")}
                 className="cursor-pointer"
+                disabled={generateDocumentMutation.isPending}
               >
                 <FileText className="mr-2 size-4 text-muted-foreground" />
-                Mushak 6.6
+                {generateDocumentMutation.isPending
+                  ? "Generating & saving..."
+                  : "Mushak 6.6"}
               </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <div className="px-2 py-1.5 text-xs leading-4 text-muted-foreground">
+                No filters: previous completed calendar month.
+              </div>
             </DropdownMenuContent>
           </DropdownMenu>
         </CardHeader>
@@ -396,7 +443,10 @@ const VdsTdsTable = () => {
                         <div>{item.supplierName}</div>
                         {item.supplierBinNumber && (
                           <div className="text-xs text-muted-foreground mt-0.5">
-                            BIN No.: <span className="text-foreground">{item.supplierBinNumber}</span>
+                            BIN No.:{" "}
+                            <span className="text-foreground">
+                              {item.supplierBinNumber}
+                            </span>
                           </div>
                         )}
                       </TableCell>
@@ -404,14 +454,25 @@ const VdsTdsTable = () => {
                       <TableCell>
                         <div>{item.invoiceNo}</div>
                         <div className="text-xs text-muted-foreground mt-0.5">
-                          <span className="text-foreground">{item.invoiceDate ? format(new Date(item.invoiceDate), "dd MMM yyyy") : "-"}</span>
+                          <span className="text-foreground">
+                            {item.invoiceDate
+                              ? format(
+                                  new Date(item.invoiceDate),
+                                  "dd MMM yyyy",
+                                )
+                              : "-"}
+                          </span>
                         </div>
                       </TableCell>
 
                       <TableCell>
-                        <div>৳ {Number(item.invoiceAmount ?? 0).toFixed(2)}</div>
+                        <div>
+                          ৳ {Number(item.invoiceAmount ?? 0).toFixed(2)}
+                        </div>
                         <div className="text-xs text-muted-foreground mt-0.5">
-                          {item.isIncludedInVat ? "Inclusive VAT" : "Exclusive VAT"}
+                          {item.isIncludedInVat
+                            ? "Inclusive VAT"
+                            : "Exclusive VAT"}
                         </div>
                       </TableCell>
 
@@ -435,9 +496,12 @@ const VdsTdsTable = () => {
                           variant="outline"
                           className={cn(
                             "font-normal capitalize",
-                            item.status === "finalized" && "border-emerald-600 bg-emerald-500/15 text-emerald-600",
-                            item.status === "cancelled" && "border-red-600 bg-red-500/15 text-red-600",
-                            item.status === "draft" && "border-yellow-600 bg-yellow-500/15 text-yellow-600"
+                            item.status === "finalized" &&
+                              "border-emerald-600 bg-emerald-500/15 text-emerald-600",
+                            item.status === "cancelled" &&
+                              "border-red-600 bg-red-500/15 text-red-600",
+                            item.status === "draft" &&
+                              "border-yellow-600 bg-yellow-500/15 text-yellow-600",
                           )}
                         >
                           {item.status}
@@ -519,7 +583,9 @@ const VdsTdsTable = () => {
                           !hasActiveFilters &&
                           canCreateVdsTds && (
                             <EmptyContent>
-                              <Button onClick={() => router.push("/vds-tds/create")}>
+                              <Button
+                                onClick={() => router.push("/vds-tds/create")}
+                              >
                                 <Plus className="size-4" /> Create Assessment
                               </Button>
                             </EmptyContent>

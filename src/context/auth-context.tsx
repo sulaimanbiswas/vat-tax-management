@@ -3,6 +3,7 @@
 import { ILoginPayload, IUser } from "@/interface/auth";
 import { createContext, useContext, useState } from "react";
 import { useRouter } from "nextjs-toploader/app";
+import { usePathname } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "@/config/axios";
 import { toast } from "sonner";
@@ -20,7 +21,9 @@ const AuthContext = createContext<IAuthContext | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
+  const pathname = usePathname();
   const queryClient = useQueryClient();
+  const isPublicShareRoute = pathname.startsWith("/share/");
 
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -36,6 +39,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     },
     retry: false,
     refetchOnWindowFocus: false,
+    enabled: !isPublicShareRoute,
   });
 
   const checkAuth = async () => {
