@@ -112,13 +112,17 @@ export function SiteSettingsProvider({
       favicon.href = settings.branding.favicon;
     }
 
-    const setMeta = (
-      selector: string,
+    const setManagedMeta = (
       attribute: "name" | "property",
       key: string,
       content?: string,
     ) => {
-      let element = document.querySelector<HTMLMetaElement>(selector);
+      // Never mutate metadata rendered by Next.js. Removing a framework-owned
+      // head node can make React's later cleanup call removeChild on a null
+      // parent during navigation or Turbopack refreshes.
+      let element = document.querySelector<HTMLMetaElement>(
+        `meta[data-site-managed="${key}"]`,
+      );
       if (!content) {
         element?.remove();
         return;
@@ -126,42 +130,32 @@ export function SiteSettingsProvider({
       if (!element) {
         element = document.createElement("meta");
         element.setAttribute(attribute, key);
+        element.dataset.siteManaged = key;
         document.head.appendChild(element);
       }
       element.content = content;
     };
-    setMeta(
-      'meta[name="description"]',
+    setManagedMeta(
       "name",
       "description",
       settings.seo.metaDescription || settings.general.description,
     );
-    setMeta(
-      'meta[name="keywords"]',
-      "name",
-      "keywords",
-      settings.seo.metaKeywords,
-    );
-    setMeta(
-      'meta[name="robots"]',
+    setManagedMeta("name", "keywords", settings.seo.metaKeywords);
+    setManagedMeta(
       "name",
       "robots",
       settings.seo.allowSearchIndexing ? "index, follow" : "noindex, nofollow",
     );
-    setMeta(
-      'meta[property="og:image"]',
-      "property",
-      "og:image",
-      settings.branding.socialShareImage,
-    );
+    setManagedMeta("property", "og:image", settings.branding.socialShareImage);
 
     let canonical = document.querySelector<HTMLLinkElement>(
-      'link[rel="canonical"]',
+      "link[data-site-canonical]",
     );
     if (settings.general.siteUrl) {
       if (!canonical) {
         canonical = document.createElement("link");
         canonical.rel = "canonical";
+        canonical.dataset.siteCanonical = "true";
         document.head.appendChild(canonical);
       }
       canonical.href = `${settings.general.siteUrl.replace(/\/$/, "")}${pathname}`;

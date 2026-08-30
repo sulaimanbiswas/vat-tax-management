@@ -29,7 +29,6 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
-  SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { NavUser } from "./nav-user";
 import { PERMISSIONS } from "@/constants/permission";
@@ -216,7 +215,10 @@ const getActiveTitle = (pathname: string) => {
   return null;
 };
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function AppSidebar({
+  className,
+  ...props
+}: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
   const { hasPermission } = usePermission();
   const { settings } = useSiteSettings();
@@ -259,59 +261,70 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     .filter((group) => group.items.length > 0);
 
   return (
-    <Sidebar collapsible="icon" variant="sidebar" {...props}>
+    <Sidebar
+      collapsible="icon"
+      variant="sidebar"
+      className={cn("app-shell-sidebar", className)}
+      {...props}
+    >
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild variant="outline">
-              <div className="flex items-center justify-between group-data-[collapsible=icon]:justify-center">
-                <Link
-                  href="/dashboard"
-                  className="flex flex-1 items-center gap-2 group-data-[collapsible=icon]:hidden"
-                >
-                  <div className="flex aspect-square size-8 items-center justify-center overflow-hidden rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                    {settings.branding.logoLight ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={settings.branding.logoLight}
-                        alt=""
-                        className={cn(
-                          "size-full object-contain",
-                          settings.branding.logoDark && "dark:hidden",
-                        )}
-                      />
-                    ) : (
+            <SidebarMenuButton
+              size="lg"
+              asChild
+              tooltip={settings.general.siteName}
+              className="h-14 rounded-none border border-sidebar-border bg-sidebar-accent/25 p-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:border-transparent! group-data-[collapsible=icon]:bg-transparent! group-data-[collapsible=icon]:p-1! group-data-[collapsible=icon]:hover:bg-sidebar-accent!"
+            >
+              <Link href="/dashboard" className="flex items-center gap-2">
+                <div className="flex aspect-square size-8 shrink-0 items-center justify-center overflow-hidden bg-sidebar-primary text-sidebar-primary-foreground">
+                  {settings.branding.logoLight && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={settings.branding.logoLight}
+                      alt=""
+                      className={cn(
+                        "size-full object-contain",
+                        settings.branding.logoDark && "dark:hidden",
+                      )}
+                    />
+                  )}
+                  {settings.branding.logoDark && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={settings.branding.logoDark}
+                      alt=""
+                      className={cn(
+                        "size-full object-contain",
+                        settings.branding.logoLight && "hidden dark:block",
+                      )}
+                    />
+                  )}
+                  {!settings.branding.logoLight &&
+                    !settings.branding.logoDark && (
                       <FileDigit className="size-4" />
                     )}
-                    {settings.branding.logoDark && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={settings.branding.logoDark}
-                        alt=""
-                        className="hidden size-full object-contain dark:block"
-                      />
-                    )}
-                  </div>
-                  <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">
-                      {settings.general.siteName}
-                    </span>
-                    <span className="truncate text-xs">
-                      {settings.general.tagline || "Admin Panel"}
-                    </span>
-                  </div>
-                </Link>
-                <SidebarTrigger className="group-data-[collapsible=icon]:hover:bg-background p-4 group-data-[collapsible=icon]:p-2 group-data-[collapsible=icon]:m-0" />
-              </div>
+                </div>
+                <div className="grid min-w-0 flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
+                  <span className="truncate text-[13px] font-semibold">
+                    {settings.general.siteName}
+                  </span>
+                  <span className="truncate text-[9px] tracking-[0.04em] text-sidebar-foreground/45 uppercase">
+                    {settings.general.tagline || "Admin Panel"}
+                  </span>
+                </div>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent className="scroll-fade scroll-fade-24">
+      <SidebarContent className="scroll-fade scroll-fade-24 px-1">
         {filteredGroups.map((group: itemsGroupsType, groupIndex: number) => (
           <SidebarGroup key={groupIndex}>
-            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+            <SidebarGroupLabel className="text-[9px] font-semibold tracking-[0.14em] text-sidebar-foreground/35 uppercase">
+              {group.label}
+            </SidebarGroupLabel>
             <SidebarMenu>
               {group?.items?.map((item: itemsType) => {
                 const isUrlActive = checkIsActive(item.url, pathname);
@@ -335,9 +348,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                           tooltip={item.title}
                           isActive={isChildActive}
                           className={cn(
-                            "transition-all duration-200 border-l-[3px] border-transparent",
+                            "rounded-none border-l-2 border-transparent text-sidebar-foreground/68 transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-foreground",
                             isChildActive
-                              ? "border-primary bg-sidebar-accent text-primary font-medium"
+                              ? "border-sidebar-primary bg-sidebar-accent font-medium text-sidebar-primary"
                               : "group-data-[state=open]/collapsible:border-sidebar-border",
                             "group-data-[collapsible=icon]:border-l-0",
                           )}
@@ -361,9 +374,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                                   asChild
                                   isActive={isSubItemActive}
                                   className={cn(
-                                    "border-l-[3px] transition-colors relative",
+                                    "relative rounded-none border-l-2 text-sidebar-foreground/60 transition-colors hover:text-sidebar-foreground",
                                     isSubItemActive
-                                      ? "border-primary text-primary font-medium bg-sidebar-accent/50"
+                                      ? "border-sidebar-primary bg-sidebar-accent/70 font-medium text-sidebar-primary"
                                       : "border-transparent hover:border-sidebar-border",
                                   )}
                                 >
@@ -391,9 +404,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                       tooltip={item.title}
                       isActive={isUrlActive}
                       className={cn(
-                        "border-l-[3px] transition-colors",
+                        "rounded-none border-l-2 text-sidebar-foreground/68 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground",
                         isUrlActive
-                          ? "border-primary bg-sidebar-accent text-primary font-medium"
+                          ? "border-sidebar-primary bg-sidebar-accent font-medium text-sidebar-primary"
                           : "border-transparent",
                         "group-data-[collapsible=icon]:border-l-0",
                       )}

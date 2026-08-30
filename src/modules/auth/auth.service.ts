@@ -61,6 +61,7 @@ const loginUser = async (payload: ILoginPayload, trackingInfo: any) => {
     userId: (user as any)._id,
     email: user.email,
     role: user.role,
+    type: user.type,
   };
 
   const accessExpiresIn = Number(ENV.JWT_ACCESS_TOKEN_EXPIRES_IN) || 900;
@@ -244,6 +245,7 @@ const refreshToken = async (refreshToken: string) => {
     userId: (user as any)._id,
     email: user.email,
     role: user.role,
+    type: user.type,
   };
 
   const accessExpiresIn = Number(ENV.JWT_ACCESS_TOKEN_EXPIRES_IN) || 900;

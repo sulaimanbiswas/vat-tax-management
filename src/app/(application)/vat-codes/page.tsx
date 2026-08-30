@@ -22,7 +22,6 @@ const Page = () => {
               { label: "Vat Codes", icon: <BadgePercent className="size-4" /> },
             ]}
             itemsToDisplay={4}
-            className="mt-6"
           />
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex flex-col gap-1">

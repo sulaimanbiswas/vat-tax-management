@@ -41,3 +41,10 @@ export const fetchTaxDocuments = async (filters: {
   );
   return response.data;
 };
+
+export const deleteTaxDocument = async (id: string) => {
+  const response = await api.delete<IApiResponse<ITaxDocument>>(
+    `/tax-document/${id}`,
+  );
+  return response.data;
+};

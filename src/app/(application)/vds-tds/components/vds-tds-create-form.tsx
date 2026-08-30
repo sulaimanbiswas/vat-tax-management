@@ -103,7 +103,7 @@ const VdsTdsCreateForm = () => {
             vdsAmount: "" as any,
             tdsAmount: "" as any,
             netPayableAmount: "" as any,
-            status: "draft" as any,
+            status: "finalized" as any,
         },
     });
 

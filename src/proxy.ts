@@ -16,6 +16,7 @@ const authRoutes = [
   "/api/company-settings",
   "/api/site-settings",
   "/api/document-settings",
+  "/api/dashboard",
   "/api/asset-upload",
 ];
 

@@ -33,7 +33,6 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
               { label: "Edit", icon: <Edit className="size-4" /> },
             ]}
             itemsToDisplay={4}
-            className="mt-6"
           />
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"></div>
         </div>

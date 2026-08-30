@@ -13,9 +13,13 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 
   if (appLoading) {
     return (
-      <div className="flex flex-col h-screen w-screen items-center justify-center gap-2">
-        <Loader className="size-6 animate-spin text-primary" />
-        <span className="text-sm text-muted-foreground">Loading...</span>
+      <div className="flex h-screen w-screen flex-col items-center justify-center gap-3 bg-[#f3f0e7]">
+        <span className="grid size-12 place-items-center bg-[#122019] text-[#58d7a7]">
+          <Loader className="size-5 animate-spin" />
+        </span>
+        <span className="text-[10px] font-semibold tracking-[0.14em] text-[#6f7b75] uppercase">
+          Opening secure workspace
+        </span>
       </div>
     );
   }
@@ -23,10 +27,12 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset>
+      <SidebarInset className="bg-[#e9ebe5] dark:bg-background">
         <AppHeader />
-        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">{children}</div>
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3 text-xs text-muted-foreground">
+        <div className="app-main flex flex-1 flex-col p-3 sm:p-5 lg:p-6">
+          {children}
+        </div>
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border/80 bg-background/60 px-5 py-4 text-[9px] tracking-[0.06em] text-muted-foreground uppercase lg:px-6">
           <span>
             {settings.footer.copyrightText ||
               `© ${new Date().getFullYear()} ${settings.general.siteName}`}
@@ -37,6 +43,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                 href={settings.footer.privacyPolicyUrl}
                 target="_blank"
                 rel="noreferrer"
+                className="transition-colors hover:text-primary"
               >
                 Privacy
               </a>
@@ -46,6 +53,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                 href={settings.footer.termsUrl}
                 target="_blank"
                 rel="noreferrer"
+                className="transition-colors hover:text-primary"
               >
                 Terms
               </a>
@@ -55,6 +63,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                 href={settings.social.facebookUrl}
                 target="_blank"
                 rel="noreferrer"
+                className="transition-colors hover:text-primary"
               >
                 Facebook
               </a>
@@ -64,6 +73,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                 href={settings.social.linkedinUrl}
                 target="_blank"
                 rel="noreferrer"
+                className="transition-colors hover:text-primary"
               >
                 LinkedIn
               </a>
@@ -73,6 +83,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                 href={settings.social.youtubeUrl}
                 target="_blank"
                 rel="noreferrer"
+                className="transition-colors hover:text-primary"
               >
                 YouTube
               </a>

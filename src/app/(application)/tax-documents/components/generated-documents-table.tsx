@@ -1,9 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { ExternalLink, FileCheck2, Loader2 } from "lucide-react";
+import {
+  ExternalLink,
+  FileCheck2,
+  Loader2,
+  ShieldAlert,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,10 +29,22 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { fetchTaxDocuments } from "@/services/tax-document.service";
+import {
+  deleteTaxDocument,
+  fetchTaxDocuments,
+} from "@/services/tax-document.service";
+import { ConfirmDialog } from "@/components/partial/confirm-dialog";
+import { useAuth } from "@/context/auth-context";
+import { toast } from "sonner";
 
 export default function GeneratedDocumentsTable() {
   const [page, setPage] = useState(1);
+  const [selectedDocument, setSelectedDocument] = useState<any | null>(null);
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const isAdmin =
+    user?.type?.toLowerCase() === "admin" ||
+    user?.role?.name?.toLowerCase() === "admin";
   const limit = 10;
   const { data, isLoading, isError } = useQuery({
     queryKey: ["tax-documents", page],
@@ -35,8 +53,28 @@ export default function GeneratedDocumentsTable() {
   const documents: any[] = data?.data || [];
   const totalPages = Math.ceil((data?.meta?.total || 0) / limit);
 
+  const deleteMutation = useMutation({
+    mutationFn: deleteTaxDocument,
+    onSuccess: async () => {
+      toast.success("Generated document deleted", {
+        description:
+          "The document was removed. Its document number will not be reused.",
+      });
+      setSelectedDocument(null);
+      if (documents.length === 1 && page > 1) setPage((value) => value - 1);
+      await queryClient.invalidateQueries({ queryKey: ["tax-documents"] });
+    },
+    onError: (error: any) => {
+      toast.error("Could not delete generated document", {
+        description:
+          error.response?.data?.message ||
+          "Please refresh the page and try again.",
+      });
+    },
+  });
+
   return (
-    <div className="space-y-6 py-6">
+    <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">
           Generated Tax Documents
@@ -68,7 +106,7 @@ export default function GeneratedDocumentsTable() {
                 <TableHead>Records</TableHead>
                 <TableHead>VDS total</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">View</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -135,12 +173,33 @@ export default function GeneratedDocumentsTable() {
                         {doc.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right">
-                      <Button asChild size="sm" variant="outline">
-                        <Link href={`/share/mushak/6.6?id=${doc._id}`}>
-                          <ExternalLink className="mr-2 size-4" /> Open
-                        </Link>
-                      </Button>
+                    <TableCell>
+                      <div className="flex items-center justify-end gap-2">
+                        <Button asChild size="sm" variant="outline">
+                          <Link href={`/share/mushak/6.6?id=${doc._id}`}>
+                            <ExternalLink className="size-4" /> Open
+                          </Link>
+                        </Button>
+                        {isAdmin && (
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            aria-label={`Delete ${doc.documentNumber}`}
+                            title="Delete generated document"
+                            disabled={deleteMutation.isPending}
+                            onClick={() => setSelectedDocument(doc)}
+                          >
+                            {deleteMutation.isPending &&
+                            selectedDocument?._id === doc._id ? (
+                              <Loader2 className="animate-spin" />
+                            ) : (
+                              <>
+                                <Trash2 className="size-3.5" /> Delete
+                              </>
+                            )}
+                          </Button>
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))
@@ -158,6 +217,31 @@ export default function GeneratedDocumentsTable() {
           </div>
         )}
       </Card>
+
+      <ConfirmDialog
+        isOpen={Boolean(selectedDocument)}
+        onClose={() => setSelectedDocument(null)}
+        onConfirm={() => {
+          if (selectedDocument?._id) {
+            deleteMutation.mutate(selectedDocument._id);
+          }
+        }}
+        title="Delete generated document?"
+        description={
+          <span>
+            <strong className="text-foreground">
+              {selectedDocument?.documentNumber}
+            </strong>{" "}
+            will be permanently removed. The source VDS/TDS records will stay
+            intact and this document number will not be reused. This action
+            cannot be undone.
+          </span>
+        }
+        icon={<ShieldAlert className="size-6" />}
+        confirmText="Delete permanently"
+        cancelText="Keep document"
+        variant="destructive"
+      />
     </div>
   );
 }

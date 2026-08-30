@@ -14,6 +14,7 @@ export const userDefaultSelectFields = [
   "email",
   "phone",
   "role",
+  "type",
   "gender",
   "address",
   "profileImage",

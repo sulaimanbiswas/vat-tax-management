@@ -414,6 +414,13 @@ const getTaxDocuments = async (
   return { data, meta: { page, limit, total } };
 };
 
+const deleteTaxDocument = async (id: string) => {
+  const document = await TaxDocument.findByIdAndDelete(id);
+  if (!document) throw new ApiError(404, "Generated tax document not found");
+
+  return document.toObject();
+};
+
 const getPublicTaxDocumentById = async (id: string) => {
   const document = (await getTaxDocumentById(id, "", true)) as Record<
     string,
@@ -468,6 +475,7 @@ const taxDocumentServices = {
   getTaxDocumentById,
   getPublicTaxDocumentById,
   getTaxDocuments,
+  deleteTaxDocument,
 };
 
 export default taxDocumentServices;
