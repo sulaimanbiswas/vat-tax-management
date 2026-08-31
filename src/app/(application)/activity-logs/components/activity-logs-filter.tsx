@@ -313,8 +313,8 @@ const ActivityLogsFilter = ({
                   <SelectContent>
                     <SelectGroup>
                       <SelectItem value="all">All Status</SelectItem>
-                      <SelectItem value="SUCCESS">Success</SelectItem>
-                      <SelectItem value="FAILURE">Failure</SelectItem>
+                      <SelectItem value="success">Success</SelectItem>
+                      <SelectItem value="failure">Failure</SelectItem>
                     </SelectGroup>
                   </SelectContent>
                 </Select>

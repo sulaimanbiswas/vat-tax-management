@@ -25,10 +25,11 @@ export const GET = catchAsync(async (request: NextRequest) => {
 
   const finalFilters = { ...filters };
 
-  const userPermission = request.headers.get("x-user-permission") || "";
+  const userPermissions =
+    request.headers.get("x-user-permissions")?.split(",") || [];
   const userId = request.headers.get("x-user-id") || "";
 
-  if (!userPermission.includes(PERMISSIONS.READ_ALL_ACTIVITY_LOG)) {
+  if (!userPermissions.includes(PERMISSIONS.READ_ALL_ACTIVITY_LOG)) {
     finalFilters.userId = userId;
   }
 

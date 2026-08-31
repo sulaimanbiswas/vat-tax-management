@@ -23,19 +23,15 @@ export const withActivityLog = (actionName: string, handler: RouteHandler) => {
         statusCode >= 200 && statusCode < 300 ? "success" : "failure";
 
       if (userId) {
-        activityLogServices
-          .createActivityLog({
-            userId,
-            action: actionName,
-            method,
-            endpoint,
-            status,
-            statusCode,
-            ...trackingInfo,
-          })
-          .catch((error) => {
-            console.error("Error creating activity log:", error);
-          });
+        await activityLogServices.createActivityLog({
+          userId,
+          action: actionName,
+          method,
+          endpoint,
+          status,
+          statusCode,
+          ...trackingInfo,
+        });
       }
     } catch (error) {
       console.error("Activity Log Extraction Error:", error);

@@ -1,12 +1,6 @@
-import {
-  CalculatorIcon,
-  CalendarIcon,
-  CreditCardIcon,
-  Search,
-  SettingsIcon,
-  SmileIcon,
-  UserIcon,
-} from "lucide-react";
+"use client";
+
+import { Search } from "lucide-react";
 import {
   InputGroup,
   InputGroupAddon,
@@ -23,18 +17,27 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-  CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command";
+import { usePermission } from "@/hooks/use-permission";
+import { usePathname } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
+import { getVisibleNavigationGroups } from "./navigation";
 
 export function SearchForm({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const pathname = usePathname();
+  const router = useRouter();
+  const { hasPermission } = usePermission();
+  const visibleGroups = getVisibleNavigationGroups(hasPermission);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        setOpen((open) => !open);
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        setQuery("");
+        setOpen((currentOpen) => !currentOpen);
       }
     };
 
@@ -43,6 +46,22 @@ export function SearchForm({ className }: { className?: string }) {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+
+    if (!nextOpen) {
+      setQuery("");
+    }
+  };
+
+  const navigateTo = (url: string) => {
+    handleOpenChange(false);
+
+    if (pathname !== url) {
+      router.push(url);
+    }
+  };
+
   return (
     <>
       <div
@@ -50,52 +69,81 @@ export function SearchForm({ className }: { className?: string }) {
         onClick={() => setOpen(true)}
       >
         <InputGroup className="h-9 w-full cursor-pointer rounded-none border-border/80 bg-background/55 has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-          <InputGroupInput placeholder="Search..." readOnly />
+          <InputGroupInput
+            aria-label="Search pages"
+            className="cursor-pointer"
+            placeholder="Search pages..."
+            readOnly
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                setOpen(true);
+              }
+            }}
+          />
           <InputGroupAddon>
             <Search />
           </InputGroupAddon>
-          <InputGroupAddon align="inline-end">
-            <Kbd>Ctrl+K</Kbd>
+          <InputGroupAddon align="inline-end" className="hidden sm:flex">
+            <Kbd>Ctrl K</Kbd>
           </InputGroupAddon>
         </InputGroup>
       </div>
-      <CommandDialog open={open} onOpenChange={setOpen}>
-        <Command>
-          <CommandInput placeholder="Type a command or search..." />
+
+      <CommandDialog
+        open={open}
+        onOpenChange={handleOpenChange}
+        title="Search pages"
+        description="Search the pages available in your workspace."
+      >
+        <Command loop>
+          <CommandInput
+            autoFocus
+            placeholder="Search pages..."
+            value={query}
+            onValueChange={setQuery}
+          />
           <CommandList>
-            <CommandEmpty>No results found.</CommandEmpty>
-            <CommandGroup heading="Suggestions">
-              <CommandItem>
-                <CalendarIcon />
-                <span>Calendar</span>
-              </CommandItem>
-              <CommandItem>
-                <SmileIcon />
-                <span>Search Emoji</span>
-              </CommandItem>
-              <CommandItem>
-                <CalculatorIcon />
-                <span>Calculator</span>
-              </CommandItem>
-            </CommandGroup>
-            <CommandSeparator />
-            <CommandGroup heading="Settings">
-              <CommandItem>
-                <UserIcon />
-                <span>Profile</span>
-                <CommandShortcut>⌘P</CommandShortcut>
-              </CommandItem>
-              <CommandItem>
-                <CreditCardIcon />
-                <span>Billing</span>
-                <CommandShortcut>⌘B</CommandShortcut>
-              </CommandItem>
-              <CommandItem>
-                <SettingsIcon />
-                <span>Settings</span>
-                <CommandShortcut>⌘S</CommandShortcut>
-              </CommandItem>
-            </CommandGroup>
+            <CommandEmpty>
+              {query.trim()
+                ? `No pages found for “${query.trim()}”.`
+                : "No pages are available."}
+            </CommandEmpty>
+
+            {visibleGroups.map((group) => (
+              <CommandGroup key={group.label} heading={group.label}>
+                {group.items.flatMap((item) => {
+                  const searchItems = item.items?.length ? item.items : [item];
+
+                  return searchItems.map((searchItem) => {
+                    const Icon = searchItem.icon ?? item.icon;
+                    const isCurrent =
+                      pathname === searchItem.url ||
+                      pathname.startsWith(`${searchItem.url}/`);
+
+                    return (
+                      <CommandItem
+                        key={searchItem.url}
+                        value={`${group.label} ${item.title} ${searchItem.title}`}
+                        keywords={[
+                          ...(item.keywords ?? []),
+                          ...(searchItem.keywords ?? []),
+                          searchItem.url.replaceAll("/", " "),
+                        ]}
+                        aria-current={isCurrent ? "page" : undefined}
+                        onSelect={() => navigateTo(searchItem.url)}
+                      >
+                        {Icon && <Icon />}
+                        <span>{searchItem.title}</span>
+                        <CommandShortcut>
+                          {isCurrent ? "Current" : "Enter"}
+                        </CommandShortcut>
+                      </CommandItem>
+                    );
+                  });
+                })}
+              </CommandGroup>
+            ))}
           </CommandList>
         </Command>
       </CommandDialog>

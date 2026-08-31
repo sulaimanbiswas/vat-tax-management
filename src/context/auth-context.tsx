@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "@/config/axios";
 import { toast } from "sonner";
+import { isPublicPagePath } from "@/lib/auth-routes";
 
 interface IAuthContext {
   user: IUser | null;
@@ -23,7 +24,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
-  const isPublicShareRoute = pathname.startsWith("/share/");
+  const isPublicRoute = isPublicPagePath(pathname);
 
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -39,7 +40,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     },
     retry: false,
     refetchOnWindowFocus: false,
-    enabled: !isPublicShareRoute,
+    enabled: !isPublicRoute,
   });
 
   const checkAuth = async () => {

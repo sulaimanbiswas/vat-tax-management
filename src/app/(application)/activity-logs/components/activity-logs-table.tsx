@@ -35,9 +35,10 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import ActivityLogsFilter from "./activity-logs-filter";
-import { format } from "date-fns";
+import { endOfDay, format, startOfDay } from "date-fns";
 import { DateRange } from "react-day-picker";
 import { fetchActivityLogs } from "@/services/activity-log.service";
+import { DeviceDetails } from "@/components/partial/device-details";
 
 const ActivityLogsTable = () => {
   const [page, setPage] = useState(1);
@@ -58,10 +59,10 @@ const ActivityLogsTable = () => {
   };
 
   const startDate = date?.from
-    ? `${format(date.from, "yyyy-MM-dd")}T00:00:00.000Z`
+    ? startOfDay(date.from).toISOString()
     : undefined;
-  const endDate = date?.to
-    ? `${format(date.to, "yyyy-MM-dd")}T23:59:59.999Z`
+  const endDate = date?.from
+    ? endOfDay(date.to ?? date.from).toISOString()
     : undefined;
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -203,9 +204,7 @@ const ActivityLogsTable = () => {
                   <TableHead className="font-semibold">Action</TableHead>
                   <TableHead className="font-semibold">End Point</TableHead>
                   <TableHead className="font-semibold">IP Address</TableHead>
-                  <TableHead className="max-w-62.5 font-semibold">
-                    User Agent
-                  </TableHead>
+                  <TableHead className="font-semibold">Device</TableHead>
                   <TableHead className="text-center font-semibold">
                     Status
                   </TableHead>
@@ -228,7 +227,7 @@ const ActivityLogsTable = () => {
                           >
                             <AlertCircle />
                           </EmptyMedia>
-                          <EmptyTitle>Failed to load users</EmptyTitle>
+                          <EmptyTitle>Failed to load activity logs</EmptyTitle>
                           <EmptyDescription>
                             Something went wrong while connecting to the server.
                             Please check your network and try again.
@@ -296,26 +295,31 @@ const ActivityLogsTable = () => {
                           </Badge>
                         </span>
                       </TableCell>
-                      <TableCell className="text-center">
+                      <TableCell>
                         <Badge
                           className={cn(
-                            log.action?.toLowerCase() === "read"
+                            log.action?.toLowerCase().startsWith("read")
                               ? "border-blue-600 bg-blue-500/15 text-blue-600 hover:bg-blue-500/25"
-                              : log.action?.toLowerCase() === "create"
+                              : log.action?.toLowerCase().startsWith("create")
                                 ? "border-green-600 bg-green-500/15 text-green-600 hover:bg-green-500/25"
-                                : log.action?.toLowerCase() === "update"
+                                : log.action?.toLowerCase().startsWith("update")
                                   ? "border-yellow-600 bg-yellow-500/15 text-yellow-600 hover:bg-yellow-500/25"
-                                  : log.action?.toLowerCase() === "delete"
+                                  : log.action
+                                        ?.toLowerCase()
+                                        .startsWith("delete")
                                     ? "border-red-600 bg-red-500/15 text-red-600 hover:bg-red-500/25"
-                                    : log.action?.toLowerCase() ===
-                                        "soft_delete"
+                                    : log.action
+                                          ?.toLowerCase()
+                                          .startsWith("soft_delete")
                                       ? "border-orange-600 bg-orange-500/15 text-orange-600 hover:bg-orange-500/25"
-                                      : log.action?.toLowerCase() === "restore"
+                                      : log.action
+                                            ?.toLowerCase()
+                                            .startsWith("restore")
                                         ? "border-teal-600 bg-teal-500/15 text-teal-600 hover:bg-teal-500/25"
                                         : "border-gray-600 bg-gray-500/15 text-gray-600 hover:bg-gray-500/25",
                           )}
                         >
-                          {log.action}
+                          {log.action.replaceAll("_", " ")}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -328,13 +332,13 @@ const ActivityLogsTable = () => {
                           {log.ipAddress}
                         </span>
                       </TableCell>
-                      <TableCell className="text-sm">
-                        <span
-                          className="line-clamp-2 max-w-62.5 whitespace-normal"
-                          title={log.userAgent}
-                        >
-                          {log.userAgent}
-                        </span>
+                      <TableCell>
+                        <DeviceDetails
+                          device={log.device}
+                          browser={log.browser}
+                          os={log.os}
+                          userAgent={log.userAgent}
+                        />
                       </TableCell>
                       <TableCell className="text-center">
                         <Badge

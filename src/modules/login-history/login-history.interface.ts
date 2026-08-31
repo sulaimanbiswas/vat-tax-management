@@ -7,6 +7,7 @@ export interface ILoginHistory extends Document {
   action: "login" | "logout" | "failed_login";
   ipAddress: string;
   browser: string;
+  device: string;
   userAgent: string;
   os: string;
   status: "success" | "failure";
@@ -29,6 +30,8 @@ export interface ILoginHistoryFilters {
   status?: "success" | "failure";
   createdAt?: Date;
   updatedAt?: Date;
+  startDate?: string;
+  endDate?: string;
 }
 
 // Create Payload
@@ -38,6 +41,7 @@ export interface ICreateLoginHistoryPayload {
   action: "login" | "logout" | "failed_login";
   ipAddress: string;
   browser: string;
+  device: string;
   userAgent: string;
   os: string;
   status: "success" | "failure";
@@ -48,6 +52,7 @@ export interface IEditLoginHistoryPayload {
   action?: "login" | "logout" | "failed_login";
   ipAddress?: string;
   browser?: string;
+  device?: string;
   userAgent?: string;
   os?: string;
   status?: "success" | "failure";

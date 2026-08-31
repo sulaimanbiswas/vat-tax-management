@@ -32,7 +32,7 @@ const getAllLoginHistories = async (
   filter?: ILoginHistoryFilters,
   pagination?: IPaginationOptions,
 ): Promise<IGenericResponse<ILoginHistory[]>> => {
-  const { searchTerm, ...filters } = filter || {};
+  const { searchTerm, startDate, endDate, ...filters } = filter || {};
   const { page, skip, limit, sortBy, sortOrder } = calculatePagination(
     pagination || {},
   );
@@ -53,6 +53,26 @@ const getAllLoginHistories = async (
         [field]: value,
       })),
     });
+  }
+
+  const createdAtRange: { $gte?: Date; $lte?: Date } = {};
+
+  if (startDate) {
+    const parsedStartDate = new Date(startDate);
+    if (!Number.isNaN(parsedStartDate.getTime())) {
+      createdAtRange.$gte = parsedStartDate;
+    }
+  }
+
+  if (endDate) {
+    const parsedEndDate = new Date(endDate);
+    if (!Number.isNaN(parsedEndDate.getTime())) {
+      createdAtRange.$lte = parsedEndDate;
+    }
+  }
+
+  if (Object.keys(createdAtRange).length) {
+    andConditions.push({ createdAt: createdAtRange });
   }
 
   const sortConditions: { [key: string]: SortOrder } = {};

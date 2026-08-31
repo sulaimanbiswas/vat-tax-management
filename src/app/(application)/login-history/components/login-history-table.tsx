@@ -35,9 +35,10 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import ActivityLogsFilter from "./activity-logs-filter";
-import { format } from "date-fns";
+import { endOfDay, format, startOfDay } from "date-fns";
 import { DateRange } from "react-day-picker";
 import { fetchLoginHistory } from "@/services/login-history.service";
+import { DeviceDetails } from "@/components/partial/device-details";
 
 const LoginHistoryTable = () => {
   const [page, setPage] = useState(1);
@@ -58,10 +59,10 @@ const LoginHistoryTable = () => {
   };
 
   const startDate = date?.from
-    ? `${format(date.from, "yyyy-MM-dd")}T00:00:00.000Z`
+    ? startOfDay(date.from).toISOString()
     : undefined;
-  const endDate = date?.to
-    ? `${format(date.to, "yyyy-MM-dd")}T23:59:59.999Z`
+  const endDate = date?.from
+    ? endOfDay(date.to ?? date.from).toISOString()
     : undefined;
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: [
@@ -109,14 +110,8 @@ const LoginHistoryTable = () => {
         <TableCell>
           <Skeleton className="h-4 w-30" />
         </TableCell>
-        <TableCell>
-          <Skeleton className="h-4 w-45" />
-        </TableCell>
         <TableCell className="text-center">
           <Skeleton className="mx-auto h-6 w-12 rounded-full" />
-        </TableCell>
-        <TableCell>
-          <Skeleton className="h-4 w-20" />
         </TableCell>
         <TableCell>
           <Skeleton className="h-4 w-20" />
@@ -202,10 +197,7 @@ const LoginHistoryTable = () => {
                     Action
                   </TableHead>
                   <TableHead className="font-semibold">IP Address</TableHead>
-                  <TableHead className="max-w-62.5 font-semibold">
-                    User Agent
-                  </TableHead>
-                  <TableHead className="font-semibold">OS</TableHead>
+                  <TableHead className="font-semibold">Device</TableHead>
                   <TableHead className="text-center font-semibold">
                     Status
                   </TableHead>
@@ -219,7 +211,7 @@ const LoginHistoryTable = () => {
                   renderSkeletons()
                 ) : isError ? (
                   <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={9}>
+                    <TableCell colSpan={8}>
                       <Empty>
                         <EmptyHeader>
                           <EmptyMedia
@@ -228,7 +220,7 @@ const LoginHistoryTable = () => {
                           >
                             <AlertCircle />
                           </EmptyMedia>
-                          <EmptyTitle>Failed to load users</EmptyTitle>
+                          <EmptyTitle>Failed to load login history</EmptyTitle>
                           <EmptyDescription>
                             Something went wrong while connecting to the server.
                             Please check your network and try again.
@@ -282,7 +274,7 @@ const LoginHistoryTable = () => {
                                 : "outline"
                           }
                         >
-                          {log.action}
+                          {log.action.replaceAll("_", " ")}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -290,16 +282,13 @@ const LoginHistoryTable = () => {
                           {log.ipAddress}
                         </span>
                       </TableCell>
-                      <TableCell className="text-sm">
-                        <span
-                          className="line-clamp-2 max-w-62.5 whitespace-normal"
-                          title={log.userAgent}
-                        >
-                          {log.userAgent}
-                        </span>
-                      </TableCell>
                       <TableCell>
-                        <span className="text-sm capitalize">{log.os}</span>
+                        <DeviceDetails
+                          device={log.device}
+                          browser={log.browser}
+                          os={log.os}
+                          userAgent={log.userAgent}
+                        />
                       </TableCell>
                       <TableCell className="text-center">
                         <Badge
@@ -322,17 +311,17 @@ const LoginHistoryTable = () => {
                   ))
                 ) : (
                   <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={9} className="h-96">
+                    <TableCell colSpan={8} className="h-96">
                       <Empty>
                         <EmptyHeader>
                           <EmptyMedia variant="icon">
                             <UserX className="text-muted-foreground" />
                           </EmptyMedia>
-                          <EmptyTitle>No Users Found</EmptyTitle>
+                          <EmptyTitle>No Login History Found</EmptyTitle>
                           <EmptyDescription>
                             {searchTerm
-                              ? `We couldn't find any users matching "${searchTerm}".`
-                              : "You haven't added any users yet."}
+                              ? `We couldn't find any login history matching "${searchTerm}".`
+                              : "No login history has been recorded yet."}
                           </EmptyDescription>
                         </EmptyHeader>
                       </Empty>

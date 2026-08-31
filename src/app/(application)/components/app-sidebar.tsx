@@ -1,21 +1,6 @@
 "use client";
 
-import {
-  Activity,
-  BadgePercent,
-  ChevronRight,
-  FileDigit,
-  FileCheck2,
-  History,
-  Home,
-  LucideIcon,
-  Building2,
-  Palette,
-  Files,
-  ShieldCog,
-  Truck,
-  User,
-} from "lucide-react";
+import { ChevronRight, FileDigit } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -31,7 +16,6 @@ import {
   SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
 import { NavUser } from "./nav-user";
-import { PERMISSIONS } from "@/constants/permission";
 import { usePathname } from "next/navigation";
 import { usePermission } from "@/hooks/use-permission";
 import { useState } from "react";
@@ -43,158 +27,12 @@ import {
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useSiteSettings } from "@/context/site-settings-context";
-
-interface itemsType {
-  title: string;
-  url: string;
-  icon?: LucideIcon;
-  className?: string;
-  permissions?: string[];
-  items?: {
-    title: string;
-    url: string;
-    icon?: LucideIcon;
-    permissions?: string[];
-  }[];
-}
-
-interface itemsGroupsType {
-  label: string;
-  items: itemsType[];
-}
-
-const itemsGroups: itemsGroupsType[] = [
-  {
-    label: "Dashboard",
-    items: [
-      {
-        title: "Home",
-        url: "/dashboard",
-        icon: Home,
-      },
-    ],
-  },
-
-  {
-    label: "Contacts",
-    items: [
-      {
-        title: "Supplier",
-        url: "/suppliers",
-        icon: Truck,
-        permissions: [
-          PERMISSIONS.READ_ALL_SUPPLIER,
-          PERMISSIONS.READ_OWN_SUPPLIER,
-        ],
-      },
-      {
-        title: "VAT Code",
-        url: "/vat-codes",
-        icon: BadgePercent,
-        permissions: [PERMISSIONS.READ_VAT_CODE],
-      },
-      {
-        title: "VDS TDS",
-        url: "/vds-tds",
-        icon: BadgePercent,
-        permissions: [
-          PERMISSIONS.READ_ALL_VDS_TDS,
-          PERMISSIONS.READ_OWN_VDS_TDS,
-        ],
-      },
-      {
-        title: "Generated Documents",
-        url: "/tax-documents",
-        icon: FileCheck2,
-        permissions: [
-          PERMISSIONS.READ_ALL_TAX_DOCUMENT,
-          PERMISSIONS.READ_OWN_TAX_DOCUMENT,
-          PERMISSIONS.READ_ALL_VDS_TDS,
-          PERMISSIONS.READ_OWN_VDS_TDS,
-        ],
-      },
-    ],
-  },
-
-  {
-    label: "Users",
-    items: [
-      {
-        title: "Users",
-        url: "/users",
-        icon: User,
-        permissions: [PERMISSIONS.READ_USER],
-      },
-      {
-        title: "Roles",
-        url: "/roles",
-        icon: ShieldCog,
-        permissions: [PERMISSIONS.READ_ROLE],
-      },
-    ],
-  },
-  {
-    label: "Settings",
-    items: [
-      {
-        title: "Company Settings",
-        url: "/company-settings",
-        icon: Building2,
-        permissions: [
-          PERMISSIONS.READ_COMPANY_SETTINGS,
-          PERMISSIONS.UPDATE_COMPANY_SETTINGS,
-          PERMISSIONS.READ_ALL_VDS_TDS,
-        ],
-      },
-      {
-        title: "Document Settings",
-        url: "/document-settings",
-        icon: Files,
-        permissions: [
-          PERMISSIONS.READ_DOCUMENT_SETTINGS,
-          PERMISSIONS.UPDATE_DOCUMENT_SETTINGS,
-          PERMISSIONS.READ_COMPANY_SETTINGS,
-          PERMISSIONS.READ_ALL_VDS_TDS,
-        ],
-      },
-      {
-        title: "Site Settings",
-        url: "/site-settings",
-        icon: Palette,
-        permissions: [
-          PERMISSIONS.READ_SITE_SETTINGS,
-          PERMISSIONS.UPDATE_SITE_SETTINGS,
-          PERMISSIONS.READ_COMPANY_SETTINGS,
-          PERMISSIONS.READ_ALL_VDS_TDS,
-        ],
-      },
-    ],
-  },
-
-  {
-    label: "System Logs",
-    items: [
-      {
-        title: "Activity Logs",
-        url: "/activity-logs",
-        icon: Activity,
-        permissions: [
-          PERMISSIONS.READ_ALL_ACTIVITY_LOG,
-          PERMISSIONS.READ_OWN_ACTIVITY_LOG,
-        ],
-      },
-      {
-        title: "Login History",
-        url: "/login-history",
-        icon: History,
-        permissions: [
-          PERMISSIONS.READ_ALL_LOGIN_HISTORY,
-          PERMISSIONS.READ_OWN_LOGIN_HISTORY,
-        ],
-      },
-    ],
-  },
-];
+import {
+  getVisibleNavigationGroups,
+  navigationGroups,
+  NavigationGroup,
+  NavigationItem,
+} from "./navigation";
 
 const checkIsActive = (url: string, pathname: string) => {
   if (!url) return false;
@@ -202,7 +40,7 @@ const checkIsActive = (url: string, pathname: string) => {
 };
 
 const getActiveTitle = (pathname: string) => {
-  for (const group of itemsGroups) {
+  for (const group of navigationGroups) {
     for (const item of group.items) {
       if (
         item.items &&
@@ -237,28 +75,7 @@ export function AppSidebar({
     }
   }
 
-  const filteredGroups = itemsGroups
-    .map((group) => {
-      const filteredItems = group.items
-        .map((item) => {
-          if (item.items) {
-            const validSubItems = item.items.filter(
-              (sub) => !sub.permissions || hasPermission(sub.permissions),
-            );
-            return { ...item, items: validSubItems };
-          }
-          return item;
-        })
-        .filter((item) => {
-          if (item.permissions && !hasPermission(item.permissions))
-            return false;
-          if (item.items && item.items.length === 0) return false;
-          return true;
-        });
-
-      return { ...group, items: filteredItems };
-    })
-    .filter((group) => group.items.length > 0);
+  const filteredGroups = getVisibleNavigationGroups(hasPermission);
 
   return (
     <Sidebar
@@ -320,13 +137,13 @@ export function AppSidebar({
       </SidebarHeader>
 
       <SidebarContent className="scroll-fade scroll-fade-24 px-1">
-        {filteredGroups.map((group: itemsGroupsType, groupIndex: number) => (
+        {filteredGroups.map((group: NavigationGroup, groupIndex: number) => (
           <SidebarGroup key={groupIndex}>
             <SidebarGroupLabel className="text-[9px] font-semibold tracking-[0.14em] text-sidebar-foreground/35 uppercase">
               {group.label}
             </SidebarGroupLabel>
             <SidebarMenu>
-              {group?.items?.map((item: itemsType) => {
+              {group?.items?.map((item: NavigationItem) => {
                 const isUrlActive = checkIsActive(item.url, pathname);
                 const isChildActive = item.items?.some((sub) =>
                   checkIsActive(sub.url, pathname),

@@ -32,7 +32,7 @@ const getAllActivityLogs = async (
   filter?: IActivityLogFilters,
   pagination?: IPaginationOptions,
 ): Promise<IGenericResponse<IActivityLog[]>> => {
-  const { searchTerm, ...filters } = filter || {};
+  const { searchTerm, startDate, endDate, action, ...filters } = filter || {};
   const { page, skip, limit, sortBy, sortOrder } = calculatePagination(
     pagination || {},
   );
@@ -53,6 +53,33 @@ const getAllActivityLogs = async (
         [field]: value,
       })),
     });
+  }
+
+  if (action) {
+    const escapedAction = action.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    andConditions.push({
+      action: { $regex: `^${escapedAction}(?:_|$)`, $options: "i" },
+    });
+  }
+
+  const createdAtRange: { $gte?: Date; $lte?: Date } = {};
+
+  if (startDate) {
+    const parsedStartDate = new Date(startDate);
+    if (!Number.isNaN(parsedStartDate.getTime())) {
+      createdAtRange.$gte = parsedStartDate;
+    }
+  }
+
+  if (endDate) {
+    const parsedEndDate = new Date(endDate);
+    if (!Number.isNaN(parsedEndDate.getTime())) {
+      createdAtRange.$lte = parsedEndDate;
+    }
+  }
+
+  if (Object.keys(createdAtRange).length) {
+    andConditions.push({ createdAt: createdAtRange });
   }
 
   const sortConditions: { [key: string]: SortOrder } = {};

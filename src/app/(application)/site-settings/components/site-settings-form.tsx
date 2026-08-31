@@ -404,7 +404,7 @@ export default function SiteSettingsForm() {
                   )
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -540,7 +540,7 @@ export default function SiteSettingsForm() {
                   )
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -592,14 +592,15 @@ export default function SiteSettingsForm() {
               <Label>Meta description</Label>
               <Textarea rows={4} {...register("seo.metaDescription")} />
             </div>
-            <div className="flex items-center justify-between rounded-lg border p-3 sm:col-span-2">
+            <div className="flex items-center justify-between rounded-lg border p-3 sm:col-span-3">
               <div>
-                <Label>Allow search indexing</Label>
+                <Label htmlFor="allowSearchIndexing">Allow search indexing</Label>
                 <p className="text-xs text-muted-foreground">
                   Keep disabled for a private administration portal.
                 </p>
               </div>
               <Switch
+                id="allowSearchIndexing"
                 checked={allowSearchIndexing}
                 onCheckedChange={(value) =>
                   setValue("seo.allowSearchIndexing", value, {

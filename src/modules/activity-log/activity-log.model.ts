@@ -27,6 +27,11 @@ const ActivityLogSchema: Schema<IActivityLog> = new Schema(
       type: String,
       required: true,
     },
+    device: {
+      type: String,
+      required: true,
+      default: "Unknown device",
+    },
     userAgent: {
       type: String,
       required: true,

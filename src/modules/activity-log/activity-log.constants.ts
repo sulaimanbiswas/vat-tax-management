@@ -2,7 +2,11 @@ export const activityLogSearchableFields = [
   "action",
   "method",
   "endpoint",
-  "statusCode",
+  "ipAddress",
+  "browser",
+  "device",
+  "os",
+  "userAgent",
 ];
 
 export const activityLogFilterableFields = [
@@ -14,14 +18,20 @@ export const activityLogFilterableFields = [
   "action",
   "status",
   "createdAt",
+  "startDate",
+  "endDate",
 ];
 
 export const activityLogDefaultSelectFields = [
   "userId",
   "email",
   "action",
+  "method",
+  "endpoint",
+  "statusCode",
   "ipAddress",
   "browser",
+  "device",
   "userAgent",
   "os",
   "status",

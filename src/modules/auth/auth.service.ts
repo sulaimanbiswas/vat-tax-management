@@ -25,7 +25,7 @@ const loginUser = async (payload: ILoginPayload, trackingInfo: any) => {
   } catch (error: unknown) {
     await loginHistoryServices.createLoginHistory({
       email: identifier,
-      action: "login",
+      action: "failed_login",
       ...trackingInfo,
       status: "failure",
     });
@@ -42,7 +42,7 @@ const loginUser = async (payload: ILoginPayload, trackingInfo: any) => {
     await loginHistoryServices.createLoginHistory({
       userId: (user as any)._id,
       email: user.email,
-      action: "login",
+      action: "failed_login",
       ...trackingInfo,
       status: "failure",
     });

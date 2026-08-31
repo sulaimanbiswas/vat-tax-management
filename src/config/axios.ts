@@ -1,4 +1,5 @@
 import axios from "axios";
+import { isPublicPagePath } from "@/lib/auth-routes";
 
 const api = axios.create({
   baseURL: "/api",
@@ -28,11 +29,16 @@ api.interceptors.response.use(
 
   async (error) => {
     const originalRequest = error.config;
+    const isPublicPage =
+      typeof window !== "undefined" &&
+      isPublicPagePath(window.location.pathname);
 
     if (
-      error.response.status === 401 &&
+      error.response?.status === 401 &&
+      originalRequest &&
       !originalRequest._retry &&
-      originalRequest.url !== "/auth/login"
+      originalRequest.url !== "/auth/login" &&
+      !isPublicPage
     ) {
       if (isRefreshing) {
         return new Promise<void>(function (resolve, reject) {
@@ -66,7 +72,7 @@ api.interceptors.response.use(
 
         if (typeof window !== "undefined") {
           const currentPath = window.location.pathname;
-          if (currentPath !== "/login") {
+          if (!isPublicPagePath(currentPath)) {
             window.location.href = "/login";
           }
         }

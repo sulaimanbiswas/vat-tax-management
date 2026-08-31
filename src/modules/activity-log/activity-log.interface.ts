@@ -8,6 +8,7 @@ export interface IActivityLog extends Document {
   endpoint: string;
   ipAddress: string;
   browser: string;
+  device: string;
   userAgent: string;
   os: string;
   statusCode: number;
@@ -30,6 +31,8 @@ export interface IActivityLogFilters {
   status?: "success" | "failure";
   createdAt?: Date;
   updatedAt?: Date;
+  startDate?: string;
+  endDate?: string;
 }
 
 // Create Payload
@@ -40,6 +43,7 @@ export interface ICreateActivityLogPayload {
   action: string;
   ipAddress: string;
   browser: string;
+  device: string;
   userAgent: string;
   os: string;
   status: "success" | "failure";

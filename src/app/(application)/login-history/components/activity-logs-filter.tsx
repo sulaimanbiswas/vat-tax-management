@@ -297,6 +297,7 @@ const ActivityLogsFilter = ({
                       <SelectItem value="all">All Actions</SelectItem>
                       <SelectItem value="login">Login</SelectItem>
                       <SelectItem value="logout">Logout</SelectItem>
+                      <SelectItem value="failed_login">Failed login</SelectItem>
                     </SelectGroup>
                   </SelectContent>
                 </Select>

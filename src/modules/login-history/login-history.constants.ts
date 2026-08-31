@@ -1,4 +1,12 @@
-export const loginHistorySearchableFields = ["name", "description", "slug"];
+export const loginHistorySearchableFields = [
+  "email",
+  "action",
+  "ipAddress",
+  "browser",
+  "device",
+  "os",
+  "userAgent",
+];
 
 export const loginHistoryFilterableFields = [
   "searchTerm",
@@ -10,6 +18,8 @@ export const loginHistoryFilterableFields = [
   "status",
   "createdAt",
   "updatedAt",
+  "startDate",
+  "endDate",
 ];
 
 export const loginHistoryDefaultSelectFields = [
@@ -18,6 +28,7 @@ export const loginHistoryDefaultSelectFields = [
   "action",
   "ipAddress",
   "browser",
+  "device",
   "userAgent",
   "os",
   "status",

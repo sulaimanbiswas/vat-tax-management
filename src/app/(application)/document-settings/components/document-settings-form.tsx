@@ -169,9 +169,8 @@ function DocumentAssetField({
         <p className="mt-1 text-xs leading-4 text-muted-foreground">{hint}</p>
       </div>
       <div
-        className={`flex items-center justify-center overflow-hidden rounded-lg border bg-muted/30 ${
-          square ? "h-32" : "h-28"
-        }`}
+        className={`flex items-center justify-center overflow-hidden rounded-lg border bg-muted/30 ${square ? "h-32" : "h-28"
+          }`}
       >
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -354,15 +353,18 @@ export default function DocumentSettingsForm() {
               register={register}
               type="number"
             />
-            <div className="flex items-center justify-between rounded-lg border p-3 sm:col-span-2">
+            <div className="flex items-center justify-between rounded-lg border p-3 sm:col-span-3">
               <div>
-                <Label>Reset every fiscal year</Label>
+                <Label htmlFor="resetSequenceEachFiscalYear">
+                  Reset every fiscal year
+                </Label>
                 <p className="text-xs text-muted-foreground">
                   Maintains a separate auditable sequence per Bangladesh fiscal
                   year.
                 </p>
               </div>
               <Switch
+                id="resetSequenceEachFiscalYear"
                 checked={numbering.resetSequenceEachFiscalYear}
                 onCheckedChange={(value) =>
                   setValue("numbering.resetSequenceEachFiscalYear", value, {
@@ -471,7 +473,7 @@ export default function DocumentSettingsForm() {
             <div className="space-y-2">
               <Label>Bangla document font</Label>
               <Select value={printing.fontFamily} disabled>
-                <SelectTrigger>
+                <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -491,7 +493,7 @@ export default function DocumentSettingsForm() {
                   })
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -512,7 +514,7 @@ export default function DocumentSettingsForm() {
                   )
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -529,12 +531,13 @@ export default function DocumentSettingsForm() {
             />
             <div className="flex items-center justify-between rounded-lg border p-3 sm:col-span-2">
               <div>
-                <Label>Show copy label</Label>
+                <Label htmlFor="showCopyLabel">Show copy label</Label>
                 <p className="text-xs text-muted-foreground">
                   Displays office/supplier copy information on supported forms.
                 </p>
               </div>
               <Switch
+                id="showCopyLabel"
                 checked={printing.showCopyLabel}
                 onCheckedChange={(value) =>
                   setValue("printing.showCopyLabel", value, {
@@ -564,12 +567,13 @@ export default function DocumentSettingsForm() {
             />
             <div className="flex items-center justify-between rounded-lg border p-3">
               <div>
-                <Label>Require company BIN</Label>
+                <Label htmlFor="requireBin">Require company BIN</Label>
                 <p className="text-xs text-muted-foreground">
                   Blocks issuance when Company Settings has no BIN.
                 </p>
               </div>
               <Switch
+                id="requireBin"
                 checked={compliance.requireBinForMushak66}
                 onCheckedChange={(value) =>
                   setValue("compliance.requireBinForMushak66", value, {
@@ -580,12 +584,13 @@ export default function DocumentSettingsForm() {
             </div>
             <div className="flex items-center justify-between rounded-lg border p-3">
               <div>
-                <Label>Require authorized officer</Label>
+                <Label htmlFor="requireAuthorizedOfficer">Require authorized officer</Label>
                 <p className="text-xs text-muted-foreground">
                   Blocks issuance if officer name/designation is incomplete.
                 </p>
               </div>
               <Switch
+                id="requireAuthorizedOfficer"
                 checked={compliance.requireAuthorizedOfficer}
                 onCheckedChange={(value) =>
                   setValue("compliance.requireAuthorizedOfficer", value, {
@@ -614,12 +619,13 @@ export default function DocumentSettingsForm() {
             />
             <div className="flex items-center justify-between rounded-lg border p-3">
               <div>
-                <Label>Email on issue</Label>
+                <Label htmlFor="emailOnDocumentIssue">Email on issue</Label>
                 <p className="text-xs text-muted-foreground">
                   Send a notification after a document is issued.
                 </p>
               </div>
               <Switch
+                id="emailOnDocumentIssue"
                 checked={notifications.emailOnDocumentIssue}
                 onCheckedChange={(value) =>
                   setValue("notifications.emailOnDocumentIssue", value, {

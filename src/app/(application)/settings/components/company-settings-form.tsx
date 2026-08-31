@@ -14,7 +14,7 @@ import {
   UserRoundCheck,
 } from "lucide-react";
 import { useEffect } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -39,6 +39,7 @@ import {
   fetchCompanySettings,
   saveCompanySettings,
 } from "@/services/company-settings.service";
+import { DatePicker } from "@/components/partial/date-picker";
 
 const defaults = {
   company: {
@@ -288,22 +289,36 @@ export default function CompanySettingsForm() {
               name="company.incorporationNo"
               register={register}
             />
-            <InputField
-              label="Incorporation date"
+            <Controller
               name="company.incorporationDate"
-              register={register}
-              type="date"
+              control={control}
+              render={({ field, fieldState }) => (
+                <DatePicker
+                  id={field.name}
+                  label="Incorporation date"
+                  value={field.value}
+                  onChange={field.onChange}
+                  error={fieldState.error?.message}
+                />
+              )}
             />
             <InputField
               label="Trade license number"
               name="company.tradeLicenseNo"
               register={register}
             />
-            <InputField
-              label="Trade license expiry"
+            <Controller
               name="company.tradeLicenseExpiry"
-              register={register}
-              type="date"
+              control={control}
+              render={({ field, fieldState }) => (
+                <DatePicker
+                  id={field.name}
+                  label="Trade license expiry"
+                  value={field.value}
+                  onChange={field.onChange}
+                  error={fieldState.error?.message}
+                />
+              )}
             />
             <InputField
               label="Business phone"
@@ -335,11 +350,18 @@ export default function CompanySettingsForm() {
               required
             />
             <InputField label="e-TIN" name="tax.tin" register={register} />
-            <InputField
-              label="VAT registration date"
+            <Controller
               name="tax.vatRegistrationDate"
-              register={register}
-              type="date"
+              control={control}
+              render={({ field, fieldState }) => (
+                <DatePicker
+                  id={field.name}
+                  label="VAT registration date"
+                  value={field.value}
+                  onChange={field.onChange}
+                  error={fieldState.error?.message}
+                />
+              )}
             />
             <div className="space-y-2">
               <Label>VAT registration type</Label>
@@ -349,7 +371,7 @@ export default function CompanySettingsForm() {
                   setValue("tax.vatRegistrationType", v, { shouldDirty: true })
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
