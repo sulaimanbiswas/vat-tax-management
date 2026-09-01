@@ -2,6 +2,7 @@ import "server-only";
 
 import { randomUUID } from "crypto";
 import { mkdir, readFile, writeFile } from "fs/promises";
+import { tmpdir } from "os";
 import path from "path";
 import { ApiError } from "@/errors/api-error";
 import {
@@ -12,7 +13,16 @@ import {
 } from "./upload.constants";
 
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
-const uploadsRoot = path.resolve(process.cwd(), "uploads");
+
+const isReadOnlyServerlessRuntime =
+  Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) ||
+  process.cwd().startsWith(`${path.sep}var${path.sep}task`);
+
+const uploadsRoot = process.env.UPLOADS_DIR?.trim()
+  ? path.resolve(process.env.UPLOADS_DIR.trim())
+  : isReadOnlyServerlessRuntime
+    ? path.join(tmpdir(), "vat-tax-management", "uploads")
+    : path.resolve(process.cwd(), "uploads");
 
 const identifyImage = (buffer: Buffer) => {
   if (
@@ -73,6 +83,7 @@ export const storeAssetBuffer = async (
 
   const detected = identifyImage(buffer);
   const directory = getScopeDirectory(scope);
+  await mkdir(uploadsRoot, { recursive: true });
   await mkdir(directory, { recursive: true });
   const filename = `${kind}-${randomUUID()}.${detected.extension}`;
   await writeFile(path.join(directory, filename), buffer, { flag: "wx" });
