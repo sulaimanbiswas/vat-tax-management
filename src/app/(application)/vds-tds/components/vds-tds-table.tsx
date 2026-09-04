@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchVdsTds, softDeleteVdsTds } from "@/services/vds-tds.service";
 import { Pagination } from "@/components/partial/pagination";
@@ -83,6 +83,7 @@ const VdsTdsTable = () => {
 
   const { hasPermission } = usePermission();
   const queryClient = useQueryClient();
+  const generatedDocumentTab = useRef<Window | null>(null);
 
   const canUpdateVdsTds = hasPermission([PERMISSIONS.UPDATE_VDS_TDS]);
   const canDeleteVdsTds = hasPermission([PERMISSIONS.SOFT_DELETE_VDS_TDS]);
@@ -142,6 +143,7 @@ const VdsTdsTable = () => {
           "The record has been deleted and will no longer be accessible.",
       });
       queryClient.invalidateQueries({ queryKey: ["vds-tds"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
     },
     onError: (error: unknown) => {
       const apiError = error as {
@@ -162,9 +164,24 @@ const VdsTdsTable = () => {
       toast.success(response.message || "Mushak 6.6 generated successfully", {
         description: `${response.data.documentNumber} has been saved permanently.`,
       });
-      router.push(`/share/mushak/6.6?id=${response.data._id}`);
+      queryClient.invalidateQueries({ queryKey: ["tax-documents"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+
+      const shareUrl = `/share/mushak/6.6?id=${response.data._id}`;
+      if (
+        generatedDocumentTab.current &&
+        !generatedDocumentTab.current.closed
+      ) {
+        generatedDocumentTab.current.opener = null;
+        generatedDocumentTab.current.location.href = shareUrl;
+      } else {
+        window.open(shareUrl, "_blank", "noopener,noreferrer");
+      }
+      generatedDocumentTab.current = null;
     },
     onError: (error: any) => {
+      generatedDocumentTab.current?.close();
+      generatedDocumentTab.current = null;
       toast.error("Could not generate Mushak 6.6", {
         description:
           error?.response?.data?.message ||
@@ -239,6 +256,7 @@ const VdsTdsTable = () => {
 
   const handleGenerateReport = (type: string) => {
     if (type !== "6.6") return;
+    generatedDocumentTab.current = window.open("about:blank", "_blank");
     generateDocumentMutation.mutate({
       documentType: "mushak-6.6",
       filters: {

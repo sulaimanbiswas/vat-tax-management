@@ -8,6 +8,7 @@ export interface DashboardSummary {
     start: string;
     end: string;
     completion: number;
+    records: number;
     openRecords: number;
     finalizedRecords: number;
   };

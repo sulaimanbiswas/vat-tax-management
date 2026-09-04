@@ -201,6 +201,7 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
       });
       queryClient.invalidateQueries({ queryKey: ["vds-tds"] });
       queryClient.invalidateQueries({ queryKey: ["vdsTdsById", vdsTdsId] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
       router.push("/vds-tds");
       form.reset();
     },

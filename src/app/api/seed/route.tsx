@@ -13,7 +13,7 @@ export const GET = catchAsync(async (request: NextRequest) => {
   const reseed = searchParams.get("reseed");
 
   const superAdminEmail = "superadmin@example.com";
-  const superAdminPassword = "SuperAdmin@123";
+  const superAdminPassword = "password";
 
   const isSuperAdminRoleExists = await Role.exists({ slug: "super-admin" });
   const isSuperAdminUserExists = await User.exists({ email: superAdminEmail });

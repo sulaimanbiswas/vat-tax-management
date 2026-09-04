@@ -44,6 +44,8 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
+import { IVdsTds } from "@/modules/vds-tds/vds-tds.interface";
+import { VdsTdsCreatedDialog } from "./vds-tds-created-dialog";
 
 const VdsTdsCreateForm = () => {
     const queryClient = useQueryClient();
@@ -56,6 +58,7 @@ const VdsTdsCreateForm = () => {
     const [vatSearch, setVatSearch] = useState("");
     const [debouncedVatSearch, setDebouncedVatSearch] = useState("");
     const [isVatDropdownOpen, setIsVatDropdownOpen] = useState(false);
+    const [createdAssessment, setCreatedAssessment] = useState<IVdsTds | null>(null);
 
     useEffect(() => {
         const timer = setTimeout(() => setDebouncedSupplierSearch(supplierSearch), 300);
@@ -165,7 +168,8 @@ const VdsTdsCreateForm = () => {
                 description: "VDS/TDS calculation has been successfully recorded.",
             });
             queryClient.invalidateQueries({ queryKey: ["vds-tds"] });
-            router.push("/vds-tds");
+            queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+            setCreatedAssessment(data.data);
             form.reset();
         },
         onError: (error: any) => {
@@ -623,6 +627,10 @@ const VdsTdsCreateForm = () => {
                     </div>
                 </div>
             </div>
+            <VdsTdsCreatedDialog
+                assessment={createdAssessment}
+                onGoToRegister={() => router.push("/vds-tds")}
+            />
         </form>
     );
 };

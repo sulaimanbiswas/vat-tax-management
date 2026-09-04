@@ -42,12 +42,6 @@ const compactNumber = new Intl.NumberFormat("en-BD", {
 
 const money = (value: number) => `৳ ${compactNumber.format(value || 0)}`;
 
-const trend = (current: number, previous: number) => {
-  if (!previous) return current ? "New this month" : "No change";
-  const percent = ((current - previous) / previous) * 100;
-  return `${percent >= 0 ? "+" : ""}${percent.toFixed(1)}%`;
-};
-
 const humanizeAction = (value: string) =>
   value
     .replaceAll("_", " ")
@@ -105,34 +99,34 @@ const Dashboard = () => {
     );
   }
 
-  const { totals, previousPeriod, period } = data;
-  const hasDrafts = period.openRecords > 0;
+  const { totals, period } = data;
+  const hasDrafts = totals.draft > 0;
   const headline = totals.records
     ? hasDrafts
-      ? `${period.openRecords} record${period.openRecords === 1 ? "" : "s"} need review.`
-      : `${period.label} is under control.`
+      ? `${totals.draft} record${totals.draft === 1 ? "" : "s"} need review.`
+      : `${totals.records} active record${totals.records === 1 ? "" : "s"} are up to date.`
     : `Your ${period.label} workspace is ready.`;
   const supportCopy = totals.records
-    ? `${period.finalizedRecords} of ${totals.draft + totals.finalized} active records are finalized. Live totals were refreshed ${formatDistanceToNow(new Date(data.generatedAt), { addSuffix: true })}.`
+    ? `Showing cumulative values from every active VDS/TDS record. ${period.records} record${period.records === 1 ? "" : "s"} belong to ${period.label}. Refreshed ${formatDistanceToNow(new Date(data.generatedAt), { addSuffix: true })}.`
     : "Create your first VDS/TDS assessment to start the live compliance overview.";
 
   const metrics = [
     {
       label: "Tax base",
       value: money(totals.invoiceAmount),
-      change: trend(totals.invoiceAmount, previousPeriod.invoiceAmount),
-      detail: "vs. previous month",
+      change: `${totals.records} total records`,
+      detail: "All active records",
     },
     {
       label: "VDS payable",
       value: money(totals.vdsAmount),
-      change: trend(totals.vdsAmount, previousPeriod.vdsAmount),
-      detail: `${totals.records} period records`,
+      change: `${totals.finalized} finalized`,
+      detail: "Cumulative amount",
     },
     {
       label: "TDS payable",
       value: money(totals.tdsAmount),
-      change: trend(totals.tdsAmount, previousPeriod.tdsAmount),
+      change: `${totals.generatedDocuments} issued`,
       detail: `${totals.generatedDocuments} documents issued`,
     },
     {
@@ -366,14 +360,14 @@ const Dashboard = () => {
                 {
                   icon: FileCheck2,
                   label: "Generated documents",
-                  detail: `${totals.generatedDocuments} issued this month`,
+                  detail: `${totals.generatedDocuments} issued in total`,
                   warning: false,
                 },
                 {
                   icon: hasDrafts ? CircleAlert : BadgeCheck,
                   label: "Pending review",
                   detail: hasDrafts
-                    ? `${period.openRecords} draft records need attention`
+                    ? `${totals.draft} draft records need attention`
                     : "No draft records outstanding",
                   warning: hasDrafts,
                 },

@@ -63,6 +63,7 @@ export default function GeneratedDocumentsTable() {
       setSelectedDocument(null);
       if (documents.length === 1 && page > 1) setPage((value) => value - 1);
       await queryClient.invalidateQueries({ queryKey: ["tax-documents"] });
+      await queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
     },
     onError: (error: any) => {
       toast.error("Could not delete generated document", {
@@ -176,7 +177,11 @@ export default function GeneratedDocumentsTable() {
                     <TableCell>
                       <div className="flex items-center justify-end gap-2">
                         <Button asChild size="sm" variant="outline">
-                          <Link href={`/share/mushak/6.6?id=${doc._id}`}>
+                          <Link
+                            href={`/share/mushak/6.6?id=${doc._id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
                             <ExternalLink className="size-4" /> Open
                           </Link>
                         </Button>
