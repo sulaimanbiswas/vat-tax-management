@@ -597,7 +597,7 @@ const VdsTdsCreateForm = () => {
                             </div>
 
                             <div className="flex justify-between items-center p-3 rounded bg-yellow-400/20 border border-yellow-400/50">
-                                <span className="font-semibold text-yellow-800 dark:text-yellow-500">TDS Amount:</span>
+                                <span className="font-semibold text-yellow-800 dark:text-yellow-500">TDS:</span>
                                 <span className="font-bold text-yellow-800 dark:text-yellow-500">
                                     ৳ {Number(form.watch("tdsAmount") || 0).toFixed(2)}
                                 </span>
