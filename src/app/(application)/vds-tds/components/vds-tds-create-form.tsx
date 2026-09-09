@@ -123,6 +123,7 @@ const VdsTdsCreateForm = () => {
         form.setValue("vatCodeId", vatCode._id, { shouldValidate: true });
         form.setValue("vatServiceCode", vatCode.serviceCode, { shouldValidate: true });
         form.setValue("vatRate", String(vatCode.vatRate) as any, { shouldValidate: true }); // String হিসেবে সেট করা হলো
+        form.setValue("taxRate", String(vatCode.sdRate ?? 0), { shouldValidate: true });
         setIsVatDropdownOpen(false);
         setVatSearch(`${vatCode.serviceCode} - ${vatCode.serviceName}`);
     };
@@ -424,7 +425,7 @@ const VdsTdsCreateForm = () => {
                                             >
                                                 <div className="font-semibold text-sm text-primary">{code.serviceCode}</div>
                                                 <div className="text-xs text-muted-foreground mt-0.5">
-                                                    {code.serviceName} | <span className="font-medium text-foreground">Rate: {code.vatRate}%</span>
+                                                    {code.serviceName} | <span className="font-medium text-foreground">VAT Rate: {code.vatRate}% | TDS Rate: {code.sdRate ?? 0}%</span>
                                                 </div>
                                             </div>
                                         ))
@@ -535,7 +536,7 @@ const VdsTdsCreateForm = () => {
                             control={form.control}
                             render={({ field, fieldState }) => (
                                 <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor="taxRate">Tax Rate (TDS) <span className="text-destructive">*</span></FieldLabel>
+                                    <FieldLabel htmlFor="taxRate">Tax Rate (TDS, Auto-filled) <span className="text-destructive">*</span></FieldLabel>
                                     <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
                                         <InputGroupInput
                                             type="number"
@@ -589,7 +590,7 @@ const VdsTdsCreateForm = () => {
                             </div>
 
                             <div className="flex justify-between items-center p-3 rounded bg-yellow-400/20 border border-yellow-400/50">
-                                <span className="font-semibold text-yellow-800 dark:text-yellow-500">VDS Amount:</span>
+                                <span className="font-semibold text-yellow-800 dark:text-yellow-500">VDS ({isIncludedInVat ? "Included" : "Excluded"}):</span>
                                 <span className="font-bold text-yellow-800 dark:text-yellow-500">
                                     ৳ {Number(form.watch("vdsAmount") || 0).toFixed(2)}
                                 </span>

@@ -141,11 +141,11 @@ const VatCodesCreateForm = () => {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="sdRate">SD Rate</FieldLabel>
+              <FieldLabel htmlFor="sdRate">TDS Rate</FieldLabel>
               <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
                 <InputGroupInput
                   id="sdRate"
-                  placeholder="Enter SD rate"
+                  placeholder="Enter TDS rate"
                   {...field}
                   aria-invalid={fieldState.invalid}
                 />

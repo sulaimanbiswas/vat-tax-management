@@ -496,7 +496,7 @@ const VdsTdsTable = () => {
 
                       <TableCell>
                         <div className="text-sm ">
-                          VDS: ৳ {Number(item.vdsAmount ?? 0).toFixed(2)}
+                          VDS ({item.isIncludedInVat ? "Included" : "Excluded"}): ৳ {Number(item.vdsAmount ?? 0).toFixed(2)}
                         </div>
                         <div className="text-sm ">
                           TDS: ৳ {Number(item.tdsAmount ?? 0).toFixed(2)}

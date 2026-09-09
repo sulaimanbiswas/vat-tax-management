@@ -10,8 +10,8 @@ export const createVatCodeZodSchema = z.object({
     .max(100, "VAT rate cannot exceed 100"),
   sdRate: z
     .number()
-    .min(0, "SD rate must be a positive number")
-    .max(100, "SD rate cannot exceed 100"),
+    .min(0, "TDS rate must be a positive number")
+    .max(100, "TDS rate cannot exceed 100"),
   status: z.enum(["active", "inactive"]).default("active"),
 });
 
@@ -26,7 +26,7 @@ export const createVatCodeFormSchema = z.object({
     .regex(/^(0|[1-9]\d?|100)$/, "VAT rate must be a number between 0 and 100"),
   sdRate: z
     .string()
-    .regex(/^(0|[1-9]\d?|100)$/, "SD rate must be a number between 0 and 100"),
+    .regex(/^(0|[1-9]\d?|100)$/, "TDS rate must be a number between 0 and 100"),
   status: z.enum(["active", "inactive"]),
 });
 

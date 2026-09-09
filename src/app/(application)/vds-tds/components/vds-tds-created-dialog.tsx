@@ -15,7 +15,7 @@ import { toast } from "sonner";
 
 type AssessmentSummary = Pick<
   IVdsTds,
-  "invoiceAmount" | "vdsAmount" | "tdsAmount" | "netPayableAmount"
+  "invoiceAmount" | "vdsAmount" | "tdsAmount" | "netPayableAmount" | "isIncludedInVat"
 >;
 
 interface VdsTdsCreatedDialogProps {
@@ -50,13 +50,15 @@ export function VdsTdsCreatedDialog({
   assessment,
   onGoToRegister,
 }: VdsTdsCreatedDialogProps) {
+  const vdsLabel = `VDS (${assessment?.isIncludedInVat ? "Included" : "Excluded"})`;
+
   const handleCopy = async () => {
     if (!assessment) return;
 
     const summary = [
-      `Invoice Value: ${formatAmount(assessment.invoiceAmount)}`,
-      `VDS Amount: ${formatAmount(assessment.vdsAmount)}`,
-      `TDS Amount: ${formatAmount(assessment.tdsAmount)}`,
+      `Invoice Value: tk. ${formatAmount(assessment.invoiceAmount)}`,
+      `${vdsLabel}: ${formatAmount(assessment.vdsAmount)}`,
+      `TDS : ${formatAmount(assessment.tdsAmount)}`,
       `Net Payable: ${formatAmount(assessment.netPayableAmount)}`,
     ].join("\n");
 
@@ -72,7 +74,7 @@ export function VdsTdsCreatedDialog({
 
   const rows = [
     ["Invoice Value", assessment?.invoiceAmount],
-    ["VDS Amount", assessment?.vdsAmount],
+    [vdsLabel, assessment?.vdsAmount],
     ["TDS Amount", assessment?.tdsAmount],
     ["Net Payable", assessment?.netPayableAmount],
   ] as const;
