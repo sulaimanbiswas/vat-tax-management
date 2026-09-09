@@ -58,7 +58,7 @@ export function VdsTdsCreatedDialog({
     const summary = [
       `Invoice Value: tk. ${formatAmount(assessment.invoiceAmount)}`,
       `${vdsLabel}: ${formatAmount(assessment.vdsAmount)}`,
-      `TDS : ${formatAmount(assessment.tdsAmount)}`,
+      `TDS: ${formatAmount(assessment.tdsAmount)}`,
       `Net Payable: ${formatAmount(assessment.netPayableAmount)}`,
     ].join("\n");
 
@@ -75,7 +75,7 @@ export function VdsTdsCreatedDialog({
   const rows = [
     ["Invoice Value", assessment?.invoiceAmount],
     [vdsLabel, assessment?.vdsAmount],
-    ["TDS Amount", assessment?.tdsAmount],
+    ["TDS", assessment?.tdsAmount],
     ["Net Payable", assessment?.netPayableAmount],
   ] as const;
 
