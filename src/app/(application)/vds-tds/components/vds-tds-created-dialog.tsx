@@ -56,10 +56,10 @@ export function VdsTdsCreatedDialog({
     if (!assessment) return;
 
     const summary = [
-      `Invoice Value: tk. ${formatAmount(assessment.invoiceAmount)}`,
-      `${vdsLabel}: ${formatAmount(assessment.vdsAmount)}`,
-      `TDS: ${formatAmount(assessment.tdsAmount)}`,
-      `Net Payable: ${formatAmount(assessment.netPayableAmount)}`,
+      `Invoice Value: ৳${formatAmount(assessment.invoiceAmount)}`,
+      `${vdsLabel}: ৳${formatAmount(assessment.vdsAmount)}`,
+      `TDS: ৳${formatAmount(assessment.tdsAmount)}`,
+      `Net Payable: ৳${formatAmount(assessment.netPayableAmount)}`,
     ].join("\n");
 
     try {
