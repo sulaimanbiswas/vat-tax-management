@@ -170,11 +170,11 @@ const VatCodesEditForm = ({ userId }: { userId: string }) => {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="sdRate">SD Rate</FieldLabel>
+              <FieldLabel htmlFor="sdRate">TDS Rate</FieldLabel>
               <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
                 <InputGroupInput
                   id="sdRate"
-                  placeholder="Enter SD rate"
+                  placeholder="Enter TDS rate"
                   {...field}
                   aria-invalid={fieldState.invalid}
                 />
@@ -211,12 +211,12 @@ const VatCodesEditForm = ({ userId }: { userId: string }) => {
             {isPending ? (
               <>
                 <Loader className="animate-spin" />
-                Creating...
+                Updating...
               </>
             ) : (
               <>
                 <User className="h-4 w-4" />
-                Create User
+                Update VAT Code
               </>
             )}
           </Button>

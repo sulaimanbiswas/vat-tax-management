@@ -155,6 +155,7 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
     form.setValue("vatCodeId", vatCode._id, { shouldValidate: true });
     form.setValue("vatServiceCode", vatCode.serviceCode, { shouldValidate: true });
     form.setValue("vatRate", String(vatCode.vatRate) as any, { shouldValidate: true });
+    form.setValue("taxRate", String(vatCode.sdRate) as any, { shouldValidate: true });
     setIsVatDropdownOpen(false);
     setVatSearch(`${vatCode.serviceCode} - ${vatCode.serviceName}`);
   };

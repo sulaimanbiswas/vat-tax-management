@@ -6,8 +6,8 @@ import { PERMISSIONS } from "@/constants/permission";
 import UsersEditForm from "../../components/vat-codes-edit-form";
 
 export const metadata = {
-  title: "Edit User",
-  description: "Fill in the details to edit the user.",
+  title: "Edit VAT Code",
+  description: "Fill in the details to edit the VAT code.",
 };
 
 const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
@@ -40,10 +40,10 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
         <Card className="w-full max-w-full overflow-visible shadow-md pt-0">
           <CardHeader className="border-b p-4  bg-primary/5">
             <div className="text-xl font-semibold tracking-tight md:text-2xl">
-              User
+              VAT Code
             </div>
             <p className="text-muted-foreground">
-              Fill in the details to edit the user.
+              Fill in the details to edit the VAT code.
             </p>
           </CardHeader>
           <CardContent>
