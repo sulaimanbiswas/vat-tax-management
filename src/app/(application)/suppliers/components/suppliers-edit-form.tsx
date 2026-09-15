@@ -169,8 +169,6 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
       ...data,
       primaryEmail: data.primaryEmail === "" ? undefined : data.primaryEmail,
       website: data.website === "" ? undefined : data.website,
-      tradeLicenseNo:
-        data.tradeLicenseNo === "" ? undefined : data.tradeLicenseNo,
       bankDetails:
         data.bankDetails?.accountNumber === "" ? undefined : data.bankDetails,
     };
