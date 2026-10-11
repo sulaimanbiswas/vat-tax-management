@@ -7,13 +7,20 @@ import { Home, Plus, Truck } from "lucide-react";
 import Link from "next/link";
 import VdsTdsTable from "./components/vds-tds-table";
 
-const Page = () => {
+const Page = async ({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) => {
+  const params = await searchParams;
+  const initialFilters = Object.fromEntries(
+    Object.entries(params).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string",
+    ),
+  );
   return (
     <PermissionGuard
-      permissions={[
-        PERMISSIONS.READ_ALL_VDS_TDS,
-        PERMISSIONS.READ_OWN_VDS_TDS,
-      ]}
+      permissions={[PERMISSIONS.READ_ALL_VDS_TDS, PERMISSIONS.READ_OWN_VDS_TDS]}
     >
       <div className="grid w-full max-w-full grid-cols-1 gap-6">
         <div className="flex w-full flex-col gap-4">
@@ -24,7 +31,10 @@ const Page = () => {
                 icon: <Home className="size-4" />,
                 href: "/dashboard",
               },
-              { label: "VDS TDS Assessment", icon: <Truck className="size-4" /> },
+              {
+                label: "VDS TDS Assessment",
+                icon: <Truck className="size-4" />,
+              },
             ]}
             itemsToDisplay={4}
           />
@@ -50,7 +60,7 @@ const Page = () => {
             </Protect>
           </div>
         </div>
-        <VdsTdsTable />
+        <VdsTdsTable initialFilters={initialFilters} />
       </div>
     </PermissionGuard>
   );

@@ -26,7 +26,7 @@ export const fetchPublicTaxDocumentById = async (id: string) => {
   const response = await fetch(`/api/public/tax-document/${id}`, {
     cache: "no-store",
   });
-  if (!response.ok) throw new Error("Shared Mushak 6.6 could not be loaded");
+  if (!response.ok) throw new Error("Shared Tax document could not be loaded");
   return (await response.json()) as IApiResponse<ITaxDocument>;
 };
 

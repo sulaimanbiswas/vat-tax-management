@@ -14,7 +14,7 @@ export const GET = catchAsync(
     return sendResponse({
       statusCode: 200,
       success: true,
-      message: "Shared Mushak 6.6 retrieved successfully",
+      message: "Shared Tax document retrieved successfully",
       data,
     });
   },

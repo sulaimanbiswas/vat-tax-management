@@ -15,6 +15,7 @@ const VatCodeSchema: Schema<IVatCode> = new Schema(
       required: true,
       trim: true,
     },
+    section: { type: String, trim: true, maxlength: 100 },
     description: {
       type: String,
       trim: true,
@@ -78,5 +79,11 @@ VatCodeSchema.pre(/^find/, function (this: Query<IVatCode, IVatCode>) {
 const VatCode =
   (models.VatCode as Model<IVatCode, VatServiceModel>) ||
   model<IVatCode, VatServiceModel>("VatCode", VatCodeSchema);
+
+// Extend the cached development model so strict mode keeps the new field.
+if (!VatCode.schema.path("section")) {
+  VatCode.schema.add({ section: { type: String, trim: true, maxlength: 100 } });
+  VatCode.recompileSchema();
+}
 
 export default VatCode;

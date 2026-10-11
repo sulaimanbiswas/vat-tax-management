@@ -20,7 +20,7 @@ export const GET = catchAsync(
       : ENV.API_BASE_URL
         ? new URL(ENV.API_BASE_URL).origin
         : request.nextUrl.origin;
-    const shareUrl = new URL("/share/mushak/6.6", configuredOrigin);
+    const shareUrl = new URL(document.documentType === "tds-certificate" ? "/share/tds-certificate" : "/share/mushak/6.6", configuredOrigin);
     shareUrl.searchParams.set("id", id);
     shareUrl.searchParams.set("pdf", "1");
     const pdf = await generateSelectablePdf(shareUrl.toString());
@@ -34,7 +34,7 @@ export const GET = catchAsync(
       headers: {
         "Content-Type": "application/pdf",
         "Content-Length": String(pdf.length),
-        "Content-Disposition": `attachment; filename="Mushak-6.6-${safeNumber}.pdf"`,
+        "Content-Disposition": `attachment; filename="${document.documentType === "tds-certificate" ? "TDS" : "Mushak-6.6"}-${safeNumber}.pdf"`,
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
       },

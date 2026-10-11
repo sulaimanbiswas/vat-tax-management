@@ -290,6 +290,7 @@ const VatCodesTable = () => {
                   <TableHead className="w-16 font-semibold">SL</TableHead>
                   <TableHead className="font-semibold">Service Code</TableHead>
                   <TableHead className="font-semibold">Service Name</TableHead>
+                  <TableHead className="font-semibold">Section</TableHead>
                   <TableHead className="font-semibold max-w-62.5">
                     Description
                   </TableHead>
@@ -349,6 +350,7 @@ const VatCodesTable = () => {
                       </TableCell>
                       <TableCell>{vatCode.serviceCode}</TableCell>
                       <TableCell>{vatCode.serviceName}</TableCell>
+                      <TableCell>{vatCode.section || "—"}</TableCell>
                       <TableCell className="max-w-62.5 overflow-hidden text-ellipsis whitespace-nowrap">
                         {vatCode.description ? vatCode.description : "-"}
                       </TableCell>

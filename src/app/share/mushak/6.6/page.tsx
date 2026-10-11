@@ -47,7 +47,7 @@ function Mushak66Document() {
         certificate is loading...
       </div>
     );
-  if (isError || !taxDocument)
+  if (isError || !taxDocument || taxDocument.documentType !== "mushak-6.6")
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4">
         <p className="font-medium text-destructive">

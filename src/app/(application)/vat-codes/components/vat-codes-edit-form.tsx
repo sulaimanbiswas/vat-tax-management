@@ -46,6 +46,7 @@ const VatCodesEditForm = ({ userId }: { userId: string }) => {
     defaultValues: {
       serviceCode: "",
       serviceName: "",
+      section: "",
       description: "",
       vatRate: "",
       sdRate: "",
@@ -53,6 +54,7 @@ const VatCodesEditForm = ({ userId }: { userId: string }) => {
     values: {
       serviceCode: vatCode?.data?.serviceCode || "",
       serviceName: vatCode?.data?.serviceName || "",
+      section: vatCode?.data?.section || "",
       description: vatCode?.data?.description || "",
       vatRate: vatCode?.data?.vatRate?.toString() || "",
       sdRate: vatCode?.data?.sdRate?.toString() || "",
@@ -67,6 +69,7 @@ const VatCodesEditForm = ({ userId }: { userId: string }) => {
         description: "Vat code has been updated successfully.",
       });
       queryClient.invalidateQueries({ queryKey: ["vat-codes"] });
+      queryClient.invalidateQueries({ queryKey: ["vatCodeById", userId] });
 
       router.push("/vat-codes");
       form.reset();
@@ -144,6 +147,21 @@ const VatCodesEditForm = ({ userId }: { userId: string }) => {
           )}
         />
 
+        <Controller
+          name="section"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="section">Section (ধারা)</FieldLabel>
+              <InputGroup>
+                <InputGroupInput id="section" placeholder="Enter section" maxLength={100} {...field} value={field.value ?? ""} aria-invalid={fieldState.invalid} />
+                <InputGroupAddon><FileDigit /></InputGroupAddon>
+              </InputGroup>
+              <p className="text-xs text-muted-foreground">Printed in the TDS certificate's section column.</p>
+              {fieldState.error && <p className="text-xs text-destructive">{fieldState.error.message}</p>}
+            </Field>
+          )}
+        />
         <Controller
           name="vatRate"
           control={form.control}

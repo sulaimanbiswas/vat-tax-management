@@ -3,6 +3,7 @@ import z from "zod";
 export const createVatCodeZodSchema = z.object({
   serviceCode: z.string().min(1, "Service code is required"),
   serviceName: z.string().min(1, "Service name is required"),
+  section: z.string().trim().max(100, "Section cannot exceed 100 characters").optional(),
   description: z.string().optional(),
   vatRate: z
     .number()
@@ -20,6 +21,7 @@ export const updateVatCodeZodSchema = createVatCodeZodSchema.partial();
 export const createVatCodeFormSchema = z.object({
   serviceCode: z.string().min(1, "Service code is required"),
   serviceName: z.string().min(1, "Service name is required"),
+  section: z.string().trim().max(100, "Section cannot exceed 100 characters").optional(),
   description: z.string().optional(),
   vatRate: z
     .string()

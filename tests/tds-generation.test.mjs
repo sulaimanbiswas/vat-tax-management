@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+import ts from "typescript";
+import { buildTdsRecipients } from "../src/modules/tax-document/tds-snapshot.ts";
+
+function serviceFixture() {
+  const captured = {};
+  const chain = data => ({ select() { return this; }, sort() { return this; }, async lean() { return data; } });
+  const records = [{ _id: "r1", supplierId: "s1", vatCodeId: "v1", supplierName: "First supplier", invoiceDate: new Date("2026-08-10"), tdsAmount: 50, invoiceAmount: 1000, status: "draft" }, { _id: "r2", supplierId: "s2", vatCodeId: "v1", supplierName: "Second supplier", tdsAmount: 20, invoiceAmount: 400, status: "draft" }];
+  const settings = { fiscal: { timezone: "Asia/Dhaka", fiscalYearStartMonth: 7 }, numbering: { resetSequenceEachFiscalYear: true, mushak66NextSequence: 1, mushak66Prefix: "M66", sequencePadding: 4 }, compliance: { requireAuthorizedOfficer: false }, assets: {}, printing: {} };
+  const dependencies = {
+    "./tds-snapshot": { buildTdsRecipients },
+    "@/errors/api-error": { ApiError: class extends Error { constructor(status, message) { super(message); this.status = status; } } },
+    "@/helpers/date-time": { createDateInTimezone: (value, end) => new Date(`${value}T${end ? "23:59:59" : "00:00:00"}+06:00`) },
+    "@/modules/company-settings/company-settings.service": { default: { getOrCreateCompanySettings: async () => ({ toObject: () => ({ company: { legalName: "Issuer" }, tax: { bin: "123" }, registeredAddress: { addressLine1: "Dhaka" } }) }) }, formatSettingsAddress: address => address.addressLine1 },
+    "@/modules/document-settings/document-settings.service": { default: { getDocumentSettings: async () => settings } },
+    "@/modules/upload/upload.service": { migrateDataUrlAsset: async value => value },
+    "@/modules/vds-tds/vds-tds.model": { default: { find: query => { captured.query = query; return chain(records); } } },
+    "@/modules/supplier/supplier.model": { default: { find: query => { captured.supplierQuery = query; return chain([{ _id: "s1", tinNumber: "123456789012" }, { _id: "s2" }]); } } },
+    "@/modules/vat-code/vat-code.model": { default: { find: () => chain([{ _id: "v1", serviceName: "Service", section: "90(1)" }]) } },
+    "./tax-document-counter.model": { default: { updateOne: async query => { captured.counter = query; }, findOneAndUpdate: async () => ({ sequence: 1 }) } },
+    "./tax-document.model": { default: { create: async document => { captured.document = document; return document; } } },
+  };
+  const compiled = ts.transpileModule(readFileSync(new URL("../src/modules/tax-document/tax-document.service.ts", import.meta.url), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const exports = {};
+  vm.runInNewContext(compiled, { exports, require: name => { assert.ok(dependencies[name], `Unexpected dependency ${name}`); return dependencies[name]; }, Date, Intl });
+  return { service: exports.default, previousMonth: exports.getPreviousCalendarMonth, captured };
+}
+
+test("date-only TDS generation uses saved data for multiple suppliers without manual details", async () => {
+  const { service, captured } = serviceFixture();
+  const doc = await service.generateTaxDocument({ documentType: "tds-certificate", filters: { startFrom: "2026-08-01", endTo: "2026-08-31", status: "draft", vatCodeId: "v1", supplyType: "services", searchTerm: "INV" } }, "user1", true);
+  assert.equal(captured.query.createdBy, "user1");
+  assert.equal(captured.query.status, "draft");
+  assert.equal(captured.query.vatCodeId, "v1");
+  assert.equal(captured.query.supplyType, "services");
+  assert.ok(captured.query.$or.length);
+  assert.equal(captured.query.invoiceDate.$gte.toISOString(), "2026-07-31T18:00:00.000Z");
+  assert.equal(captured.query.invoiceDate.$lte.toISOString(), "2026-08-31T17:59:59.000Z");
+  assert.equal(doc.tdsRecipients.length, 2);
+  assert.equal(doc.tdsRecipients[0].tin, "123456789012");
+  assert.equal(doc.totals.tdsAmount, 70);
+  assert.equal(doc.tdsRecipients[0].items[0].section, "90(1)");
+  assert.equal(doc.items[0].section, "90(1)");
+  assert.equal(doc.tdsDetails, undefined);
+  assert.equal(doc.selectionMode, "filtered");
+  assert.match(doc.documentNumber, /^TDS\//);
+});
+
+test("no-filter TDS uses the same previous calendar month as Mushak", async () => {
+  const { service, previousMonth } = serviceFixture();
+  const tds = await service.generateTaxDocument({ documentType: "tds-certificate" }, "user1", false);
+  const mushak = await service.generateTaxDocument({ documentType: "mushak-6.6" }, "user1", false);
+  const expected = previousMonth("Asia/Dhaka");
+  assert.equal(tds.filters.startFrom, expected.start);
+  assert.equal(tds.filters.endTo, expected.end);
+  assert.equal(tds.periodStart.getTime(), mushak.periodStart.getTime());
+  assert.equal(tds.periodEnd.getTime(), mushak.periodEnd.getTime());
+  assert.equal(tds.selectionMode, "previous-month");
+  assert.equal(mushak.tdsRecipients, undefined);
+});

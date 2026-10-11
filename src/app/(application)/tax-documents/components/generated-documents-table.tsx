@@ -81,7 +81,7 @@ export default function GeneratedDocumentsTable() {
           Generated Tax Documents
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Permanent, numbered snapshots of issued Mushak and future statutory
+          Permanent, numbered snapshots of issued Mushak and TDS
           forms.
         </p>
       </div>
@@ -105,7 +105,7 @@ export default function GeneratedDocumentsTable() {
                 <TableHead>Issue date</TableHead>
                 <TableHead>Period</TableHead>
                 <TableHead>Records</TableHead>
-                <TableHead>VDS total</TableHead>
+                <TableHead>Tax total</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -141,7 +141,7 @@ export default function GeneratedDocumentsTable() {
                     <TableCell className="font-medium">
                       {doc.documentNumber}
                     </TableCell>
-                    <TableCell>Mushak 6.6</TableCell>
+                    <TableCell>{doc.documentType === "tds-certificate" ? "TDS certificate" : "Mushak 6.6"}</TableCell>
                     <TableCell>
                       {format(new Date(doc.issueDate), "dd MMM yyyy")}
                     </TableCell>
@@ -157,7 +157,7 @@ export default function GeneratedDocumentsTable() {
                     <TableCell>{doc.totals?.recordCount || 0}</TableCell>
                     <TableCell>
                       ৳{" "}
-                      {Number(doc.totals?.vdsAmount || 0).toLocaleString(
+                      {Number((doc.documentType === "tds-certificate" ? doc.totals?.tdsAmount : doc.totals?.vdsAmount) || 0).toLocaleString(
                         "en-BD",
                         { minimumFractionDigits: 2 },
                       )}
@@ -178,7 +178,7 @@ export default function GeneratedDocumentsTable() {
                       <div className="flex items-center justify-end gap-2">
                         <Button asChild size="sm" variant="outline">
                           <Link
-                            href={`/share/mushak/6.6?id=${doc._id}`}
+                            href={`${doc.documentType === "tds-certificate" ? "/share/tds-certificate" : "/share/mushak/6.6"}?id=${doc._id}`}
                             target="_blank"
                             rel="noopener noreferrer"
                           >

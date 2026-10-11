@@ -125,7 +125,7 @@ const getAllVdsTds = async (
     }
 
     andConditions.push({
-      createdAt: dateCondition,
+      invoiceDate: dateCondition,
     });
   }
 

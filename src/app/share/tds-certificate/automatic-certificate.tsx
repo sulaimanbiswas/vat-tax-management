@@ -1,0 +1,362 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import type { ITaxDocument } from "@/modules/tax-document/tax-document.interface";
+import {
+  formatCertificateNumber as bn,
+  formatCertificateMoney as money,
+  isCertificateNumber,
+} from "@/lib/certificate-number";
+
+const date = (value?: Date | string) =>
+  value && !Number.isNaN(new Date(value).getTime())
+    ? new Intl.DateTimeFormat("bn-BD", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        timeZone: "Asia/Dhaka",
+      }).format(new Date(value))
+    : "—";
+
+export default function AutomaticCertificate({
+  doc,
+  id,
+}: {
+  doc: ITaxDocument;
+  id: string;
+}) {
+  const [notice, setNotice] = useState("");
+  const company = doc.companySnapshot as {
+    nameBangla?: string;
+    legalName?: string;
+    address?: string;
+  };
+  return (
+    <main className="auto-tds-view">
+      <style jsx global>{`
+        .auto-tds-view {
+          padding: 24px 12px 48px;
+          min-height: 100vh;
+          background: #eef0f3;
+          color: #111;
+        }
+        .auto-tds-toolbar {
+          max-width: 210mm;
+          margin: 0 auto 20px;
+          display: flex;
+          gap: 10px;
+          flex-wrap: wrap;
+          align-items: center;
+        }
+        .auto-tds-paper {
+          box-sizing: border-box;
+          width: 210mm;
+          max-width: 100%;
+          min-height: 297mm;
+          padding: 18mm 16mm;
+          margin: 0 auto 24px;
+          background: white;
+          box-shadow: 0 4px 24px #0001;
+          font-family: "Kalpurush", serif;
+          font-size: 15px;
+          line-height: 1.45;
+        }
+        .auto-tds-paper header {
+          text-align: center;
+          margin-bottom: 9mm;
+        }
+        .auto-tds-paper h1,
+        .auto-tds-paper h2,
+        .auto-tds-paper p {
+          margin: 0;
+        }
+        .auto-tds-paper h1 {
+          font-size: 20px;
+          font-weight: bold;
+        }
+        .auto-tds-paper h2 {
+          font-size: 17px;
+          font-weight: bold;
+        }
+        .auto-tds-issuer {
+          margin: 5mm 0;
+        }
+        .auto-tds-paper table {
+          width: 100%;
+          border-collapse: collapse;
+          table-layout: fixed;
+          margin: 5mm 0;
+        }
+        .auto-tds-paper td,
+        .auto-tds-paper th {
+          border: 1px solid #222;
+          padding: 6px;
+          vertical-align: top;
+          overflow-wrap: anywhere;
+        }
+        .auto-tds-paper th {
+          text-align: center;
+          font-weight: normal;
+        }
+        .auto-tds-paper thead {
+          display: table-header-group;
+        }
+        .auto-tds-paper tr {
+          break-inside: avoid;
+        }
+        .auto-tds-section {
+          margin-top: 8mm !important;
+          break-after: avoid;
+        }
+        .auto-tds-money {
+          text-align: right;
+        }
+        .auto-tds-check {
+          display: inline-block;
+          border: 1px solid;
+          width: 16px;
+          height: 16px;
+          line-height: 16px;
+          text-align: center;
+          margin: 0 6px;
+          font-family: Arial, sans-serif;
+          font-size: 12px;
+        }
+        .auto-tds-note {
+          font-size: 13px;
+          margin-top: 5mm !important;
+        }
+        .auto-tds-column-numbers {
+          text-align: center;
+        }
+        @page {
+          size: A4 portrait;
+          margin: 15mm 0;
+        }
+        @media (max-width: 640px) {
+          .auto-tds-paper {
+            padding: 20px 12px;
+            font-size: 12px;
+          }
+          .auto-tds-paper td,
+          .auto-tds-paper th {
+            padding: 4px;
+          }
+        }
+        @media print {
+          html,
+          body {
+            background: white !important;
+          }
+          .auto-tds-view {
+            padding: 0;
+            background: white;
+          }
+          .auto-tds-toolbar {
+            display: none !important;
+          }
+          .auto-tds-paper {
+            width: 210mm;
+            max-width: none;
+            min-height: 0;
+            margin: 0;
+            padding: 0 16mm;
+            box-shadow: none;
+            font-size: 15px;
+          }
+          .auto-tds-paper + .auto-tds-paper {
+            break-before: page;
+          }
+          .auto-tds-paper td,
+          .auto-tds-paper th {
+            padding: 6px;
+          }
+        }
+      `}</style>
+      <nav className="auto-tds-toolbar" aria-label="Certificate actions">
+        <Button asChild variant="outline">
+          <Link href="/tax-documents">Documents</Link>
+        </Button>
+        <Button
+          onClick={async () => {
+            await document.fonts.ready;
+            window.print();
+          }}
+        >
+          Print
+        </Button>
+        <Button asChild variant="outline">
+          <a href={`/api/public/tax-document/${id}/pdf`} download>
+            Download PDF
+          </a>
+        </Button>
+        <Button
+          variant="outline"
+          onClick={async () => {
+            try {
+              const url = new URL(window.location.href);
+              url.searchParams.delete("pdf");
+              await navigator.clipboard.writeText(url.toString());
+              setNotice("Link copied");
+            } catch {
+              setNotice("Copy the link from your browser address bar.");
+            }
+          }}
+        >
+          Copy link
+        </Button>
+        <span role="status">{notice}</span>
+      </nav>
+      <div id="mushak-document">
+        {doc.tdsRecipients?.map((recipient, index) => (
+          <article
+            key={recipient.supplierId}
+            className="auto-tds-paper"
+            lang="bn"
+          >
+            <header>
+              <h1>তফসিল-৩</h1>
+              <h2>[বিধি ১০ (৩) দ্রষ্টব্য]</h2>
+              <h2>উৎসে কর কর্তনের বিস্তারিত</h2>
+              <div className="auto-tds-issuer">
+                <strong>{company.nameBangla || company.legalName}</strong>
+                <p>{company.address}</p>
+              </div>
+              <h2>উৎসে কর কর্তন/সংগ্রহের সনদপত্র</h2>
+            </header>
+            <table aria-label="প্রাপকের বিবরণ">
+              <colgroup>
+                <col style={{ width: "9%" }} />
+                <col style={{ width: "49%" }} />
+                <col style={{ width: "42%" }} />
+              </colgroup>
+              <tbody>
+                <tr>
+                  <td colSpan={2}>
+                    নং: {doc.documentNumber}
+                    {(doc.tdsRecipients?.length || 0) > 1
+                      ? ` · অংশ ${bn(index + 1)}`
+                      : ""}
+                  </td>
+                  <td>তারিখ: {date(doc.issueDate)}</td>
+                </tr>
+                <tr>
+                  <td>০১.</td>
+                  <td>যে ব্যক্তির নিকট হইতে কর কর্তন করা হইয়াছে তাহার নাম</td>
+                  <td>{recipient.name || "তথ্য সংরক্ষিত নেই"}</td>
+                </tr>
+                <tr>
+                  <td>০২.</td>
+                  <td>ঠিকানা</td>
+                  <td>{recipient.address || "তথ্য সংরক্ষিত নেই"}</td>
+                </tr>
+                <tr>
+                  <td>০৩.</td>
+                  <td>ব্যক্তির TIN আছে কিনা?</td>
+                  <td>
+                    {recipient.tin ? (
+                      <>
+                        হ্যাঁ <span className="auto-tds-check">✓</span> না{" "}
+                        <span className="auto-tds-check" />
+                      </>
+                    ) : (
+                      "TIN-এর তথ্য সংরক্ষিত নেই"
+                    )}
+                  </td>
+                </tr>
+                <tr>
+                  <td>০৪.</td>
+                  <td>TIN (যদি ৩নং প্রশ্নের উত্তর হ্যাঁ হয়)</td>
+                  <td>{recipient.tin || "—"}</td>
+                </tr>
+              </tbody>
+            </table>
+            <p className="auto-tds-section">
+              ০৫. কর সংগ্রহের বিবরণসমূহ (প্রয়োজন অনুযায়ী ছক সংযুক্ত করুন)
+            </p>
+            <table aria-label="কর সংগ্রহের বিবরণ">
+              <colgroup>
+                {[9, 16, 31, 10, 21, 13].map((width, i) => (
+                  <col key={i} style={{ width: `${width}%` }} />
+                ))}
+              </colgroup>
+              <thead>
+                <tr>
+                  {[
+                    "ক্রমিক নম্বর",
+                    "সংগ্রহের তারিখ",
+                    "কর সংগ্রহের বিবরণ",
+                    "ধারা",
+                    "কর সংগ্রহের পরিমাণ (টাঃ)",
+                    "মন্তব্য",
+                  ].map((label) => (
+                    <th key={label}>{label}</th>
+                  ))}
+                </tr>
+                <tr className="auto-tds-column-numbers">
+                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                    <td key={n}>({bn(n)})</td>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {recipient.items.map((item, i) => (
+                  <tr key={item.sourceRecordId}>
+                    <td>{bn(i + 1)}।</td>
+                    <td>—</td>
+                    <td>
+                      {item.description || "—"}
+                      <br />
+                      ইনভয়েস: {item.invoiceNo || "—"}
+                      <br />
+                      ইনভয়েসের তারিখ: {date(item.invoiceDate)}
+                      {item.serviceCode && (
+                        <>
+                          <br />
+                          সেবা কোড: {item.serviceCode}
+                        </>
+                      )}
+                      {isCertificateNumber(item.taxRate) && (
+                        <>
+                          <br />
+                          করহার: {bn(item.taxRate)}%
+                        </>
+                      )}
+                    </td>
+                    <td>{item.section || "—"}</td>
+                    <td className="auto-tds-money">{money(item.amount)}</td>
+                    <td>
+                      {item.sourceStatus === "draft"
+                        ? "খসড়া"
+                        : item.sourceStatus === "cancelled"
+                          ? "বাতিল"
+                          : item.sourceStatus === "finalized"
+                            ? "চূড়ান্ত"
+                            : "—"}
+                    </td>
+                  </tr>
+                ))}
+                <tr>
+                  <td colSpan={4}>
+                    <strong>মোট</strong>
+                  </td>
+                  <td className="auto-tds-money">
+                    <strong>{money(recipient.total)}</strong>
+                  </td>
+                  <td />
+                </tr>
+              </tbody>
+            </table>
+            <p className="auto-tds-note">
+              কর সংগ্রহের পৃথক তারিখ সংরক্ষিত নেই বলে “—” দেখানো হয়েছে।
+              ইনভয়েসের তারিখ বিবরণে উল্লেখ করা হয়েছে।
+              {recipient.items.some(item => !item.section) && " ধারা সংরক্ষিত না থাকলে সংশ্লিষ্ট ঘরে ‘—’ দেখানো হয়েছে।"}
+            </p>
+          </article>
+        ))}
+      </div>
+    </main>
+  );
+}

@@ -3,6 +3,7 @@ import { Model, Types } from "mongoose";
 export interface IVatCode extends Document {
   serviceCode: string;
   serviceName: string;
+  section?: string;
   description?: string;
   vatRate: number;
   sdRate: number;
@@ -20,6 +21,7 @@ export type VatServiceModel = Model<IVatCode, Record<string, unknown>>;
 export interface ICreateVatCodePayload {
   serviceCode: string;
   serviceName: string;
+  section?: string;
   description?: string;
   vatRate: number;
   sdRate: number;
@@ -30,6 +32,7 @@ export interface ICreateVatCodePayload {
 export interface IEditVatCodePayload {
   serviceCode?: string;
   serviceName?: string;
+  section?: string;
   description?: string;
   vatRate?: number;
   sdRate?: number;

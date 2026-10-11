@@ -25,6 +25,8 @@ export const fetchVdsTds = async (filters: any) => {
     limit: filters.limit,
   };
 
+  if (filters?.supplierId) params.supplierId = filters.supplierId;
+  if (filters?.vatCodeId) params.vatCodeId = filters.vatCodeId;
   // VdsTds-specific filters
   if (filters?.searchTerm) params.searchTerm = filters.searchTerm;
   if (filters?.status) params.status = filters.status;

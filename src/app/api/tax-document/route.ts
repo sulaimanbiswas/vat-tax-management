@@ -30,7 +30,7 @@ export const POST = catchAsync(async (request: NextRequest) => {
   return sendResponse({
     statusCode: 201,
     success: true,
-    message: "Mushak 6.6 issued and saved successfully",
+    message: "Tax document issued and saved successfully",
     data,
   });
 });

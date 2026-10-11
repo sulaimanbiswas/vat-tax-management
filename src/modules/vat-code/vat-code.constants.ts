@@ -2,6 +2,7 @@ export const vatCodeSearchableFields = [
   "serviceCode",
   "serviceName",
   "description",
+  "section",
 ];
 
 export const vatCodeFilterableFields = [
@@ -15,6 +16,7 @@ export const vatCodeDefaultSelectFields = [
   "serviceCode",
   "serviceName",
   "description",
+  "section",
   "vatRate",
   "sdRate",
   "status",

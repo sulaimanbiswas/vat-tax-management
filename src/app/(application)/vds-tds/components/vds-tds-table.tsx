@@ -63,23 +63,27 @@ import { ConfirmDialog } from "@/components/partial/confirm-dialog";
 import { useRouter } from "nextjs-toploader/app";
 import { PERMISSIONS } from "@/constants/permission";
 import { usePermission } from "@/hooks/use-permission";
-import { format } from "date-fns";
+import { format, isValid, parseISO } from "date-fns";
 import VdsTdsFilter from "./vds-tds-filter";
 import { DateRange } from "react-day-picker";
 import { generateTaxDocument } from "@/services/tax-document.service";
 
 type ActionType = "delete" | null;
 
-const VdsTdsTable = () => {
+const VdsTdsTable = ({ initialFilters = {} }: { initialFilters?: Record<string, string> }) => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(initialFilters.searchTerm || "");
   const router = useRouter();
-  const [date, setDate] = useState<DateRange | undefined>();
-  const [supplierId, setSupplierId] = useState<string | null>(null);
-  const [vatCodeId, setVatCodeId] = useState<string | null>(null);
-  const [supplyType, setSupplyType] = useState<string | null>(null);
-  const [status, setStatus] = useState<string | null>(null);
+  const [date, setDate] = useState<DateRange | undefined>(() => {
+    const from = initialFilters.startFrom ? parseISO(initialFilters.startFrom) : undefined;
+    const to = initialFilters.endTo ? parseISO(initialFilters.endTo) : from;
+    return from && isValid(from) ? { from, to: to && isValid(to) ? to : from } : undefined;
+  });
+  const [supplierId, setSupplierId] = useState<string | null>(initialFilters.supplierId || null);
+  const [vatCodeId, setVatCodeId] = useState<string | null>(initialFilters.vatCodeId || null);
+  const [supplyType, setSupplyType] = useState<string | null>(initialFilters.supplyType || null);
+  const [status, setStatus] = useState<string | null>(initialFilters.status || null);
 
   const { hasPermission } = usePermission();
   const queryClient = useQueryClient();
@@ -161,13 +165,13 @@ const VdsTdsTable = () => {
   const generateDocumentMutation = useMutation({
     mutationFn: generateTaxDocument,
     onSuccess: (response) => {
-      toast.success(response.message || "Mushak 6.6 generated successfully", {
+      toast.success(response.message || "Tax document generated successfully", {
         description: `${response.data.documentNumber} has been saved permanently.`,
       });
       queryClient.invalidateQueries({ queryKey: ["tax-documents"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
 
-      const shareUrl = `/share/mushak/6.6?id=${response.data._id}`;
+      const shareUrl = `${response.data.documentType === "tds-certificate" ? "/share/tds-certificate" : "/share/mushak/6.6"}?id=${response.data._id}`;
       if (
         generatedDocumentTab.current &&
         !generatedDocumentTab.current.closed
@@ -182,7 +186,7 @@ const VdsTdsTable = () => {
     onError: (error: any) => {
       generatedDocumentTab.current?.close();
       generatedDocumentTab.current = null;
-      toast.error("Could not generate Mushak 6.6", {
+      toast.error("Could not generate tax document", {
         description:
           error?.response?.data?.message ||
           "Please verify the selected filters and Company Settings.",
@@ -255,10 +259,10 @@ const VdsTdsTable = () => {
   };
 
   const handleGenerateReport = (type: string) => {
-    if (type !== "6.6") return;
+    if (type !== "6.6" && type !== "tds") return;
     generatedDocumentTab.current = window.open("about:blank", "_blank");
     generateDocumentMutation.mutate({
-      documentType: "mushak-6.6",
+      documentType: type === "tds" ? "tds-certificate" : "mushak-6.6",
       filters: {
         ...(supplierId ? { supplierId } : {}),
         ...(vatCodeId ? { vatCodeId } : {}),
@@ -380,7 +384,7 @@ const VdsTdsTable = () => {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuLabel>Generate Mushak</DropdownMenuLabel>
+              <DropdownMenuLabel>Generate certificate</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => handleGenerateReport("6.6")}
@@ -391,6 +395,13 @@ const VdsTdsTable = () => {
                 {generateDocumentMutation.isPending
                   ? "Generating & saving..."
                   : "Mushak 6.6"}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => handleGenerateReport("tds")}
+                disabled={generateDocumentMutation.isPending}
+                className="cursor-pointer"
+              >
+                <FileText className="mr-2 size-4" /> TDS certificate (তফসিল-৩)
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <div className="px-2 py-1.5 text-xs leading-4 text-muted-foreground">
