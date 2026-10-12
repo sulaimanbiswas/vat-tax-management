@@ -1,5 +1,7 @@
 "use client";
 
+import UserCertificateAsset from "./user-certificate-asset";
+
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import {
@@ -56,6 +58,9 @@ const UsersEditForm = ({ userId }: { userId: string }) => {
       profileImage: "",
       joinDate: "",
       designation: "",
+      withholdingId: "",
+      signatureUrl: "",
+      sealUrl: "",
     },
   });
 
@@ -74,6 +79,9 @@ const UsersEditForm = ({ userId }: { userId: string }) => {
         profileImage: userData.profileImage || "",
         joinDate: userData.joinDate || "",
         designation: userData.designation || "",
+        withholdingId: userData.withholdingId || "",
+        signatureUrl: userData.signatureUrl || "",
+        sealUrl: userData.sealUrl || "",
       });
     }
   }, [user, form]);
@@ -227,6 +235,28 @@ const UsersEditForm = ({ userId }: { userId: string }) => {
           />
         </Field>
 
+        <Field className="col-span-full">
+          <FieldLabel className="text-lg font-semibold">Certificate issuer information</FieldLabel>
+          <p className="text-sm text-muted-foreground">Certificates issued by this user use their name, phone and email above.</p>
+        </Field>
+        {([['designation', 'Designation'], ['withholdingId', 'Withholder identification number']] as const).map(([name, label]) => (
+          <Controller key={name} name={name} control={form.control} render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={name}>{label}</FieldLabel>
+              <InputGroup><InputGroupInput id={name} {...field} aria-invalid={fieldState.invalid} /></InputGroup>
+              {fieldState.error && <p className="text-sm text-destructive">{fieldState.error.message}</p>}
+            </Field>
+          )} />
+        ))}
+        {([['signatureUrl', 'Signature', 'authorized-signature'], ['sealUrl', 'Seal', 'official-seal']] as const).map(([name, label, kind]) => (
+          <Controller key={name} name={name} control={form.control} render={({ field }) => (
+            <Field>
+              <FieldLabel htmlFor={name}>{label}</FieldLabel>
+              <UserCertificateAsset id={name} value={field.value} onChange={field.onChange} kind={kind} />
+            </Field>
+          )} />
+        ))}
+
         <Separator className="col-span-full my-3" />
         <Field className="col-span-full">
           <FieldLabel className="text-lg font-semibold">
@@ -304,12 +334,12 @@ const UsersEditForm = ({ userId }: { userId: string }) => {
             {isPending ? (
               <>
                 <Loader className="animate-spin" />
-                Creating...
+                Saving...
               </>
             ) : (
               <>
                 <User className="h-4 w-4" />
-                Create User
+                Save User
               </>
             )}
           </Button>

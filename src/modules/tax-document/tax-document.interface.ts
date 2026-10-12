@@ -1,7 +1,18 @@
 import { Document, Model, Types } from "mongoose";
 import type { TdsRecipientSnapshot } from "./tds-snapshot";
 
+export interface ITaxDocumentIssuer {
+  name: string;
+  designation?: string;
+  phone?: string;
+  email?: string;
+  withholdingId?: string;
+  signatureUrl?: string;
+  sealUrl?: string;
+}
+
 export interface ITaxDocument extends Document {
+  issuerSnapshot?: ITaxDocumentIssuer;
   documentType: string;
   documentNumber: string;
   sequence: number;

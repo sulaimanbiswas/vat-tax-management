@@ -64,7 +64,7 @@ function Certificate() {
     };
     printSettings?: { showSignature?: boolean; showSeal?: boolean };
   };
-  const officer = company.authorizedOfficer || {};
+  const officer = doc.issuerSnapshot;
   const allocated = details.challans.reduce(
     (sum, row) => sum + row.certificateAmount,
     0,
@@ -174,14 +174,15 @@ function Certificate() {
           font-size: 13px;
         }
         .tds-certification {
-          break-inside: avoid;
-          margin-top: 9mm;
+          break-inside: auto;
+          margin-top: 7mm;
         }
         .tds-signature-grid {
           display: grid;
           grid-template-columns: 1.6fr 1fr;
           gap: 8mm;
-          margin-top: 7mm;
+          margin-top: 5mm;
+          break-inside: avoid;
         }
         .tds-signature-grid p {
           margin-bottom: 3mm;
@@ -190,8 +191,11 @@ function Certificate() {
         .tds-signature {
           text-align: center;
         }
+        .tds-signature p {
+          margin-bottom: 1mm;
+        }
         .tds-signature-images {
-          height: 22mm;
+          height: 18mm;
           display: flex;
           justify-content: center;
           align-items: center;
@@ -199,7 +203,7 @@ function Certificate() {
         }
         .tds-signature-images img {
           max-width: 30mm;
-          max-height: 20mm;
+          max-height: 17mm;
           object-fit: contain;
         }
         .tds-check {
@@ -228,10 +232,6 @@ function Certificate() {
           margin: 15mm 0;
         }
         @media print {
-          .tds-certification {
-            break-before: page;
-            margin-top: 0;
-          }
           html,
           body {
             background: white !important;
@@ -448,24 +448,22 @@ function Certificate() {
           </p>
           <div className="tds-signature-grid">
             <div>
-              <p>সনদপত্র ইস্যুকারী ব্যক্তির নাম: {officer.name}</p>
-              <p>পদবী: {officer.designation}</p>
-              <p>উইথহোল্ডার আইডেন্টিফিকেশন নম্বর: {details.withholdingId}</p>
+              <p>সনদপত্র ইস্যুকারী ব্যক্তির নাম: {officer?.name}</p>
+              <p>পদবী: {officer?.designation}</p>
+              <p>উইথহোল্ডার আইডেন্টিফিকেশন নম্বর: {officer?.withholdingId}</p>
               <p>
                 ফোন ও ই-মেইল:{" "}
-                {[officer.mobile, officer.email].filter(Boolean).join(" / ") ||
+                {[officer?.phone, officer?.email].filter(Boolean).join(" / ") ||
                   "—"}
               </p>
             </div>
             <div className="tds-signature">
               <div className="tds-signature-images">
-                {company.signatureUrl &&
-                  company.printSettings?.showSignature !== false && (
-                    <img src={company.signatureUrl} alt="স্বাক্ষর" />
+                {officer?.signatureUrl && (
+                    <img src={officer?.signatureUrl} alt="স্বাক্ষর" />
                   )}
-                {company.sealUrl &&
-                  company.printSettings?.showSeal !== false && (
-                    <img src={company.sealUrl} alt="সিল" />
+                {officer?.sealUrl && (
+                    <img src={officer?.sealUrl} alt="সিল" />
                   )}
               </div>
               <p>স্বাক্ষর এবং সিল</p>

@@ -27,7 +27,9 @@ export const POST = catchAsync(async (request: NextRequest) => {
 
   checkPermission(
     request,
-    scopeValue === "document-assets"
+    scopeValue === "user-assets"
+      ? [PERMISSIONS.CREATE_USER, PERMISSIONS.UPDATE_USER]
+      : scopeValue === "document-assets"
       ? [
           PERMISSIONS.UPDATE_DOCUMENT_SETTINGS,
           PERMISSIONS.UPDATE_COMPANY_SETTINGS,

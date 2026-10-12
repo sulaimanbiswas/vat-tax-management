@@ -1,4 +1,5 @@
 import { buildTdsRecipients, recoverTdsRecipients } from "./tds-snapshot";
+import User from "@/modules/user/user.model";
 import Supplier from "@/modules/supplier/supplier.model";
 import VatCode from "@/modules/vat-code/vat-code.model";
 import { ApiError } from "@/errors/api-error";
@@ -12,6 +13,18 @@ import VdsTds from "@/modules/vds-tds/vds-tds.model";
 import TaxDocumentCounter from "./tax-document-counter.model";
 import { IGenerateTaxDocumentPayload } from "./tax-document.interface";
 import TaxDocument from "./tax-document.model";
+
+const getIssuerSnapshot = async (userId: string) => {
+  const user = await User.findById(userId)
+    .select("name designation phone email withholdingId signatureUrl sealUrl")
+    .lean();
+  if (!user) return undefined;
+  return {
+    name: user.name, designation: user.designation, phone: user.phone,
+    email: user.email, withholdingId: user.withholdingId,
+    signatureUrl: user.signatureUrl, sealUrl: user.sealUrl,
+  };
+};
 
 const round = (value: number) => Number(value.toFixed(2));
 
@@ -70,7 +83,7 @@ const createCertificate = async (
     );
   }
   if (
-    documentSettings.compliance.requireAuthorizedOfficer &&
+    !isTds && documentSettings.compliance.requireAuthorizedOfficer &&
     (!companySettingsObject.authorizedOfficer?.name ||
       !companySettingsObject.authorizedOfficer?.designation)
   ) {
@@ -108,6 +121,7 @@ const createCertificate = async (
   const query: Record<string, any> = {
     isDeleted: { $ne: true },
   };
+  if (isTds) effectiveFilters.status = "finalized";
   if (restrictToOwnRecords) query.createdBy = userId;
   for (const field of [
     "supplierId",
@@ -148,7 +162,7 @@ const createCertificate = async (
 
   const records = await VdsTds.find(query)
     .select(
-      "supplierId vatCodeId supplierName supplierBinNumber supplierAddress vatServiceCode supplyType mushakNo mushakDate invoiceNo invoiceDate invoiceAmount vatRate taxRate vdsAmount tdsAmount netPayableAmount status createdBy",
+      "supplierId vatCodeId supplierName supplierBinNumber supplierAddress vatServiceCode supplyType mushakNo mushakDate invoiceNo invoiceDate invoiceAmount vatRate taxRate vdsAmount tdsAmount netPayableAmount status createdBy createdAt",
     )
     .sort({ invoiceDate: 1, createdAt: 1 })
     .lean();
@@ -212,6 +226,8 @@ const createCertificate = async (
     String(sequence).padStart(documentSettings.numbering.sequencePadding, "0"),
   ].join("/");
 
+  const issuerSnapshot = isTds ? await getIssuerSnapshot(userId) : undefined;
+
   const companySnapshot = {
     legalName: companySettingsObject.company.legalName,
     tradingName: companySettingsObject.company.tradingName,
@@ -245,6 +261,7 @@ const createCertificate = async (
     mushak63Date: record.mushakDate,
     invoiceNo: record.invoiceNo,
     invoiceDate: record.invoiceDate,
+    createdAt: record.createdAt,
     invoiceAmount: record.invoiceAmount || 0,
     vatRate: record.vatRate || 0,
     taxRate: record.taxRate,
@@ -285,7 +302,7 @@ const createCertificate = async (
 
   return TaxDocument.create({
     documentType: payload.documentType,
-    ...(isTds ? { tdsRecipients } : {}),
+    ...(isTds ? { tdsRecipients, issuerSnapshot } : {}),
     documentNumber,
     sequence,
     fiscalYear,
@@ -421,7 +438,27 @@ const getTaxDocumentById = async (
   }
   if (snapshotChanged || recoverRecipients) await result.save();
 
-  return result.toObject();
+  const document = result.toObject();
+  if (document.documentType === "tds-certificate" && !document.issuerSnapshot) {
+    document.issuerSnapshot = await getIssuerSnapshot(String(document.createdBy));
+  }
+  if (document.documentType === "tds-certificate" && document.tdsRecipients) {
+    const missingDates = document.tdsRecipients.flatMap((recipient) =>
+      recipient.items.filter((item) => !item.createdAt).map((item) => item.sourceRecordId),
+    );
+    if (missingDates.length) {
+      const sources = await VdsTds.find({ _id: { $in: missingDates } })
+        .select("createdAt")
+        .lean();
+      const dates = new Map(sources.map((source) => [String(source._id), source.createdAt]));
+      for (const recipient of document.tdsRecipients) {
+        for (const item of recipient.items) {
+          item.createdAt ??= dates.get(item.sourceRecordId);
+        }
+      }
+    }
+  }
+  return document;
 };
 
 const getTaxDocuments = async (
@@ -472,6 +509,7 @@ const getPublicTaxDocumentById = async (id: string) => {
     documentType: document.documentType,
     documentNumber: document.documentNumber,
     issueDate: document.issueDate,
+    issuerSnapshot: document.issuerSnapshot,
     tdsDetails: document.tdsDetails,
     tdsRecipients: document.tdsRecipients,
     companySnapshot: {

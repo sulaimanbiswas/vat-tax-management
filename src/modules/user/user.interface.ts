@@ -15,6 +15,10 @@ export interface IUser extends Document {
 
   joinDate?: Date;
   designation?: string;
+  withholdingId?: string;
+  signatureUrl?: string;
+  sealUrl?: string;
+
 
   passwordChangedAt?: Date;
   refreshToken?: string;
@@ -53,6 +57,10 @@ export interface ICreateUserPayload {
   address?: string;
   profileImage?: string;
   designation?: string;
+  withholdingId?: string;
+  signatureUrl?: string;
+  sealUrl?: string;
+
 }
 
 export interface IEditUserPayload {
@@ -67,6 +75,10 @@ export interface IEditUserPayload {
   address?: string;
   profileImage?: string;
   designation?: string;
+  withholdingId?: string;
+  signatureUrl?: string;
+  sealUrl?: string;
+
   degrees?: string[];
   registrationNo?: string;
   experienceYears?: number;
@@ -88,4 +100,5 @@ export interface IUserFilters {
   status?: string;
   gender?: string;
   designation?: string;
+
 }

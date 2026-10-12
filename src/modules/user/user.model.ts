@@ -63,6 +63,9 @@ const UserSchema: Schema<IUser> = new Schema(
     designation: {
       type: String,
     },
+    withholdingId: { type: String, trim: true },
+    signatureUrl: String,
+    sealUrl: String,
     passwordChangedAt: {
       type: Date,
     },
@@ -183,5 +186,10 @@ UserSchema.pre(/^find/, function (this: Query<IUser, IUser>) {
 const User =
   (models.User as Model<IUser, UserModel>) ||
   model<IUser, UserModel>("User", UserSchema);
+
+if (!User.schema.path("signatureUrl")) {
+  User.schema.add({ withholdingId: String, signatureUrl: String, sealUrl: String });
+  User.recompileSchema();
+}
 
 export default User;

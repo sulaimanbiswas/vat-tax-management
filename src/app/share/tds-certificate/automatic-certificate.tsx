@@ -13,11 +13,11 @@ import {
 const date = (value?: Date | string) =>
   value && !Number.isNaN(new Date(value).getTime())
     ? new Intl.DateTimeFormat("bn-BD", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        timeZone: "Asia/Dhaka",
-      }).format(new Date(value))
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      timeZone: "Asia/Dhaka",
+    }).format(new Date(value))
     : "—";
 
 export default function AutomaticCertificate({
@@ -28,11 +28,29 @@ export default function AutomaticCertificate({
   id: string;
 }) {
   const [notice, setNotice] = useState("");
+  const recipients = (doc.tdsRecipients || []).map((recipient) => {
+    const items = recipient.items.filter((item) => item.sourceStatus === "finalized");
+    return {
+      ...recipient,
+      items,
+      total: Number(items.reduce((sum, item) => sum + item.amount, 0).toFixed(2)),
+    };
+  }).filter((recipient) => recipient.items.length > 0);
   const company = doc.companySnapshot as {
     nameBangla?: string;
     legalName?: string;
     address?: string;
+    signatureUrl?: string;
+    sealUrl?: string;
+    authorizedOfficer?: {
+      name?: string;
+      designation?: string;
+      mobile?: string;
+      email?: string;
+    };
+    printSettings?: { showSignature?: boolean; showSeal?: boolean };
   };
+  const officer = doc.issuerSnapshot;
   return (
     <main className="auto-tds-view">
       <style jsx global>{`
@@ -131,6 +149,45 @@ export default function AutomaticCertificate({
         .auto-tds-column-numbers {
           text-align: center;
         }
+        .auto-tds-payment {
+          break-inside: auto;
+        }
+        .auto-tds-payment thead th {
+          height: 28mm;
+        }
+        .auto-tds-certification {
+          margin-top: 7mm;
+          break-inside: auto;
+        }
+        .auto-tds-signature-grid {
+          display: grid;
+          grid-template-columns: 1.6fr 1fr;
+          gap: 8mm;
+          margin-top: 5mm;
+          break-inside: avoid;
+        }
+        .auto-tds-signature-grid p {
+          margin-bottom: 3mm;
+          overflow-wrap: anywhere;
+        }
+        .auto-tds-signature {
+          text-align: center;
+        }
+        .auto-tds-signature p {
+          margin-bottom: 1mm;
+        }
+        .auto-tds-signature-images {
+          height: 18mm;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 3mm;
+        }
+        .auto-tds-signature-images img {
+          max-width: 30mm;
+          max-height: 17mm;
+          object-fit: contain;
+        }
         @page {
           size: A4 portrait;
           margin: 15mm 0;
@@ -182,6 +239,10 @@ export default function AutomaticCertificate({
         <Button
           onClick={async () => {
             await document.fonts.ready;
+            await Promise.all(
+              Array.from(document.querySelectorAll<HTMLImageElement>("#mushak-document img"))
+                .map((img) => img.decode().catch(() => undefined)),
+            );
             window.print();
           }}
         >
@@ -210,7 +271,7 @@ export default function AutomaticCertificate({
         <span role="status">{notice}</span>
       </nav>
       <div id="mushak-document">
-        {doc.tdsRecipients?.map((recipient, index) => (
+        {recipients.map((recipient, index) => (
           <article
             key={recipient.supplierId}
             className="auto-tds-paper"
@@ -236,7 +297,7 @@ export default function AutomaticCertificate({
                 <tr>
                   <td colSpan={2}>
                     নং: {doc.documentNumber}
-                    {(doc.tdsRecipients?.length || 0) > 1
+                    {recipients.length > 1
                       ? ` · অংশ ${bn(index + 1)}`
                       : ""}
                   </td>
@@ -262,7 +323,7 @@ export default function AutomaticCertificate({
                         <span className="auto-tds-check" />
                       </>
                     ) : (
-                      "TIN-এর তথ্য সংরক্ষিত নেই"
+                      "নেই"
                     )}
                   </td>
                 </tr>
@@ -305,7 +366,7 @@ export default function AutomaticCertificate({
                 {recipient.items.map((item, i) => (
                   <tr key={item.sourceRecordId}>
                     <td>{bn(i + 1)}।</td>
-                    <td>—</td>
+                    <td>{date(item.createdAt)}</td>
                     <td>
                       {item.description || "—"}
                       <br />
@@ -349,11 +410,72 @@ export default function AutomaticCertificate({
                 </tr>
               </tbody>
             </table>
-            <p className="auto-tds-note">
-              কর সংগ্রহের পৃথক তারিখ সংরক্ষিত নেই বলে “—” দেখানো হয়েছে।
-              ইনভয়েসের তারিখ বিবরণে উল্লেখ করা হয়েছে।
-              {recipient.items.some(item => !item.section) && " ধারা সংরক্ষিত না থাকলে সংশ্লিষ্ট ঘরে ‘—’ দেখানো হয়েছে।"}
-            </p>
+            <section className="auto-tds-payment">
+              <p className="auto-tds-section">
+                ০৬. সংগৃহীত কর সরকারি কোষাগারে পরিশোধ (প্রয়োজন অনুযায়ী ছক সংযুক্ত করুন)
+              </p>
+              <table aria-label="সরকারি কোষাগারে পরিশোধ">
+                <colgroup>
+                  {[13, 13, 14, 14, 17, 17, 12].map((width, i) => (
+                    <col key={i} style={{ width: `${width}%` }} />
+                  ))}
+                </colgroup>
+                <thead>
+                  <tr>
+                    {[
+                      "ক্রমিক নং-",
+                      "চালান নম্বর*",
+                      "চালানের তারিখ",
+                      "ব্যাংকের নাম",
+                      "চালানে উল্লিখিত মোট পরিমাণ (টাঃ)",
+                      "সনদপত্রে সংশ্লিষ্ট পরিমাণ (টাঃ)",
+                      "মন্তব্য",
+                    ].map((label) => <th key={label}>{label}</th>)}
+                  </tr>
+                  <tr className="auto-tds-column-numbers">
+                    {[1, 2, 3, 4, 5, 6, 7].map((n) => <td key={n}>({bn(n)})</td>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[1, 2].map((n) => (
+                    <tr key={n}>
+                      <td>{bn(n)}।</td>
+                      {Array.from({ length: 6 }, (_, i) => <td key={i} />)}
+                    </tr>
+                  ))}
+                  <tr><td colSpan={5}>মোট-</td><td /><td /></tr>
+                  <tr><td colSpan={6}>কথায়-</td><td /></tr>
+                </tbody>
+              </table>
+              <p className="auto-tds-note">
+                * যদি জাতীয় রাজস্ব বোর্ডের সুনির্দিষ্ট নির্দেশনা অনুযায়ী অন্য কোনো মাধ্যমে অর্থ পরিশোধ করা হয় তাহলে সংশ্লিষ্ট মাধ্যমের তথ্যাদি প্রদান করিতে হইবে।
+              </p>
+            </section>
+            <section className="auto-tds-certification">
+              <p>উপরে প্রদত্ত তথ্যাদি সঠিক এবং সম্পূর্ণ, এই মর্মে প্রত্যায়িত করিলাম।</p>
+              <div className="auto-tds-signature-grid">
+                <div>
+                  <p>সনদপত্র ইস্যুকারী ব্যক্তির নাম: {officer?.name}</p>
+                  <p>পদবী: {officer?.designation}</p>
+                  <p>উইথহোল্ডার আইডেন্টিফিকেশন নম্বর: {officer?.withholdingId}</p>
+                  <p>ফোন ও ই-মেইল: {[officer?.phone, officer?.email].filter(Boolean).join(" / ")}</p>
+                </div>
+                <div className="auto-tds-signature">
+                  <div className="auto-tds-signature-images">
+                    {officer?.signatureUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={officer?.signatureUrl} alt="স্বাক্ষর" />
+                    )}
+                    {officer?.sealUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={officer?.sealUrl} alt="সিল" />
+                    )}
+                  </div>
+                  <p>স্বাক্ষর এবং সিল</p>
+                  <p>তারিখ: {date(doc.issueDate)}</p>
+                </div>
+              </div>
+            </section>
           </article>
         ))}
       </div>

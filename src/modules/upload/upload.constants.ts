@@ -1,4 +1,4 @@
-export const UPLOAD_SCOPES = ["document-assets", "site-assets"] as const;
+export const UPLOAD_SCOPES = ["document-assets", "site-assets", "user-assets"] as const;
 
 export const DOCUMENT_ASSET_KINDS = [
   "government-emblem",
@@ -27,6 +27,8 @@ export const isAllowedUploadKind = (
   scope: UploadScope,
   value: string,
 ): value is UploadKind =>
-  scope === "document-assets"
+  scope === "user-assets"
+    ? ["authorized-signature", "official-seal"].includes(value)
+    : scope === "document-assets"
     ? DOCUMENT_ASSET_KINDS.includes(value as DocumentAssetKind)
     : SITE_ASSET_KINDS.includes(value as SiteAssetKind);

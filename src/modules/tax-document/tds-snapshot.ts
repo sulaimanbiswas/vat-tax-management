@@ -9,6 +9,7 @@ export interface TdsSourceRecord {
   supplyType?: string;
   invoiceNo?: string;
   invoiceDate?: Date | string;
+  createdAt?: Date | string;
   taxRate?: number;
   tdsAmount?: number;
   status?: string;
@@ -39,6 +40,7 @@ export interface TdsRecipientSnapshot {
     sourceRecordId: string;
     invoiceNo: string;
     invoiceDate?: Date | string;
+    createdAt?: Date | string;
     description: string;
     serviceCode: string;
     section?: string;
@@ -95,6 +97,7 @@ export function buildTdsRecipients(
       sourceRecordId: String(record._id),
       invoiceNo: record.invoiceNo || "",
       invoiceDate: record.invoiceDate,
+      createdAt: record.createdAt,
       description:
         serviceMap.get(String(record.vatCodeId))?.serviceName ||
         (record.supplyType === "goods"
@@ -130,6 +133,7 @@ export function recoverTdsRecipients(items: Array<Record<string, unknown>>) {
     supplyType: String(item.supplyType || ""),
     invoiceNo: String(item.invoiceNo || ""),
     invoiceDate: item.invoiceDate as Date | string | undefined,
+    createdAt: item.createdAt as Date | string | undefined,
     taxRate: typeof item.taxRate === "number" ? item.taxRate : undefined,
     tdsAmount: Number(item.tdsAmount || 0),
     status: String(item.sourceStatus || ""),

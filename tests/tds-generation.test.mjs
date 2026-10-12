@@ -8,10 +8,11 @@ import { buildTdsRecipients } from "../src/modules/tax-document/tds-snapshot.ts"
 function serviceFixture() {
   const captured = {};
   const chain = data => ({ select() { return this; }, sort() { return this; }, async lean() { return data; } });
-  const records = [{ _id: "r1", supplierId: "s1", vatCodeId: "v1", supplierName: "First supplier", invoiceDate: new Date("2026-08-10"), tdsAmount: 50, invoiceAmount: 1000, status: "draft" }, { _id: "r2", supplierId: "s2", vatCodeId: "v1", supplierName: "Second supplier", tdsAmount: 20, invoiceAmount: 400, status: "draft" }];
+  const records = [{ _id: "r1", supplierId: "s1", vatCodeId: "v1", supplierName: "First supplier", invoiceDate: new Date("2026-08-10"), createdAt: new Date("2026-08-12T06:00:00Z"), tdsAmount: 50, invoiceAmount: 1000, status: "finalized" }, { _id: "r2", supplierId: "s2", vatCodeId: "v1", supplierName: "Second supplier", tdsAmount: 20, invoiceAmount: 400, status: "finalized" }];
   const settings = { fiscal: { timezone: "Asia/Dhaka", fiscalYearStartMonth: 7 }, numbering: { resetSequenceEachFiscalYear: true, mushak66NextSequence: 1, mushak66Prefix: "M66", sequencePadding: 4 }, compliance: { requireAuthorizedOfficer: false }, assets: {}, printing: {} };
   const dependencies = {
     "./tds-snapshot": { buildTdsRecipients },
+    "@/modules/user/user.model": { default: { findById: id => { captured.issuerId = id; return chain({ name: "Logged-in issuer", designation: "Officer", phone: "0123456789", email: "issuer@example.test", withholdingId: "WH-1", signatureUrl: "/issuer.png", sealUrl: "/issuer-seal.png" }); } } },
     "@/errors/api-error": { ApiError: class extends Error { constructor(status, message) { super(message); this.status = status; } } },
     "@/helpers/date-time": { createDateInTimezone: (value, end) => new Date(`${value}T${end ? "23:59:59" : "00:00:00"}+06:00`) },
     "@/modules/company-settings/company-settings.service": { default: { getOrCreateCompanySettings: async () => ({ toObject: () => ({ company: { legalName: "Issuer" }, tax: { bin: "123" }, registeredAddress: { addressLine1: "Dhaka" } }) }) }, formatSettingsAddress: address => address.addressLine1 },
@@ -33,7 +34,14 @@ test("date-only TDS generation uses saved data for multiple suppliers without ma
   const { service, captured } = serviceFixture();
   const doc = await service.generateTaxDocument({ documentType: "tds-certificate", filters: { startFrom: "2026-08-01", endTo: "2026-08-31", status: "draft", vatCodeId: "v1", supplyType: "services", searchTerm: "INV" } }, "user1", true);
   assert.equal(captured.query.createdBy, "user1");
-  assert.equal(captured.query.status, "draft");
+  assert.equal(captured.issuerId, "user1");
+  assert.equal(doc.issuerSnapshot.name, "Logged-in issuer");
+  assert.equal(doc.issuerSnapshot.signatureUrl, "/issuer.png");
+  assert.equal(doc.issuerSnapshot.withholdingId, "WH-1");
+  assert.equal(captured.query.status, "finalized");
+  assert.equal(doc.filters.status, "finalized");
+  assert.equal(doc.tdsRecipients[0].items[0].createdAt.toISOString(), "2026-08-12T06:00:00.000Z");
+  assert.equal(doc.items[0].createdAt.toISOString(), "2026-08-12T06:00:00.000Z");
   assert.equal(captured.query.vatCodeId, "v1");
   assert.equal(captured.query.supplyType, "services");
   assert.ok(captured.query.$or.length);

@@ -1,5 +1,10 @@
 import z from "zod";
 
+const userAsset = z.string().trim().max(5000).refine(
+  (value) => !value || (value.startsWith("/") && !value.startsWith("//")) || /^https?:\/\//i.test(value),
+  "Upload an image or enter an http(s) image URL",
+);
+
 export const createUserZodSchema = z.object({
   name: z.string().trim().min(1, "Name is required"),
   username: z.string().trim().optional(),
@@ -25,6 +30,9 @@ export const createUserZodSchema = z.object({
   profileImage: z.string().optional(),
   joinDate: z.string().optional(),
   designation: z.string().optional(),
+  withholdingId: z.string().trim().max(200).optional(),
+  signatureUrl: userAsset.optional(),
+  sealUrl: userAsset.optional(),
   createdBy: z.string().optional(),
 });
 
@@ -40,6 +48,9 @@ export const updateUserZodSchema = z.object({
   profileImage: z.string().optional(),
   joinDate: z.string().optional(),
   designation: z.string().optional(),
+  withholdingId: z.string().trim().max(200).optional(),
+  signatureUrl: userAsset.optional(),
+  sealUrl: userAsset.optional(),
   status: z
     .enum([
       "active",
