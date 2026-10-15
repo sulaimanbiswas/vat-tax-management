@@ -12,6 +12,7 @@ const protectedApiRoutes = [
   "/api/user",
   "/api/vat-code",
   "/api/vds-tds",
+  "/api/challan",
   "/api/tax-document",
   "/api/company-settings",
   "/api/site-settings",

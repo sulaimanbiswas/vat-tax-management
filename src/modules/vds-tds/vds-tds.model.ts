@@ -3,6 +3,7 @@ import { IVdsTds, VdsTdsModel } from "./vds-tds.interface";
 
 const VdsTdsSchema: Schema<IVdsTds> = new Schema(
   {
+    challanLocked: { type: Boolean, default: false },
     supplierId: {
       type: Schema.Types.ObjectId,
       ref: "Supplier",
@@ -123,4 +124,8 @@ const VdsTds =
   (models.VdsTds as Model<IVdsTds, VdsTdsModel>) ||
   model<IVdsTds, VdsTdsModel>("VdsTds", VdsTdsSchema);
 
+if (!VdsTds.schema.path("challanLocked")) {
+  VdsTds.schema.add({ challanLocked: { type: Boolean, default: false } });
+  VdsTds.recompileSchema();
+}
 export default VdsTds;

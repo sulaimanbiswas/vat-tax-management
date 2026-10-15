@@ -83,6 +83,13 @@ export const navigationGroups: NavigationGroup[] = [
           PERMISSIONS.READ_OWN_VDS_TDS,
         ],
       },
+      {
+        title: "Challans",
+        url: "/challans",
+        icon: Files,
+        keywords: ["challan", "calan", "treasury", "deposit"],
+        permissions: [PERMISSIONS.READ_ALL_VDS_TDS, PERMISSIONS.READ_OWN_VDS_TDS],
+      },
     ],
   },
   {

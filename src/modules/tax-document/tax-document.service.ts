@@ -1,4 +1,6 @@
 import { buildTdsRecipients, recoverTdsRecipients } from "./tds-snapshot";
+import Challan from "@/modules/challan/challan.model";
+import { snapshotChallans } from "@/modules/challan/challan-snapshot";
 import User from "@/modules/user/user.model";
 import Supplier from "@/modules/supplier/supplier.model";
 import VatCode from "@/modules/vat-code/vat-code.model";
@@ -121,7 +123,8 @@ const createCertificate = async (
   const query: Record<string, any> = {
     isDeleted: { $ne: true },
   };
-  if (isTds) effectiveFilters.status = "finalized";
+  effectiveFilters.status = "finalized";
+  query[isTds ? "tdsAmount" : "vdsAmount"] = { $gt: 0 };
   if (restrictToOwnRecords) query.createdBy = userId;
   for (const field of [
     "supplierId",
@@ -176,6 +179,18 @@ const createCertificate = async (
     );
   }
 
+  const taxType = isTds ? "tds" : "vds";
+  const linkedChallans = await Challan.find({
+    taxType, "records.sourceRecordId": { $in: records.map(record => record._id) },
+  }).sort({ date: 1, number: 1 }).lean();
+  const allocations = new Map(linkedChallans.flatMap(challan => challan.records.map(row => [String(row.sourceRecordId), row] as const)));
+  for (const record of records) {
+    const allocation = allocations.get(String(record._id));
+    if (!allocation || Math.round(allocation.amount * 100) !== Math.round(Number(record[isTds ? "tdsAmount" : "vdsAmount"] || 0) * 100)) {
+      throw new ApiError(400, `Add a matching ${taxType.toUpperCase()} challan for ${record.invoiceNo || record._id} before issuing the certificate`);
+    }
+  }
+  const challanSnapshots = snapshotChallans(linkedChallans, records.map(record => String(record._id)), taxType);
   let tdsRecipients;
   if (isTds) {
     const [suppliers, services] = await Promise.all([
@@ -189,6 +204,10 @@ const createCertificate = async (
         .lean(),
     ]);
     tdsRecipients = buildTdsRecipients(records, suppliers, services);
+    for (const recipient of tdsRecipients) {
+      recipient.challans = snapshotChallans(linkedChallans, recipient.items.map(item => item.sourceRecordId), "tds");
+      for (const item of recipient.items) item.deductionDate = allocations.get(item.sourceRecordId)?.deductionDate;
+    }
   }
   const issueDate = new Date();
   const fiscalYear = getFiscalYear(
@@ -248,6 +267,7 @@ const createCertificate = async (
 
   const tdsSections = new Map(tdsRecipients?.flatMap(recipient => recipient.items.map(item => [item.sourceRecordId, item.section] as const)));
   const items = records.map((record) => ({
+    deductionDate: allocations.get(String(record._id))?.deductionDate,
     ...(isTds ? { section: tdsSections.get(String(record._id)) } : {}),
     sourceRecordId: record._id,
     supplierId: record.supplierId,
@@ -301,6 +321,7 @@ const createCertificate = async (
   }
 
   return TaxDocument.create({
+    challanSnapshots,
     documentType: payload.documentType,
     ...(isTds ? { tdsRecipients, issuerSnapshot } : {}),
     documentNumber,
@@ -512,6 +533,7 @@ const getPublicTaxDocumentById = async (id: string) => {
     issuerSnapshot: document.issuerSnapshot,
     tdsDetails: document.tdsDetails,
     tdsRecipients: document.tdsRecipients,
+    challanSnapshots: document.challanSnapshots,
     companySnapshot: {
       legalName: snapshot.legalName,
       tradingName: snapshot.tradingName,

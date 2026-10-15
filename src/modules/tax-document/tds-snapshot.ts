@@ -1,3 +1,5 @@
+import type { ChallanSnapshot } from "../challan/challan-snapshot";
+
 export interface TdsSourceRecord {
   _id: unknown;
   supplierId: unknown;
@@ -32,12 +34,14 @@ export interface TdsSupplierSource {
 }
 
 export interface TdsRecipientSnapshot {
+  challans?: ChallanSnapshot[];
   supplierId: string;
   name: string;
   address: string;
   tin: string;
   items: Array<{
     sourceRecordId: string;
+    deductionDate?: string;
     invoiceNo: string;
     invoiceDate?: Date | string;
     createdAt?: Date | string;

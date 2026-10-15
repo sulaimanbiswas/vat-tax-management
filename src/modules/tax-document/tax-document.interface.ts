@@ -1,5 +1,6 @@
 import { Document, Model, Types } from "mongoose";
 import type { TdsRecipientSnapshot } from "./tds-snapshot";
+import type { ChallanSnapshot } from "../challan/challan-snapshot";
 
 export interface ITaxDocumentIssuer {
   name: string;
@@ -12,6 +13,7 @@ export interface ITaxDocumentIssuer {
 }
 
 export interface ITaxDocument extends Document {
+  challanSnapshots?: ChallanSnapshot[];
   issuerSnapshot?: ITaxDocumentIssuer;
   documentType: string;
   documentNumber: string;

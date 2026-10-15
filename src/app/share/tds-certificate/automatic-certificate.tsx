@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { banglaMoneyWords } from "@/lib/bangla-money-words";
 import type { ITaxDocument } from "@/modules/tax-document/tax-document.interface";
 import {
   formatCertificateNumber as bn,
@@ -323,7 +324,7 @@ export default function AutomaticCertificate({
                         <span className="auto-tds-check" />
                       </>
                     ) : (
-                      "নেই"
+                      "তথ্য সংরক্ষিত নেই"
                     )}
                   </td>
                 </tr>
@@ -366,7 +367,7 @@ export default function AutomaticCertificate({
                 {recipient.items.map((item, i) => (
                   <tr key={item.sourceRecordId}>
                     <td>{bn(i + 1)}।</td>
-                    <td>{date(item.createdAt)}</td>
+                    <td>{date(item.deductionDate)}</td>
                     <td>
                       {item.description || "—"}
                       <br />
@@ -437,14 +438,20 @@ export default function AutomaticCertificate({
                   </tr>
                 </thead>
                 <tbody>
-                  {[1, 2].map((n) => (
-                    <tr key={n}>
-                      <td>{bn(n)}।</td>
-                      {Array.from({ length: 6 }, (_, i) => <td key={i} />)}
+                  {(recipient.challans || []).map((challan, i) => (
+                    <tr key={challan.challanId}>
+                      <td>{bn(i + 1)}।</td>
+                      <td>{challan.number}{challan.paymentReference && <><br />{challan.paymentReference}</>}</td>
+                      <td>{date(challan.date)}</td>
+                      <td>{challan.bank}{challan.branch && <><br />{challan.branch}</>}</td>
+                      <td className="auto-tds-money">{money(challan.totalAmount)}</td>
+                      <td className="auto-tds-money">{money(challan.certificateAmount)}</td>
+                      <td>{[challan.remarks, challan.economicCode ? `কোড: ${challan.economicCode}` : ""].filter(Boolean).join("; ") || "—"}</td>
                     </tr>
                   ))}
-                  <tr><td colSpan={5}>মোট-</td><td /><td /></tr>
-                  <tr><td colSpan={6}>কথায়-</td><td /></tr>
+                  {!recipient.challans?.length && <tr><td colSpan={7}>চালানের তথ্য এই সনদে সংরক্ষিত নেই</td></tr>}
+                  <tr><td colSpan={5}>মোট-</td><td className="auto-tds-money">{recipient.challans?.length ? money(recipient.challans.reduce((sum, row) => sum + Math.round(row.certificateAmount * 100), 0) / 100) : "—"}</td><td /></tr>
+                  <tr><td colSpan={7}>কথায়- {recipient.challans?.length ? banglaMoneyWords(recipient.challans.reduce((sum, row) => sum + Math.round(row.certificateAmount * 100), 0) / 100) : "—"}</td></tr>
                 </tbody>
               </table>
               <p className="auto-tds-note">

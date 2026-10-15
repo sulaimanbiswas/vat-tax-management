@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import * as jsxRuntime from "react/jsx-runtime";
 import { updateUserZodSchema } from "../src/modules/user/user.validation.ts";
 import { isAllowedUploadKind } from "../src/modules/upload/upload.constants.ts";
+import { banglaMoneyWords } from "../src/lib/bangla-money-words.ts";
 
 test("user issuer fields survive validation and user uploads accept only signature/seal", () => {
   const data = { designation: "Officer", withholdingId: "WH-1", signatureUrl: "/api/uploads/user-assets/signature.png", sealUrl: "" };
@@ -24,6 +25,7 @@ test("certificate footer uses its issuing user, never company officer or recipie
   vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText, {
     exports, Intl, Date,
     require(name) {
+      if (name === "@/lib/bangla-money-words") return { banglaMoneyWords };
       if (name === "react") return React;
       if (name === "react/jsx-runtime") return { ...jsxRuntime, jsx: (type, props, key) => jsxRuntime.jsx(type, type === "style" ? { children: props.children } : props, key) };
       if (name === "next/link") return ({ children }) => React.createElement("a", null, children);

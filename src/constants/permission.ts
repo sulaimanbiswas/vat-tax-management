@@ -47,6 +47,10 @@ export const PERMISSIONS = {
   RESTORE_VDS_TDS: "vds_tds:restore",
   DELETE_VDS_TDS: "vds_tds:delete",
 
+  // CHALLAN PERMISSIONS (read scope follows VDS/TDS permissions)
+  UPDATE_CHALLAN: "challan:update",
+  DELETE_CHALLAN: "challan:delete",
+
   // TAX DOCUMENT PERMISSIONS
   READ_ALL_TAX_DOCUMENT: "tax_document:read_all",
   READ_OWN_TAX_DOCUMENT: "tax_document:read_own",

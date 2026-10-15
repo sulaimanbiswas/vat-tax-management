@@ -31,14 +31,13 @@ const dbConnect = async () => {
       return mongoose;
     });
   }
+  try {
+    cached.conn = await cached.promise;
+    return cached.conn;
+  } catch (error) {
+    cached.promise = null;
+    throw error;
+  }
 };
-
-try {
-  cached.conn = await cached.promise;
-} catch (error) {
-  cached.promise = null;
-  console.error("❌ Database Connection Error:", error);
-  throw error;
-}
 
 export default dbConnect;

@@ -4,13 +4,16 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
 import { buildTdsRecipients } from "../src/modules/tax-document/tds-snapshot.ts";
+import { snapshotChallans } from "../src/modules/challan/challan-snapshot.ts";
 
-function serviceFixture() {
+function serviceFixture({ missingChallan = false, mismatchedAmount = false } = {}) {
   const captured = {};
   const chain = data => ({ select() { return this; }, sort() { return this; }, async lean() { return data; } });
   const records = [{ _id: "r1", supplierId: "s1", vatCodeId: "v1", supplierName: "First supplier", invoiceDate: new Date("2026-08-10"), createdAt: new Date("2026-08-12T06:00:00Z"), tdsAmount: 50, invoiceAmount: 1000, status: "finalized" }, { _id: "r2", supplierId: "s2", vatCodeId: "v1", supplierName: "Second supplier", tdsAmount: 20, invoiceAmount: 400, status: "finalized" }];
   const settings = { fiscal: { timezone: "Asia/Dhaka", fiscalYearStartMonth: 7 }, numbering: { resetSequenceEachFiscalYear: true, mushak66NextSequence: 1, mushak66Prefix: "M66", sequencePadding: 4 }, compliance: { requireAuthorizedOfficer: false }, assets: {}, printing: {} };
   const dependencies = {
+    "@/modules/challan/challan-snapshot": { snapshotChallans },
+    "@/modules/challan/challan.model": { default: { find: query => chain(missingChallan ? [] : [{ _id: "c1", taxType: query.taxType, number: "CH-1", date: "2026-09-01", bank: "Test Bank", totalAmount: 100, records: records.map(row => ({ sourceRecordId: row._id, amount: mismatchedAmount ? 1 : query.taxType === "tds" ? row.tdsAmount : 0, deductionDate: "2026-08-15" })) }]) } },
     "./tds-snapshot": { buildTdsRecipients },
     "@/modules/user/user.model": { default: { findById: id => { captured.issuerId = id; return chain({ name: "Logged-in issuer", designation: "Officer", phone: "0123456789", email: "issuer@example.test", withholdingId: "WH-1", signatureUrl: "/issuer.png", sealUrl: "/issuer-seal.png" }); } } },
     "@/errors/api-error": { ApiError: class extends Error { constructor(status, message) { super(message); this.status = status; } } },
@@ -48,6 +51,11 @@ test("date-only TDS generation uses saved data for multiple suppliers without ma
   assert.equal(captured.query.invoiceDate.$gte.toISOString(), "2026-07-31T18:00:00.000Z");
   assert.equal(captured.query.invoiceDate.$lte.toISOString(), "2026-08-31T17:59:59.000Z");
   assert.equal(doc.tdsRecipients.length, 2);
+  assert.equal(doc.tdsRecipients[0].challans[0].totalAmount, 100);
+  assert.equal(doc.tdsRecipients[0].challans[0].certificateAmount, 50);
+  assert.equal(doc.tdsRecipients[1].challans[0].certificateAmount, 20);
+  assert.equal(doc.challanSnapshots[0].certificateAmount, 70);
+  assert.equal(doc.tdsRecipients[0].items[0].deductionDate, "2026-08-15");
   assert.equal(doc.tdsRecipients[0].tin, "123456789012");
   assert.equal(doc.totals.tdsAmount, 70);
   assert.equal(doc.tdsRecipients[0].items[0].section, "90(1)");
@@ -55,6 +63,15 @@ test("date-only TDS generation uses saved data for multiple suppliers without ma
   assert.equal(doc.tdsDetails, undefined);
   assert.equal(doc.selectionMode, "filtered");
   assert.match(doc.documentNumber, /^TDS\//);
+});
+
+test("issuance rejects missing or mismatched deposits before consuming a certificate number", async () => {
+  for (const options of [{ missingChallan: true }, { mismatchedAmount: true }]) {
+    const { service, captured } = serviceFixture(options);
+    await assert.rejects(service.generateTaxDocument({ documentType: "tds-certificate" }, "user1", false), /matching TDS challan/);
+    assert.equal(captured.counter, undefined);
+    assert.equal(captured.document, undefined);
+  }
 });
 
 test("no-filter TDS uses the same previous calendar month as Mushak", async () => {

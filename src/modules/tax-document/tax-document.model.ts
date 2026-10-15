@@ -22,6 +22,7 @@ const TaxDocumentSchema = new Schema<ITaxDocument>(
     },
     filters: { type: Schema.Types.Mixed, default: {} },
     issuerSnapshot: Schema.Types.Mixed,
+    challanSnapshots: { type: [Schema.Types.Mixed] as any, default: undefined },
     tdsDetails: Schema.Types.Mixed,
     tdsRecipients: { type: [Schema.Types.Mixed] as any, default: undefined },
     companySnapshot: { type: Schema.Types.Mixed, required: true },
@@ -61,9 +62,10 @@ const TaxDocument =
 
 // Next.js can retain a compiled Mongoose model across module reloads. Register
 // additive snapshot fields on that model too, or strict mode silently drops them.
-if (!TaxDocument.schema.path("issuerSnapshot") || !TaxDocument.schema.path("tdsRecipients") || !TaxDocument.schema.path("tdsDetails")) {
+if (!TaxDocument.schema.path("challanSnapshots") || !TaxDocument.schema.path("issuerSnapshot") || !TaxDocument.schema.path("tdsRecipients") || !TaxDocument.schema.path("tdsDetails")) {
   TaxDocument.schema.add({
     issuerSnapshot: Schema.Types.Mixed,
+    challanSnapshots: { type: [Schema.Types.Mixed], default: undefined },
     tdsDetails: Schema.Types.Mixed,
     tdsRecipients: { type: [Schema.Types.Mixed], default: undefined },
   });

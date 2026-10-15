@@ -9,6 +9,7 @@ import { useRouter } from "nextjs-toploader/app";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { fetchPublicTaxDocumentById } from "@/services/tax-document.service";
+import type { ChallanSnapshot } from "@/modules/challan/challan-snapshot";
 
 const money = (value: unknown) =>
   Number(value || 0).toLocaleString("en-BD", {
@@ -516,6 +517,12 @@ function Mushak66Document() {
           </tbody>
         </table>
 
+        {taxDocument.challanSnapshots?.length > 0 && <section style={{ marginTop: "8mm" }}>
+          <p>সংযুক্তি: সরকারি কোষাগারে জমার বিবরণ</p>
+          <table className="m66-table" aria-label="চালানের বিবরণ"><thead><tr><th>চালান নম্বর</th><th>তারিখ</th><th>ব্যাংক / শাখা</th><th>চালানের মোট টাকা</th><th>সংশ্লিষ্ট টাকা</th></tr></thead><tbody>
+            {taxDocument.challanSnapshots.map((challan: ChallanSnapshot) => <tr key={challan.challanId}><td>{challan.number}</td><td>{challan.date}</td><td>{[challan.bank, challan.branch].filter(Boolean).join(", ")}</td><td>{money(challan.totalAmount)}</td><td>{money(challan.certificateAmount)}</td></tr>)}
+          </tbody></table>
+        </section>}
         <section className="m66-signatory">
           <p className="m66-signatory-title">ক্ষমতাপ্রাপ্ত কর্মকর্তার-</p>
           <div className="m66-signatory-fields">

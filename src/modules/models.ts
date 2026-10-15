@@ -5,6 +5,7 @@ import "./role/role.model";
 import "./user/user.model";
 import "./vat-code/vat-code.model";
 import "./vds-tds/vds-tds.model";
+import "./challan/challan.model";
 import "./company-settings/company-settings.model";
 import "./tax-document/tax-document.model";
 import "./tax-document/tax-document-counter.model";
