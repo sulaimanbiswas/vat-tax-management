@@ -324,7 +324,7 @@ function Mushak66Document() {
       `}</style>
       <div className="mx-auto mb-4 flex w-full max-w-[210mm] items-center justify-between print:hidden">
         <Button variant="outline" onClick={() => router.push("/tax-documents")}>
-          <ArrowLeft className="mr-2 size-4" /> Generated documents
+          <ArrowLeft className="mr-2 size-4" /> Documents
         </Button>
         <div className="flex gap-2">
           <Button variant="outline" onClick={copyLink}>

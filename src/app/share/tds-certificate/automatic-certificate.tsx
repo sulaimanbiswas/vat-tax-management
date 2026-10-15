@@ -405,7 +405,7 @@ export default function AutomaticCertificate({
                         : item.sourceStatus === "cancelled"
                           ? "বাতিল"
                           : item.sourceStatus === "finalized"
-                            ? "চূড়ান্ত"
+                            ? ""
                             : "—"}
                     </td>
                   </tr>

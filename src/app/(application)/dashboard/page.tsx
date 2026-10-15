@@ -359,7 +359,7 @@ const Dashboard = () => {
                 },
                 {
                   icon: FileCheck2,
-                  label: "Generated documents",
+                  label: "Documents",
                   detail: `${totals.generatedDocuments} issued in total`,
                   warning: false,
                 },

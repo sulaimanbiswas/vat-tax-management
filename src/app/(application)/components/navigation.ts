@@ -72,7 +72,7 @@ export const navigationGroups: NavigationGroup[] = [
         ],
       },
       {
-        title: "Generated Documents",
+        title: "Documents",
         url: "/tax-documents",
         icon: FileCheck2,
         keywords: ["tax documents", "certificates", "generated"],
@@ -88,7 +88,10 @@ export const navigationGroups: NavigationGroup[] = [
         url: "/challans",
         icon: Files,
         keywords: ["challan", "calan", "treasury", "deposit"],
-        permissions: [PERMISSIONS.READ_ALL_VDS_TDS, PERMISSIONS.READ_OWN_VDS_TDS],
+        permissions: [
+          PERMISSIONS.READ_ALL_VDS_TDS,
+          PERMISSIONS.READ_OWN_VDS_TDS,
+        ],
       },
     ],
   },

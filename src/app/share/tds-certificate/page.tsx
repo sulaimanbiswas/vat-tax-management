@@ -45,7 +45,7 @@ function Certificate() {
     return (
       <div className="p-10 text-center">
         <p>সনদপত্র পাওয়া যায়নি।</p>
-        <Link href="/tax-documents">Generated documents</Link>
+        <Link href="/tax-documents">Documents</Link>
       </div>
     );
   if (doc.tdsRecipients?.length) return <AutomaticCertificate doc={doc} id={id} />;
