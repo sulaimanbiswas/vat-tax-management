@@ -55,7 +55,7 @@ function Mushak66Document() {
           The requested Mushak 6.6 could not be found or accessed.
         </p>
         <Button variant="outline" onClick={() => router.push("/tax-documents")}>
-          Generated documents
+          Documents
         </Button>
       </div>
     );
