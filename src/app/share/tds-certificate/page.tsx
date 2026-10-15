@@ -109,7 +109,7 @@ function Certificate() {
           background: white;
           box-shadow: 0 4px 24px #0001;
           font-family: "Kalpurush", serif;
-          font-size: 14px;
+          font-size: 15px;
           line-height: 1.35;
         }
         .tds-paper h1,
@@ -170,12 +170,15 @@ function Certificate() {
           text-align: center;
           padding: 3px;
         }
+        .tds-challan-number {
+          white-space: nowrap;
+        }
         .tds-total td {
           font-weight: 700;
         }
         .tds-footnote {
           margin-top: 2mm !important;
-          font-size: 13px;
+          font-size: 14px;
         }
         .tds-certification {
           break-inside: auto;
@@ -257,7 +260,7 @@ function Certificate() {
             padding: 0 12mm;
             margin: 0;
             box-shadow: none;
-            font-size: 14px;
+            font-size: 15px;
           }
           .tds-paper td,
           .tds-paper th {
@@ -397,7 +400,7 @@ function Certificate() {
         </p>
         <table aria-label="সরকারি কোষাগারে পরিশোধ">
           <colgroup>
-            {[9, 16, 14, 16, 17, 18, 10].map((width, i) => (
+            {[6, 20, 13, 22, 15, 16, 8].map((width, i) => (
               <col key={i} style={{ width: `${width}%` }} />
             ))}
           </colgroup>
@@ -425,7 +428,7 @@ function Certificate() {
             {details.challans.map((row, i) => (
               <tr key={i}>
                 <td>{bn(i + 1)}।</td>
-                <td>{row.number}</td>
+                <td><span className="tds-challan-number">{row.number}</span></td>
                 <td>{date(row.date)}</td>
                 <td>{row.bank}</td>
                 <td className="amount">{money(row.totalAmount)}</td>

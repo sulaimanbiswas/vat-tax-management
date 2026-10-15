@@ -79,7 +79,7 @@ export default function AutomaticCertificate({
           background: white;
           box-shadow: 0 4px 24px #0001;
           font-family: "Kalpurush", serif;
-          font-size: 14px;
+          font-size: 15px;
           line-height: 1.35;
         }
         .auto-tds-paper header {
@@ -148,7 +148,7 @@ export default function AutomaticCertificate({
           font-size: 12px;
         }
         .auto-tds-note {
-          font-size: 13px;
+          font-size: 14px;
           margin-top: 2mm !important;
         }
         .auto-tds-column-numbers {
@@ -156,6 +156,9 @@ export default function AutomaticCertificate({
         }
         .auto-tds-payment {
           break-inside: auto;
+        }
+        .auto-tds-challan-number {
+          white-space: nowrap;
         }
         .auto-tds-certification {
           margin-top: 3mm;
@@ -226,7 +229,7 @@ export default function AutomaticCertificate({
             margin: 0;
             padding: 0 12mm;
             box-shadow: none;
-            font-size: 14px;
+            font-size: 15px;
           }
           .auto-tds-paper + .auto-tds-paper {
             break-before: page;
@@ -424,7 +427,7 @@ export default function AutomaticCertificate({
               </p>
               <table aria-label="সরকারি কোষাগারে পরিশোধ">
                 <colgroup>
-                  {[13, 13, 14, 14, 17, 17, 12].map((width, i) => (
+                  {[6, 20, 13, 22, 15, 16, 8].map((width, i) => (
                     <col key={i} style={{ width: `${width}%` }} />
                   ))}
                 </colgroup>
@@ -448,7 +451,7 @@ export default function AutomaticCertificate({
                   {(recipient.challans || []).map((challan, i) => (
                     <tr key={challan.challanId}>
                       <td>{bn(i + 1)}।</td>
-                      <td>{challan.number}{challan.paymentReference && <><br />{challan.paymentReference}</>}</td>
+                      <td><span className="auto-tds-challan-number">{challan.number}</span>{challan.paymentReference && <><br />{challan.paymentReference}</>}</td>
                       <td>{date(challan.date)}</td>
                       <td>{challan.bank}{challan.branch && <><br />{challan.branch}</>}</td>
                       <td className="auto-tds-money">{money(challan.totalAmount)}</td>
