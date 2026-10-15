@@ -74,17 +74,17 @@ export default function AutomaticCertificate({
           width: 210mm;
           max-width: 100%;
           min-height: 297mm;
-          padding: 18mm 16mm;
+          padding: 10mm 12mm;
           margin: 0 auto 24px;
           background: white;
           box-shadow: 0 4px 24px #0001;
           font-family: "Kalpurush", serif;
-          font-size: 15px;
-          line-height: 1.45;
+          font-size: 14px;
+          line-height: 1.35;
         }
         .auto-tds-paper header {
           text-align: center;
-          margin-bottom: 9mm;
+          margin-bottom: 4mm;
         }
         .auto-tds-paper h1,
         .auto-tds-paper h2,
@@ -100,18 +100,19 @@ export default function AutomaticCertificate({
           font-weight: bold;
         }
         .auto-tds-issuer {
-          margin: 5mm 0;
+          margin: 0;
         }
         .auto-tds-paper table {
           width: 100%;
           border-collapse: collapse;
           table-layout: fixed;
-          margin: 5mm 0;
+          margin: 3mm 0;
+          break-inside: auto;
         }
         .auto-tds-paper td,
         .auto-tds-paper th {
           border: 1px solid #222;
-          padding: 6px;
+          padding: 3px 5px;
           vertical-align: top;
           overflow-wrap: anywhere;
         }
@@ -126,8 +127,11 @@ export default function AutomaticCertificate({
           break-inside: avoid;
         }
         .auto-tds-section {
-          margin-top: 8mm !important;
+          margin-top: 2mm !important;
           break-after: avoid;
+        }
+        .auto-tds-section + table {
+          margin-top: 2mm;
         }
         .auto-tds-money {
           text-align: right;
@@ -145,7 +149,7 @@ export default function AutomaticCertificate({
         }
         .auto-tds-note {
           font-size: 13px;
-          margin-top: 5mm !important;
+          margin-top: 2mm !important;
         }
         .auto-tds-column-numbers {
           text-align: center;
@@ -153,22 +157,19 @@ export default function AutomaticCertificate({
         .auto-tds-payment {
           break-inside: auto;
         }
-        .auto-tds-payment thead th {
-          height: 28mm;
-        }
         .auto-tds-certification {
-          margin-top: 7mm;
+          margin-top: 3mm;
           break-inside: auto;
         }
         .auto-tds-signature-grid {
           display: grid;
           grid-template-columns: 1.6fr 1fr;
           gap: 8mm;
-          margin-top: 5mm;
+          margin-top: 3mm;
           break-inside: avoid;
         }
         .auto-tds-signature-grid p {
-          margin-bottom: 3mm;
+          margin-bottom: 1.5mm;
           overflow-wrap: anywhere;
         }
         .auto-tds-signature {
@@ -191,7 +192,7 @@ export default function AutomaticCertificate({
         }
         @page {
           size: A4 portrait;
-          margin: 15mm 0;
+          margin: 10mm 0;
         }
         @media (max-width: 640px) {
           .auto-tds-paper {
@@ -207,8 +208,11 @@ export default function AutomaticCertificate({
           html,
           body {
             background: white !important;
+            margin: 0;
+            padding: 0;
           }
           .auto-tds-view {
+            min-height: 0;
             padding: 0;
             background: white;
           }
@@ -220,16 +224,16 @@ export default function AutomaticCertificate({
             max-width: none;
             min-height: 0;
             margin: 0;
-            padding: 0 16mm;
+            padding: 0 12mm;
             box-shadow: none;
-            font-size: 15px;
+            font-size: 14px;
           }
           .auto-tds-paper + .auto-tds-paper {
             break-before: page;
           }
           .auto-tds-paper td,
           .auto-tds-paper th {
-            padding: 6px;
+            padding: 3px 5px;
           }
         }
       `}</style>
@@ -324,7 +328,10 @@ export default function AutomaticCertificate({
                         <span className="auto-tds-check" />
                       </>
                     ) : (
-                      "তথ্য সংরক্ষিত নেই"
+                      <>
+                        হ্যাঁ <span className="auto-tds-check" /> না{" "}
+                        <span className="auto-tds-check">✓</span>
+                      </>
                     )}
                   </td>
                 </tr>

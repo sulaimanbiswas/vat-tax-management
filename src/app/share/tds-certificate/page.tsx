@@ -105,7 +105,7 @@ function Certificate() {
           max-width: 100%;
           min-height: 297mm;
           margin: auto;
-          padding: 18mm 16mm;
+          padding: 10mm 12mm;
           background: white;
           box-shadow: 0 4px 24px #0001;
           font-family: "Kalpurush", serif;
@@ -119,7 +119,7 @@ function Certificate() {
         }
         .tds-heading {
           text-align: center;
-          margin-bottom: 6mm;
+          margin-bottom: 4mm;
         }
         .tds-heading h1 {
           font-size: 19px;
@@ -136,12 +136,13 @@ function Certificate() {
           border-collapse: collapse;
           width: 100%;
           table-layout: fixed;
-          margin: 4mm 0;
+          margin: 3mm 0;
+          break-inside: auto;
         }
         .tds-paper td,
         .tds-paper th {
           border: 1px solid #222;
-          padding: 5px 6px;
+          padding: 3px 5px;
           vertical-align: top;
           overflow-wrap: anywhere;
           font-weight: 400;
@@ -159,8 +160,11 @@ function Certificate() {
           text-align: right;
         }
         .tds-section {
-          margin-top: 5mm !important;
+          margin-top: 2mm !important;
           break-after: avoid;
+        }
+        .tds-section + table {
+          margin-top: 2mm;
         }
         .tds-columns td {
           text-align: center;
@@ -170,22 +174,22 @@ function Certificate() {
           font-weight: 700;
         }
         .tds-footnote {
-          margin-top: 5mm !important;
+          margin-top: 2mm !important;
           font-size: 13px;
         }
         .tds-certification {
           break-inside: auto;
-          margin-top: 7mm;
+          margin-top: 3mm;
         }
         .tds-signature-grid {
           display: grid;
           grid-template-columns: 1.6fr 1fr;
           gap: 8mm;
-          margin-top: 5mm;
+          margin-top: 3mm;
           break-inside: avoid;
         }
         .tds-signature-grid p {
-          margin-bottom: 3mm;
+          margin-bottom: 1.5mm;
           overflow-wrap: anywhere;
         }
         .tds-signature {
@@ -229,14 +233,17 @@ function Certificate() {
         }
         @page {
           size: A4 portrait;
-          margin: 15mm 0;
+          margin: 10mm 0;
         }
         @media print {
           html,
           body {
             background: white !important;
+            margin: 0;
+            padding: 0;
           }
           .tds-view {
+            min-height: 0;
             padding: 0;
             background: white;
           }
@@ -247,14 +254,14 @@ function Certificate() {
             width: 210mm;
             max-width: none;
             min-height: 0;
-            padding: 0 16mm;
+            padding: 0 12mm;
             margin: 0;
             box-shadow: none;
             font-size: 14px;
           }
           .tds-paper td,
           .tds-paper th {
-            padding: 5px 6px;
+            padding: 3px 5px;
           }
         }
       `}</style>
@@ -460,11 +467,11 @@ function Certificate() {
             <div className="tds-signature">
               <div className="tds-signature-images">
                 {officer?.signatureUrl && (
-                    <img src={officer?.signatureUrl} alt="স্বাক্ষর" />
-                  )}
+                  <img src={officer?.signatureUrl} alt="স্বাক্ষর" />
+                )}
                 {officer?.sealUrl && (
-                    <img src={officer?.sealUrl} alt="সিল" />
-                  )}
+                  <img src={officer?.sealUrl} alt="সিল" />
+                )}
               </div>
               <p>স্বাক্ষর এবং সিল</p>
               <p>তারিখ: {date(doc.issueDate)}</p>
