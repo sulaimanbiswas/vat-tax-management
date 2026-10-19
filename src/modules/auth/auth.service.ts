@@ -14,6 +14,7 @@ import { IUser } from "../user/user.interface";
 import { getResetPasswordEmailTemplate } from "@/emails/reset-password-email";
 import { sendEmail } from "@/helpers/sendEmail";
 import loginHistoryServices from "../login-history/login-history.service";
+import { profileSchema, changePasswordSchema } from "./account.validation";
 
 const loginUser = async (payload: ILoginPayload, trackingInfo: any) => {
   const { identifier, password } = payload;
@@ -259,7 +260,53 @@ const refreshToken = async (refreshToken: string) => {
   };
 };
 
+const updateProfile = async (userId: string, body: unknown) => {
+  const payload = profileSchema.parse(body);
+  await getMe(userId);
+  const duplicate = await User.exists({
+    email: payload.email,
+    _id: { $ne: userId },
+  });
+  if (duplicate)
+    throw new ApiError(409, "This email address is already in use");
+  await User.findOneAndUpdate(
+    { _id: userId, status: "active" },
+    { $set: { ...payload, updatedBy: userId } },
+    { runValidators: true },
+  );
+  return getMe(userId);
+};
+
+const changePassword = async (userId: string, body: unknown) => {
+  const payload = changePasswordSchema.parse(body);
+  const user = await User.findOne({ _id: userId, status: "active" }).select(
+    "+password",
+  );
+  if (!user) throw new ApiError(403, "Your account is not active");
+  if (!(await bcrypt.compare(payload.currentPassword, user.password))) {
+    throw new ApiError(400, "Current password is incorrect");
+  }
+  const password = await bcrypt.hash(payload.newPassword, 12);
+  // Compare the original hash as well to prevent concurrent password changes.
+  const result = await User.updateOne(
+    {
+      _id: userId,
+      password: user.password,
+      status: "active",
+      isDeleted: { $ne: true },
+    },
+    {
+      $set: { password, passwordChangedAt: new Date(), updatedBy: userId },
+      $unset: { resetPasswordOtp: 1, resetPasswordOtpExpiry: 1 },
+    },
+  );
+  if (!result.modifiedCount)
+    throw new ApiError(409, "Account changed. Please try again.");
+};
+
 const authServices = {
+  updateProfile,
+  changePassword,
   loginUser,
   logoutUser,
   getMe,

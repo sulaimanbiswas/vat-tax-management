@@ -10,6 +10,10 @@ export interface IUser {
   username: string;
   email: string;
   phone: string;
+  address?: string;
+  profileImage?: string;
+  designation?: string;
+  status?: string;
   role: IRole;
   type: "admin" | "staff" | "doctor";
 }

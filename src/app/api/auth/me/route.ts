@@ -23,3 +23,16 @@ export const GET = catchAsync(async (request: NextRequest) => {
     data: user?.data,
   });
 });
+
+export const PATCH = catchAsync(async (request: NextRequest) => {
+  await dbConnect();
+  const userId = request.headers.get("x-user-id");
+  if (!userId) throw new ApiError(401, "Unauthorized access");
+  const result = await authServices.updateProfile(userId, await request.json());
+  return sendResponse({
+    statusCode: 200,
+    success: true,
+    message: "Profile updated successfully",
+    data: result.data,
+  });
+});
