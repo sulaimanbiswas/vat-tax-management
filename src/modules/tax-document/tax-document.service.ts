@@ -186,6 +186,8 @@ const createCertificate = async (
   const allocations = new Map(linkedChallans.flatMap(challan => challan.records.map(row => [String(row.sourceRecordId), row] as const)));
   for (const record of records) {
     const allocation = allocations.get(String(record._id));
+    // Mushak 6.6 can be issued before a VDS deposit is recorded.
+    if (!isTds && !allocation) continue;
     if (!allocation || Math.round(allocation.amount * 100) !== Math.round(Number(record[isTds ? "tdsAmount" : "vdsAmount"] || 0) * 100)) {
       throw new ApiError(400, `Add a matching ${taxType.toUpperCase()} challan for ${record.invoiceNo || record._id} before issuing the certificate`);
     }

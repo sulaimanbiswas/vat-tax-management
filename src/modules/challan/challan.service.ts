@@ -50,8 +50,20 @@ export async function createChallan(
             400,
             `Assessment ${record.invoiceNo || record._id} has no ${payload.taxType.toUpperCase()} payable`,
           );
+        const deductionDate = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Dhaka",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).format(new Date(record.createdAt));
+        if (deductionDate > payload.date)
+          throw new ApiError(
+            400,
+            "Deposit date cannot be before the assessment creation date",
+          );
         return {
           ...row,
+          deductionDate,
           amount,
           supplierName: record.supplierName,
           invoiceNo: record.invoiceNo || "",

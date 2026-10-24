@@ -27,7 +27,6 @@ export const createChallanSchema = z
             .string()
             .regex(/^[a-f\d]{24}$/i, "Invalid assessment ID")
             .transform((value) => value.toLowerCase()),
-          deductionDate: date,
         }),
       )
       .min(1)
@@ -52,14 +51,6 @@ export const createChallanSchema = z
         path: ["records"],
         message: "Select each assessment only once",
       });
-    value.records.forEach((row, index) => {
-      if (row.deductionDate > value.date)
-        ctx.addIssue({
-          code: "custom",
-          path: ["records", index, "deductionDate"],
-          message: "Deduction date cannot be after deposit date",
-        });
-    });
   });
 export type CreateChallan = z.infer<typeof createChallanSchema>;
 export const challanIdSchema = z

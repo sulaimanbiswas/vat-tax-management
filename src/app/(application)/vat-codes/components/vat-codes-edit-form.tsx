@@ -48,16 +48,16 @@ const VatCodesEditForm = ({ userId }: { userId: string }) => {
       serviceName: "",
       section: "",
       description: "",
-      vatRate: "",
-      sdRate: "",
+      vatRate: undefined,
+      sdRate: undefined,
     },
     values: {
       serviceCode: vatCode?.data?.serviceCode || "",
       serviceName: vatCode?.data?.serviceName || "",
       section: vatCode?.data?.section || "",
       description: vatCode?.data?.description || "",
-      vatRate: vatCode?.data?.vatRate?.toString() || "",
-      sdRate: vatCode?.data?.sdRate?.toString() || "",
+      vatRate: vatCode?.data?.vatRate ?? undefined,
+      sdRate: vatCode?.data?.sdRate ?? undefined,
     },
   });
 
@@ -87,8 +87,8 @@ const VatCodesEditForm = ({ userId }: { userId: string }) => {
   const onSubmit = async (payload: z.infer<typeof updateVatCodeFormSchema>) => {
     const formattedPayload = {
       ...payload,
-      vatRate: payload.vatRate ? Number(payload.vatRate) : undefined,
-      sdRate: payload.sdRate ? Number(payload.sdRate) : undefined,
+      vatRate: payload.vatRate ?? 0,
+      sdRate: payload.sdRate ?? 0,
     };
     updateVatCode(formattedPayload);
   };
@@ -172,6 +172,21 @@ const VatCodesEditForm = ({ userId }: { userId: string }) => {
                   id="vatRate"
                   placeholder="Enter VAT rate"
                   {...field}
+                  type="number"
+                  min={0}
+                  max={100}
+                  step="any"
+                  value={field.value ?? ""}
+                  onChange={(event) =>
+                    field.onChange(
+                      event.target.value === ""
+                        ? undefined
+                        : event.target.valueAsNumber,
+                    )
+                  }
+                  onFocus={(event) => {
+                    if (field.value === 0) event.currentTarget.select();
+                  }}
                   aria-invalid={fieldState.invalid}
                 />
                 <InputGroupAddon>
@@ -193,6 +208,21 @@ const VatCodesEditForm = ({ userId }: { userId: string }) => {
                   id="sdRate"
                   placeholder="Enter TDS rate"
                   {...field}
+                  type="number"
+                  min={0}
+                  max={100}
+                  step="any"
+                  value={field.value ?? ""}
+                  onChange={(event) =>
+                    field.onChange(
+                      event.target.value === ""
+                        ? undefined
+                        : event.target.valueAsNumber,
+                    )
+                  }
+                  onFocus={(event) => {
+                    if (field.value === 0) event.currentTarget.select();
+                  }}
                   aria-invalid={fieldState.invalid}
                 />
                 <InputGroupAddon>

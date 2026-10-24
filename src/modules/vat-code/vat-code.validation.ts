@@ -24,11 +24,15 @@ export const createVatCodeFormSchema = z.object({
   section: z.string().trim().max(100, "Section cannot exceed 100 characters").optional(),
   description: z.string().optional(),
   vatRate: z
-    .string()
-    .regex(/^(0|[1-9]\d?|100)$/, "VAT rate must be a number between 0 and 100"),
+    .number()
+    .min(0, "VAT rate must be between 0 and 100")
+    .max(100, "VAT rate must be between 0 and 100")
+    .optional(),
   sdRate: z
-    .string()
-    .regex(/^(0|[1-9]\d?|100)$/, "TDS rate must be a number between 0 and 100"),
+    .number()
+    .min(0, "TDS rate must be between 0 and 100")
+    .max(100, "TDS rate must be between 0 and 100")
+    .optional(),
   status: z.enum(["active", "inactive"]),
 });
 

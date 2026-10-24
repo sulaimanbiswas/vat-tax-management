@@ -31,8 +31,8 @@ const VatCodesCreateForm = () => {
       serviceName: "",
       section: "",
       description: "",
-      vatRate: "",
-      sdRate: "",
+      vatRate: undefined,
+      sdRate: undefined,
       status: "active",
     },
   });
@@ -59,8 +59,8 @@ const VatCodesCreateForm = () => {
   const onSubmit = async (payload: z.infer<typeof createVatCodeFormSchema>) => {
     const formattedPayload = {
       ...payload,
-      vatRate: Number(payload.vatRate),
-      sdRate: Number(payload.sdRate),
+      vatRate: payload.vatRate ?? 0,
+      sdRate: payload.sdRate ?? 0,
     };
 
     submitVatCode(formattedPayload);
@@ -141,6 +141,21 @@ const VatCodesCreateForm = () => {
                   id="vatRate"
                   placeholder="Enter VAT rate"
                   {...field}
+                  type="number"
+                  min={0}
+                  max={100}
+                  step="any"
+                  value={field.value ?? ""}
+                  onChange={(event) =>
+                    field.onChange(
+                      event.target.value === ""
+                        ? undefined
+                        : event.target.valueAsNumber,
+                    )
+                  }
+                  onFocus={(event) => {
+                    if (field.value === 0) event.currentTarget.select();
+                  }}
                   aria-invalid={fieldState.invalid}
                 />
                 <InputGroupAddon>
@@ -162,6 +177,21 @@ const VatCodesCreateForm = () => {
                   id="sdRate"
                   placeholder="Enter TDS rate"
                   {...field}
+                  type="number"
+                  min={0}
+                  max={100}
+                  step="any"
+                  value={field.value ?? ""}
+                  onChange={(event) =>
+                    field.onChange(
+                      event.target.value === ""
+                        ? undefined
+                        : event.target.valueAsNumber,
+                    )
+                  }
+                  onFocus={(event) => {
+                    if (field.value === 0) event.currentTarget.select();
+                  }}
                   aria-invalid={fieldState.invalid}
                 />
                 <InputGroupAddon>

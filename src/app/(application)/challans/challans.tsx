@@ -59,11 +59,12 @@ export default function Challans() {
   const [deleting, setDeleting] = useState<string | null>(null);
   const [taxType, setTaxType] = useState<"tds" | "vds">("tds");
   const [search, setSearch] = useState("");
+  const [selectedSearch, setSelectedSearch] = useState("");
   const [listSearch, setListSearch] = useState("");
   const [page, setPage] = useState(1);
   const [listPage, setListPage] = useState(1);
   const [selected, setSelected] = useState<
-    Record<string, { record: Assessment; deductionDate: string }>
+    Record<string, { record: Assessment }>
   >({});
   const [form, setForm] = useState({
     number: "",
@@ -101,6 +102,20 @@ export default function Challans() {
   const amount = (record: Assessment) =>
     taxType === "tds" ? record.tdsAmount : record.vdsAmount;
   const selectedRows = Object.values(selected);
+  const availableRows = (eligible.data?.data ?? []).filter(
+    (record) => !selected[record._id],
+  );
+  const filteredSelected = selectedRows.filter(({ record }) =>
+    [record.supplierName, record.invoiceNo, record._id].some((value) =>
+      value?.toLowerCase().includes(selectedSearch.trim().toLowerCase()),
+    ),
+  );
+  const totalPages = Math.max(
+    1,
+    Math.ceil(
+      (eligible.data?.meta.total ?? 0) / (eligible.data?.meta.limit ?? 25),
+    ),
+  );
   const allocated =
     selectedRows.reduce(
       (sum, row) => sum + Math.round(amount(row.record) * 100),
@@ -114,6 +129,7 @@ export default function Challans() {
   const resetForm = () => {
     setEditing(null);
     setSelected({});
+    setSelectedSearch("");
     setSearch("");
     setPage(1);
     setForm({
@@ -169,7 +185,6 @@ export default function Challans() {
                 totalAmount: Number(form.totalAmount),
                 records: selectedRows.map((row) => ({
                   sourceRecordId: row.record._id,
-                  deductionDate: row.deductionDate,
                 })),
               };
               if (editing)
@@ -216,6 +231,7 @@ export default function Challans() {
                 onChange={(event) => {
                   setTaxType(event.target.value as "tds" | "vds");
                   setSelected({});
+                  setSelectedSearch("");
                   setPage(1);
                 }}
               >
@@ -262,164 +278,273 @@ export default function Challans() {
               onChange={(event) => update("remarks", event.target.value)}
             />
           </label>
-          <div className="space-y-3">
-            <h2 className="text-lg font-medium">Link assessments</h2>
+          <section
+            className="space-y-4"
+            aria-labelledby="link-assessments-title"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="link-assessments-title" className="text-lg font-medium">
+                Link assessments
+              </h2>
+              <span
+                className="rounded-md bg-primary/10 px-3 py-2 text-sm font-medium"
+                aria-live="polite"
+              >
+                {selectedRows.length} selected / BDT {money(allocated)}
+              </span>
+            </div>
             <p className="text-sm text-muted-foreground">
               Each selected assessment links its full {taxType.toUpperCase()}{" "}
-              amount. Enter the actual deduction date for each assessment. TDS
-              and VDS use separate challans.
+              amount. The assessment creation date is used as the deduction
+              date. TDS and VDS use separate challans.
             </p>
-            <Input
-              aria-label="Search eligible assessments"
-              placeholder="Search supplier or invoice…"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-            />
-            {eligible.isLoading ? (
-              <p>Loading assessments…</p>
-            ) : eligible.isError ? (
-              <p role="alert">
-                Could not load assessments.{" "}
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => eligible.refetch()}
-                >
-                  Retry
-                </Button>
-              </p>
-            ) : (
-              <div className="max-h-72 overflow-auto rounded border">
-                <table className="w-full text-sm">
-                  <thead className="bg-muted">
-                    <tr>
-                      <th className="p-3 text-left">Select</th>
-                      <th className="text-left">Supplier / invoice</th>
-                      <th className="p-3 text-right">
-                        {taxType.toUpperCase()} (BDT)
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {eligible.data?.data.map((record) => (
-                      <tr key={record._id} className="border-t">
-                        <td className="p-3">
-                          <input
-                            type="checkbox"
-                            aria-label={`Select ${record.supplierName} ${record.invoiceNo || record._id}`}
-                            checked={!!selected[record._id]}
-                            onChange={(event) =>
-                              setSelected((current) => {
-                                const next = { ...current };
-                                if (event.target.checked)
-                                  next[record._id] = {
-                                    record,
-                                    deductionDate: "",
-                                  };
-                                else delete next[record._id];
-                                return next;
-                              })
-                            }
-                          />
-                        </td>
-                        <td>
-                          {record.supplierName}
-                          <div className="text-muted-foreground">
-                            {record.invoiceNo || "No invoice number"} ·{" "}
-                            {record.invoiceDate?.slice(0, 10) ||
-                              "No invoice date"}
-                          </div>
-                        </td>
-                        <td className="p-3 text-right">
-                          {money(amount(record))}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                {eligible.data?.data.length === 0 && (
-                  <p className="p-4 text-muted-foreground">
-                    No unlinked finalized assessments found.
-                  </p>
-                )}
-              </div>
-            )}
-            <div className="flex items-center gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={page === 1}
-                onClick={() => setPage(page - 1)}
-              >
-                Previous
-              </Button>
-              <span>Page {page}</span>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={
-                  !eligible.data || page * 25 >= eligible.data.meta.total
-                }
-                onClick={() => setPage(page + 1)}
-              >
-                Next
-              </Button>
-            </div>
-          </div>
-          {!!selectedRows.length && (
-            <div className="space-y-3 rounded border p-4">
-              <h3 className="font-medium">
-                Selected assessments ({selectedRows.length})
-              </h3>
-              {selectedRows.map(({ record, deductionDate }) => (
-                <div
-                  key={record._id}
-                  className="flex flex-wrap items-center justify-between gap-3 border-b pb-3"
-                >
-                  <div>
-                    {record.supplierName} · {record.invoiceNo || record._id}
-                    <div className="text-sm text-muted-foreground">
-                      BDT {money(amount(record))}
-                    </div>
+            <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+              <div className="min-w-0 overflow-hidden rounded-lg border">
+                <div className="space-y-3 border-b bg-muted/30 p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="font-medium">Available assessments</h3>
+                    <span className="text-xs text-muted-foreground">
+                      {availableRows.length} available on this page
+                    </span>
                   </div>
-                  <label className="text-sm">
-                    Actual deduction date *
-                    <Input
-                      type="date"
-                      required
-                      max={form.date || today}
-                      value={deductionDate}
-                      onChange={(event) =>
-                        setSelected((current) => ({
-                          ...current,
-                          [record._id]: {
-                            record,
-                            deductionDate: event.target.value,
-                          },
-                        }))
+                  <Input
+                    aria-label="Search eligible assessments"
+                    placeholder="Search supplier or invoice…"
+                    value={search}
+                    onChange={(event) => {
+                      setSearch(event.target.value);
+                      setPage(1);
+                    }}
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs text-muted-foreground">
+                      Select across pages / Maximum 500
+                    </span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={
+                        saving ||
+                        eligible.isFetching ||
+                        !availableRows.length ||
+                        selectedRows.length >= 500
                       }
-                    />
-                  </label>
+                      onClick={() =>
+                        setSelected((current) => {
+                          const next = { ...current };
+                          for (const record of availableRows) {
+                            if (Object.keys(next).length >= 500) break;
+                            next[record._id] = { record };
+                          }
+                          return next;
+                        })
+                      }
+                    >
+                      Select this page
+                    </Button>
+                  </div>
+                </div>
+                <div
+                  className="h-80 overflow-auto"
+                  aria-busy={eligible.isFetching}
+                >
+                  {eligible.isLoading ? (
+                    <p className="p-6 text-sm text-muted-foreground">
+                      Loading assessments…
+                    </p>
+                  ) : eligible.isError ? (
+                    <p role="alert" className="p-6 text-sm">
+                      Could not load assessments.{" "}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => eligible.refetch()}
+                      >
+                        Retry
+                      </Button>
+                    </p>
+                  ) : (
+                    <div>
+                      <table className="w-full text-sm">
+                        <thead className="sticky top-0 z-10 bg-muted text-xs text-muted-foreground">
+                          <tr>
+                            <th className="w-12 p-3">
+                              <span className="sr-only">Select</span>
+                            </th>
+                            <th className="text-left">Supplier / invoice</th>
+                            <th className="p-3 text-right">
+                              {taxType.toUpperCase()} (BDT)
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {availableRows.map((record) => (
+                            <tr
+                              key={record._id}
+                              className="border-t hover:bg-muted/30"
+                            >
+                              <td className="p-3">
+                                <input
+                                  type="checkbox"
+                                  className="size-4 accent-primary"
+                                  disabled={
+                                    saving ||
+                                    (!selected[record._id] &&
+                                      selectedRows.length >= 500)
+                                  }
+                                  aria-label={`Select ${record.supplierName} ${record.invoiceNo || record._id}`}
+                                  checked={!!selected[record._id]}
+                                  onChange={(event) =>
+                                    setSelected((current) => {
+                                      const next = { ...current };
+                                      if (event.target.checked)
+                                        next[record._id] = {
+                                          record,
+                                        };
+                                      else delete next[record._id];
+                                      return next;
+                                    })
+                                  }
+                                />
+                              </td>
+                              <td className="min-w-40 py-3 pr-3">
+                                <span className="font-medium break-words">
+                                  {record.supplierName}
+                                </span>
+                                <div className="text-muted-foreground">
+                                  {record.invoiceNo || "No invoice number"} ·{" "}
+                                  {record.invoiceDate?.slice(0, 10) ||
+                                    "No invoice date"}
+                                </div>
+                                <div className="mt-1 text-xs text-muted-foreground">
+                                  ID {record._id.slice(-6)}
+                                </div>
+                              </td>
+                              <td className="whitespace-nowrap p-3 text-right font-medium tabular-nums">
+                                {money(amount(record))}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                      {availableRows.length === 0 && (
+                        <p className="p-4 text-muted-foreground">
+                          {eligible.data?.data.length
+                            ? "All assessments on this page are selected. Browse other pages or remove an item from Selected."
+                            : "No unlinked finalized assessments found."}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t p-3">
                   <Button
                     type="button"
-                    variant="ghost"
-                    onClick={() =>
-                      setSelected((current) => {
-                        const next = { ...current };
-                        delete next[record._id];
-                        return next;
-                      })
-                    }
+                    variant="outline"
+                    disabled={page === 1 || eligible.isFetching}
+                    onClick={() => setPage(page - 1)}
                   >
-                    Remove
+                    Previous
+                  </Button>
+                  <span className="text-xs text-muted-foreground">
+                    Page {page} of {totalPages}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={
+                      !eligible.data ||
+                      page >= totalPages ||
+                      eligible.isFetching
+                    }
+                    onClick={() => setPage(page + 1)}
+                  >
+                    Next
                   </Button>
                 </div>
-              ))}
+              </div>
+              <div className="min-w-0 overflow-hidden rounded-lg border">
+                <div className="space-y-3 border-b bg-muted/30 p-4">
+                  <h3 className="font-medium">
+                    Selected assessments ({selectedRows.length})
+                  </h3>
+                  <Input
+                    aria-label="Search selected assessments"
+                    placeholder="Find in selected assessments..."
+                    value={selectedSearch}
+                    onChange={(event) => setSelectedSearch(event.target.value)}
+                  />
+                  <p className="flex h-8 items-center text-xs text-muted-foreground">
+                    {selectedSearch
+                      ? filteredSelected.length +
+                        " matching of " +
+                        selectedRows.length +
+                        " selected"
+                      : "Selections stay saved while you browse pages."}
+                  </p>
+                </div>
+                <div className="h-80 overflow-auto">
+                  {!filteredSelected.length && (
+                    <p className="p-8 text-center text-sm text-muted-foreground">
+                      {selectedSearch
+                        ? "No selected assessments match your search."
+                        : "Select assessments from the available list."}
+                    </p>
+                  )}
+                  {filteredSelected.map(({ record }) => (
+                    <div
+                      key={record._id}
+                      className="flex items-start justify-between gap-3 border-b p-4 last:border-b-0"
+                    >
+                      <div className="min-w-0 text-sm">
+                        <p className="font-medium break-words">
+                          {record.supplierName}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground break-words">
+                          {record.invoiceNo || "No invoice number"}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {record.invoiceDate?.slice(0, 10) || "Assessment"} /
+                          ID {record._id.slice(-6)}
+                        </p>
+                        <p className="mt-2 font-medium tabular-nums">
+                          BDT {money(amount(record))}
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={saving}
+                        aria-label={
+                          "Remove " +
+                          record.supplierName +
+                          " " +
+                          (record.invoiceNo || record._id)
+                        }
+                        onClick={() =>
+                          setSelected((current) => {
+                            const next = { ...current };
+                            delete next[record._id];
+                            return next;
+                          })
+                        }
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t bg-primary/5 px-4 py-3 text-sm">
+                  <span>Selected total</span>
+                  <strong className="tabular-nums">
+                    BDT {money(allocated)}
+                  </strong>
+                </div>
+              </div>
             </div>
-          )}
+          </section>
           <div className="rounded-md bg-muted p-4 text-sm">
             <p>
               Linked amount: <strong>BDT {money(allocated)}</strong>
@@ -437,6 +562,7 @@ export default function Challans() {
             disabled={
               saving ||
               !selectedRows.length ||
+              selectedRows.length > 500 ||
               allocated > Number(form.totalAmount)
             }
           >
@@ -500,6 +626,7 @@ export default function Challans() {
                         setCreating(true);
                         setTaxType(challan.taxType);
                         setSearch("");
+                        setSelectedSearch("");
                         setPage(1);
                         setForm({
                           number: challan.number,
@@ -523,7 +650,6 @@ export default function Challans() {
                                   vdsAmount:
                                     challan.taxType === "vds" ? row.amount : 0,
                                 },
-                                deductionDate: row.deductionDate,
                               },
                             ]),
                           ),
