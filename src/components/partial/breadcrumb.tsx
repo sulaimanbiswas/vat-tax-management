@@ -83,7 +83,7 @@ export function Breadcrumb({
                         <span className="sr-only">Toggle menu</span>
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start">
+                    <DropdownMenuContent align="start" className="bg-background min-w-56">
                       <DropdownMenuGroup>
                         {renderedObj.collapsedItems.map((colItem, idx) => (
                           <DropdownMenuItem key={idx} asChild>

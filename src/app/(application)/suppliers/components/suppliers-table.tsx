@@ -288,10 +288,10 @@ const SuppliersTable = () => {
                     PERMISSIONS.UPDATE_SUPPLIER,
                     PERMISSIONS.SOFT_DELETE_SUPPLIER,
                   ]) && (
-                    <TableHead className="text-right font-semibold">
-                      Action
-                    </TableHead>
-                  )}
+                      <TableHead className="text-right font-semibold">
+                        Action
+                      </TableHead>
+                    )}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -374,83 +374,83 @@ const SuppliersTable = () => {
                           PERMISSIONS.UPDATE_SUPPLIER,
                           PERMISSIONS.SOFT_DELETE_SUPPLIER,
                         ]) && (
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button size="icon-sm" variant="outline">
-                                <EllipsisVertical className="size-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                              className="bg-background"
-                              align="end"
-                            >
-                              <DropdownMenuGroup>
-                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button size="icon-sm" variant="outline">
+                                  <EllipsisVertical className="size-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent
+                                className="bg-background min-w-56"
+                                align="end"
+                              >
+                                <DropdownMenuGroup>
+                                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                  {hasPermission([
+                                    PERMISSIONS.UPDATE_SUPPLIER,
+                                  ]) && (
+                                      <>
+                                        <DropdownMenuItem
+                                          className="cursor-pointer"
+                                          onClick={() =>
+                                            router.push(
+                                              `/suppliers/edit/${(supplier as any)._id}`,
+                                            )
+                                          }
+                                        >
+                                          <Edit className="size-4" /> Edit Supplier
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                          className="cursor-pointer"
+                                          onClick={() =>
+                                            setDialogConfig({
+                                              isOpen: true,
+                                              action:
+                                                supplier?.status === "active"
+                                                  ? "deactivate"
+                                                  : "activate",
+                                              supplierId: (supplier as any)._id,
+                                            })
+                                          }
+                                        >
+                                          {supplier?.status === "active" ? (
+                                            <>
+                                              <X className="size-4" /> Deactivate
+                                            </>
+                                          ) : (
+                                            <>
+                                              <Check className="size-4" /> Activate
+                                            </>
+                                          )}
+                                        </DropdownMenuItem>
+                                      </>
+                                    )}
+                                </DropdownMenuGroup>
                                 {hasPermission([
-                                  PERMISSIONS.UPDATE_SUPPLIER,
+                                  PERMISSIONS.SOFT_DELETE_SUPPLIER,
                                 ]) && (
-                                  <>
-                                    <DropdownMenuItem
-                                      className="cursor-pointer"
-                                      onClick={() =>
-                                        router.push(
-                                          `/suppliers/edit/${(supplier as any)._id}`,
-                                        )
-                                      }
-                                    >
-                                      <Edit className="size-4" /> Edit Supplier
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      className="cursor-pointer"
-                                      onClick={() =>
-                                        setDialogConfig({
-                                          isOpen: true,
-                                          action:
-                                            supplier?.status === "active"
-                                              ? "deactivate"
-                                              : "activate",
-                                          supplierId: (supplier as any)._id,
-                                        })
-                                      }
-                                    >
-                                      {supplier?.status === "active" ? (
-                                        <>
-                                          <X className="size-4" /> Deactivate
-                                        </>
-                                      ) : (
-                                        <>
-                                          <Check className="size-4" /> Activate
-                                        </>
-                                      )}
-                                    </DropdownMenuItem>
-                                  </>
-                                )}
-                              </DropdownMenuGroup>
-                              {hasPermission([
-                                PERMISSIONS.SOFT_DELETE_SUPPLIER,
-                              ]) && (
-                                <>
-                                  <DropdownMenuSeparator />
-                                  <DropdownMenuGroup>
-                                    <DropdownMenuItem
-                                      className="cursor-pointer"
-                                      variant="destructive"
-                                      onClick={() =>
-                                        setDialogConfig({
-                                          isOpen: true,
-                                          action: "delete",
-                                          supplierId: (supplier as any)._id,
-                                        })
-                                      }
-                                    >
-                                      <Trash2 className="size-4" /> Delete
-                                    </DropdownMenuItem>
-                                  </DropdownMenuGroup>
-                                </>
-                              )}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        )}
+                                    <>
+                                      <DropdownMenuSeparator />
+                                      <DropdownMenuGroup>
+                                        <DropdownMenuItem
+                                          className="cursor-pointer"
+                                          variant="destructive"
+                                          onClick={() =>
+                                            setDialogConfig({
+                                              isOpen: true,
+                                              action: "delete",
+                                              supplierId: (supplier as any)._id,
+                                            })
+                                          }
+                                        >
+                                          <Trash2 className="size-4" /> Delete
+                                        </DropdownMenuItem>
+                                      </DropdownMenuGroup>
+                                    </>
+                                  )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          )}
                       </TableCell>
                     </TableRow>
                   ))

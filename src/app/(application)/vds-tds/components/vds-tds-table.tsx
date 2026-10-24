@@ -32,6 +32,7 @@ import {
 import { cn } from "@/lib/utils";
 import {
   AlertCircle,
+  ClipboardCopy,
   Edit,
   EllipsisVertical,
   FileText,
@@ -68,22 +69,40 @@ import VdsTdsFilter from "./vds-tds-filter";
 import { DateRange } from "react-day-picker";
 import { generateTaxDocument } from "@/services/tax-document.service";
 
+import { copyText, formatAssessmentSummary } from "./assessment-summary";
+
 type ActionType = "delete" | null;
 
-const VdsTdsTable = ({ initialFilters = {} }: { initialFilters?: Record<string, string> }) => {
+const VdsTdsTable = ({
+  initialFilters = {},
+}: {
+  initialFilters?: Record<string, string>;
+}) => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [searchTerm, setSearchTerm] = useState(initialFilters.searchTerm || "");
   const router = useRouter();
   const [date, setDate] = useState<DateRange | undefined>(() => {
-    const from = initialFilters.startFrom ? parseISO(initialFilters.startFrom) : undefined;
+    const from = initialFilters.startFrom
+      ? parseISO(initialFilters.startFrom)
+      : undefined;
     const to = initialFilters.endTo ? parseISO(initialFilters.endTo) : from;
-    return from && isValid(from) ? { from, to: to && isValid(to) ? to : from } : undefined;
+    return from && isValid(from)
+      ? { from, to: to && isValid(to) ? to : from }
+      : undefined;
   });
-  const [supplierId, setSupplierId] = useState<string | null>(initialFilters.supplierId || null);
-  const [vatCodeId, setVatCodeId] = useState<string | null>(initialFilters.vatCodeId || null);
-  const [supplyType, setSupplyType] = useState<string | null>(initialFilters.supplyType || null);
-  const [status, setStatus] = useState<string | null>(initialFilters.status || null);
+  const [supplierId, setSupplierId] = useState<string | null>(
+    initialFilters.supplierId || null,
+  );
+  const [vatCodeId, setVatCodeId] = useState<string | null>(
+    initialFilters.vatCodeId || null,
+  );
+  const [supplyType, setSupplyType] = useState<string | null>(
+    initialFilters.supplyType || null,
+  );
+  const [status, setStatus] = useState<string | null>(
+    initialFilters.status || null,
+  );
 
   const { hasPermission } = usePermission();
   const queryClient = useQueryClient();
@@ -92,8 +111,7 @@ const VdsTdsTable = ({ initialFilters = {} }: { initialFilters?: Record<string, 
   const canUpdateVdsTds = hasPermission([PERMISSIONS.UPDATE_VDS_TDS]);
   const canDeleteVdsTds = hasPermission([PERMISSIONS.SOFT_DELETE_VDS_TDS]);
   const canCreateVdsTds = hasPermission([PERMISSIONS.CREATE_VDS_TDS]);
-  const canManageVdsTds = canUpdateVdsTds || canDeleteVdsTds;
-  const tableColumnCount = canManageVdsTds ? 9 : 8;
+  const tableColumnCount = 9;
 
   const hasActiveFilters = Boolean(
     date?.from || supplierId || vatCodeId || supplyType || status,
@@ -311,14 +329,18 @@ const VdsTdsTable = ({ initialFilters = {} }: { initialFilters?: Record<string, 
         <TableCell>
           <Skeleton className="h-5 w-24 font-bold" />
         </TableCell>
+        <TableCell>
+          <div className="space-y-1">
+            <Skeleton className="h-5 w-28" />
+            <Skeleton className="h-5 w-28" />
+          </div>
+        </TableCell>
         <TableCell className="text-center">
           <Skeleton className="mx-auto h-6 w-16 rounded-full" />
         </TableCell>
-        {canManageVdsTds && (
-          <TableCell className="text-right">
-            <Skeleton className="ml-auto h-8 w-8 rounded-md" />
-          </TableCell>
-        )}
+        <TableCell className="text-right">
+          <Skeleton className="ml-auto h-8 w-8 rounded-md" />
+        </TableCell>
       </TableRow>
     ));
   };
@@ -383,7 +405,7 @@ const VdsTdsTable = ({ initialFilters = {} }: { initialFilters?: Record<string, 
                 <Printer className="mr-2 size-4 text-primary" /> Reports
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuContent align="end" className="min-w-56">
               <DropdownMenuLabel>Generate certificate</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -424,9 +446,7 @@ const VdsTdsTable = ({ initialFilters = {} }: { initialFilters?: Record<string, 
                   <TableHead>Net Payable</TableHead>
                   <TableHead>Challans</TableHead>
                   <TableHead className="text-center ">Status</TableHead>
-                  {canManageVdsTds && (
-                    <TableHead className="text-right">Action</TableHead>
-                  )}
+                  <TableHead className="text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -487,9 +507,9 @@ const VdsTdsTable = ({ initialFilters = {} }: { initialFilters?: Record<string, 
                           <span className="text-foreground">
                             {item.invoiceDate
                               ? format(
-                                  new Date(item.invoiceDate),
-                                  "dd MMM yyyy",
-                                )
+                                new Date(item.invoiceDate),
+                                "dd MMM yyyy",
+                              )
                               : "-"}
                           </span>
                         </div>
@@ -508,7 +528,8 @@ const VdsTdsTable = ({ initialFilters = {} }: { initialFilters?: Record<string, 
 
                       <TableCell>
                         <div className="text-sm ">
-                          VDS ({item.isIncludedInVat ? "Included" : "Excluded"}): ৳ {Number(item.vdsAmount ?? 0).toFixed(2)}
+                          VDS ({item.isIncludedInVat ? "Included" : "Excluded"}
+                          ): ৳ {Number(item.vdsAmount ?? 0).toFixed(2)}
                         </div>
                         <div className="text-sm ">
                           TDS: ৳ {Number(item.tdsAmount ?? 0).toFixed(2)}
@@ -523,16 +544,37 @@ const VdsTdsTable = ({ initialFilters = {} }: { initialFilters?: Record<string, 
 
                       <TableCell>
                         <div className="flex flex-col items-start gap-1.5">
-                          {([
-                            ["VDS", item.vdsChallanCreated, item.vdsAmount],
-                            ["TDS", item.tdsChallanCreated, item.tdsAmount],
-                          ] as const).map(([label, created, amount]) => (
-                            <Badge key={label} variant="outline" className={cn(
-                              "gap-1.5 whitespace-nowrap text-xs font-normal",
-                              created ? "border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "text-muted-foreground",
-                            )}>
-                              <span className={cn("size-1.5 rounded-full", created ? "bg-emerald-500" : "bg-muted-foreground/40")} aria-hidden="true" />
-                              {label}: {created ? "Created" : Number(amount ?? 0) > 0 ? "Not created" : "Not required"}
+                          {(
+                            [
+                              ["VDS", item.vdsChallanCreated, item.vdsAmount],
+                              ["TDS", item.tdsChallanCreated, item.tdsAmount],
+                            ] as const
+                          ).map(([label, created, amount]) => (
+                            <Badge
+                              key={label}
+                              variant="outline"
+                              className={cn(
+                                "gap-1.5 whitespace-nowrap text-xs font-normal",
+                                created
+                                  ? "border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                                  : "text-muted-foreground",
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  "size-1.5 rounded-full",
+                                  created
+                                    ? "bg-emerald-500"
+                                    : "bg-muted-foreground/40",
+                                )}
+                                aria-hidden="true"
+                              />
+                              {label}:{" "}
+                              {created
+                                ? "Created"
+                                : Number(amount ?? 0) > 0
+                                  ? "Not created"
+                                  : "Not required"}
                             </Badge>
                           ))}
                         </div>
@@ -543,69 +585,94 @@ const VdsTdsTable = ({ initialFilters = {} }: { initialFilters?: Record<string, 
                           className={cn(
                             "font-normal capitalize",
                             item.status === "finalized" &&
-                              "border-emerald-600 bg-emerald-500/15 text-emerald-600",
+                            "border-emerald-600 bg-emerald-500/15 text-emerald-600",
                             item.status === "cancelled" &&
-                              "border-red-600 bg-red-500/15 text-red-600",
+                            "border-red-600 bg-red-500/15 text-red-600",
                             item.status === "draft" &&
-                              "border-yellow-600 bg-yellow-500/15 text-yellow-600",
+                            "border-yellow-600 bg-yellow-500/15 text-yellow-600",
                           )}
                         >
                           {item.status}
                         </Badge>
                       </TableCell>
 
-                      {canManageVdsTds && (
-                        <TableCell className="text-right">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button size="icon-sm" variant="outline">
-                                <EllipsisVertical className="size-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                              className="bg-background"
-                              align="end"
-                            >
-                              <DropdownMenuGroup>
-                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                {canUpdateVdsTds && (
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button size="icon-sm" variant="outline">
+                              <EllipsisVertical className="size-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent
+                            className="bg-background min-w-56"
+                            align="end"
+                          >
+                            <DropdownMenuGroup>
+                              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                              <DropdownMenuItem
+                                className="cursor-pointer"
+                                onSelect={async (event) => {
+                                  event.preventDefault();
+                                  const container =
+                                    document.activeElement?.closest<HTMLElement>(
+                                      '[role="menu"]',
+                                    ) ?? document.body;
+                                  try {
+                                    await copyText(
+                                      formatAssessmentSummary(item),
+                                      container,
+                                    );
+                                    toast.success(
+                                      "Assessment summary copied to clipboard",
+                                    );
+                                  } catch {
+                                    toast.error("Could not copy the summary", {
+                                      description:
+                                        "Please allow clipboard access and try again.",
+                                    });
+                                  }
+                                }}
+                              >
+                                <ClipboardCopy className="size-4" />
+                                Copy summary
+                              </DropdownMenuItem>
+                              {canUpdateVdsTds && (
+                                <DropdownMenuItem
+                                  className="cursor-pointer"
+                                  onClick={() =>
+                                    router.push(`/vds-tds/edit/${item._id}`)
+                                  }
+                                >
+                                  <Edit className="size-4" />
+                                  Edit Record
+                                </DropdownMenuItem>
+                              )}
+                            </DropdownMenuGroup>
+
+                            {canDeleteVdsTds && (
+                              <>
+                                {canUpdateVdsTds && <DropdownMenuSeparator />}
+                                <DropdownMenuGroup>
                                   <DropdownMenuItem
                                     className="cursor-pointer"
+                                    variant="destructive"
                                     onClick={() =>
-                                      router.push(`/vds-tds/edit/${item._id}`)
+                                      setDialogConfig({
+                                        isOpen: true,
+                                        action: "delete",
+                                        recordId: (item as any)._id,
+                                      })
                                     }
                                   >
-                                    <Edit className="size-4" />
-                                    Edit Record
+                                    <Trash2 className="size-4" />
+                                    Delete
                                   </DropdownMenuItem>
-                                )}
-                              </DropdownMenuGroup>
-
-                              {canDeleteVdsTds && (
-                                <>
-                                  {canUpdateVdsTds && <DropdownMenuSeparator />}
-                                  <DropdownMenuGroup>
-                                    <DropdownMenuItem
-                                      className="cursor-pointer"
-                                      variant="destructive"
-                                      onClick={() =>
-                                        setDialogConfig({
-                                          isOpen: true,
-                                          action: "delete",
-                                          recordId: (item as any)._id,
-                                        })
-                                      }
-                                    >
-                                      <Trash2 className="size-4" />
-                                      Delete
-                                    </DropdownMenuItem>
-                                  </DropdownMenuGroup>
-                                </>
-                              )}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </TableCell>
-                      )}
+                                </DropdownMenuGroup>
+                              </>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
                     </TableRow>
                   ))
                 ) : (

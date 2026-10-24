@@ -9,24 +9,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { IVdsTds } from "@/modules/vds-tds/vds-tds.interface";
+import {
+  type AssessmentSummary,
+  copyText,
+  formatAssessmentSummary,
+} from "./assessment-summary";
 import { useRef } from "react";
 import { ClipboardCopy } from "lucide-react";
 import { toast } from "sonner";
-
-type AssessmentSummary = Pick<
-  IVdsTds,
-  | "invoiceAmount"
-  | "vdsAmount"
-  | "tdsAmount"
-  | "netPayableAmount"
-  | "isIncludedInVat"
->;
-
-interface VdsTdsCreatedDialogProps {
-  assessment: AssessmentSummary | null;
-  onGoToRegister: () => void;
-}
 
 const formatAmount = (value?: number) =>
   Number(value || 0).toLocaleString("en-BD", {
@@ -34,52 +24,23 @@ const formatAmount = (value?: number) =>
     maximumFractionDigits: 2,
   });
 
-// Copy plain text for compatibility with desktop PDF text editors.
-const copyText = async (text: string, container: HTMLElement) => {
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return;
-    } catch {
-      // Try selection-based copying when clipboard access is unavailable.
-    }
-  }
-
-  const previousFocus = document.activeElement;
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.readOnly = true;
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  // Keep focus inside the modal; its focus trap blocks body-level textareas.
-  container.appendChild(textarea);
-  try {
-    textarea.focus();
-    textarea.select();
-    textarea.setSelectionRange(0, text.length);
-    if (!document.execCommand("copy")) throw new Error("Clipboard copy failed");
-  } finally {
-    textarea.remove();
-    if (previousFocus instanceof HTMLElement) previousFocus.focus();
-  }
-};
+interface VdsTdsCreatedDialogProps {
+  assessment: AssessmentSummary | null;
+  onGoToRegister: () => void;
+}
 
 export function VdsTdsCreatedDialog({
   assessment,
   onGoToRegister,
 }: VdsTdsCreatedDialogProps) {
   const contentRef = useRef<HTMLDivElement>(null);
-  const vdsLabel = `VDS (${assessment?.isIncludedInVat ? "Included" : "Excluded"})`;
+  const vdsLabel = `VDS (${assessment?.isIncludedInVat ? "Included" : "Excluded"}, ${assessment?.vatRate ?? 0}%)`;
+  const tdsLabel = `TDS (${assessment?.taxRate ?? 0}%)`;
 
   const handleCopy = async () => {
     if (!assessment || !contentRef.current) return;
 
-    const summary = [
-      `Invoice Value: BDT ${formatAmount(assessment.invoiceAmount)}`,
-      `${vdsLabel}: BDT ${formatAmount(assessment.vdsAmount)}`,
-      `TDS: BDT ${formatAmount(assessment.tdsAmount)}`,
-      `Net Payable: BDT ${formatAmount(assessment.netPayableAmount)}`,
-    ].join("\r\n");
+    const summary = formatAssessmentSummary(assessment);
 
     try {
       await copyText(summary, contentRef.current);
@@ -94,7 +55,7 @@ export function VdsTdsCreatedDialog({
   const rows = [
     ["Invoice Value", assessment?.invoiceAmount],
     [vdsLabel, assessment?.vdsAmount],
-    ["TDS", assessment?.tdsAmount],
+    [tdsLabel, assessment?.tdsAmount],
     ["Net Payable", assessment?.netPayableAmount],
   ] as const;
 

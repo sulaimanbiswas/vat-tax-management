@@ -386,7 +386,7 @@ const VatCodesTable = () => {
                                 </Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent
-                                className="bg-background"
+                                className="bg-background min-w-56"
                                 align="end"
                               >
                                 <DropdownMenuGroup>
