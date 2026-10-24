@@ -2,6 +2,8 @@ import { Document, Model, Types } from "mongoose";
 
 export interface IVdsTds extends Document {
   challanLocked?: boolean;
+  vdsChallanCreated?: boolean;
+  tdsChallanCreated?: boolean;
   supplierId: Types.ObjectId;
   vatCodeId: Types.ObjectId;
 

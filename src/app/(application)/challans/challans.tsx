@@ -144,6 +144,7 @@ export default function Challans() {
   const refresh = () =>
     Promise.all([
       client.invalidateQueries({ queryKey: ["challans"] }),
+      client.invalidateQueries({ queryKey: ["vds-tds"] }),
       client.invalidateQueries({ queryKey: ["challan-eligible"] }),
     ]);
   return (

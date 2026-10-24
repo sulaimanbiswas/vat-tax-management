@@ -6,6 +6,7 @@ import {
   IVdsTdsFilters,
 } from "./vds-tds.interface";
 import VdsTds from "./vds-tds.model";
+import Challan from "@/modules/challan/challan.model";
 import { ApiError } from "@/errors/api-error";
 import { calculatePagination } from "@/helpers/paginationHelper";
 import {
@@ -153,6 +154,19 @@ const getAllVdsTds = async (
     throw new ApiError(404, "Failed to retrieve VDS/TDS records");
   }
 
+  const linkedChallans = result.length
+    ? await Challan.find({ "records.sourceRecordId": { $in: result.map((record) => record._id) } }).select("taxType records.sourceRecordId").lean()
+    : [];
+  const vdsLinked = new Set<string>();
+  const tdsLinked = new Set<string>();
+  for (const challan of linkedChallans) {
+    const linked = challan.taxType === "vds" ? vdsLinked : tdsLinked;
+    for (const row of challan.records) linked.add(String(row.sourceRecordId));
+  }
+  for (const record of result) {
+    record.vdsChallanCreated = vdsLinked.has(String(record._id));
+    record.tdsChallanCreated = tdsLinked.has(String(record._id));
+  }
   const total = await VdsTds.countDocuments(whereConditions);
 
   return {

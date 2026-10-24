@@ -93,7 +93,7 @@ const VdsTdsTable = ({ initialFilters = {} }: { initialFilters?: Record<string, 
   const canDeleteVdsTds = hasPermission([PERMISSIONS.SOFT_DELETE_VDS_TDS]);
   const canCreateVdsTds = hasPermission([PERMISSIONS.CREATE_VDS_TDS]);
   const canManageVdsTds = canUpdateVdsTds || canDeleteVdsTds;
-  const tableColumnCount = canManageVdsTds ? 8 : 7;
+  const tableColumnCount = canManageVdsTds ? 9 : 8;
 
   const hasActiveFilters = Boolean(
     date?.from || supplierId || vatCodeId || supplyType || status,
@@ -422,6 +422,7 @@ const VdsTdsTable = ({ initialFilters = {} }: { initialFilters?: Record<string, 
                   <TableHead>Base Amount</TableHead>
                   <TableHead>Deductions (VDS & TDS)</TableHead>
                   <TableHead>Net Payable</TableHead>
+                  <TableHead>Challans</TableHead>
                   <TableHead className="text-center ">Status</TableHead>
                   {canManageVdsTds && (
                     <TableHead className="text-right">Action</TableHead>
@@ -520,6 +521,22 @@ const VdsTdsTable = ({ initialFilters = {} }: { initialFilters?: Record<string, 
                         </div>
                       </TableCell>
 
+                      <TableCell>
+                        <div className="flex flex-col items-start gap-1.5">
+                          {([
+                            ["VDS", item.vdsChallanCreated, item.vdsAmount],
+                            ["TDS", item.tdsChallanCreated, item.tdsAmount],
+                          ] as const).map(([label, created, amount]) => (
+                            <Badge key={label} variant="outline" className={cn(
+                              "gap-1.5 whitespace-nowrap text-xs font-normal",
+                              created ? "border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "text-muted-foreground",
+                            )}>
+                              <span className={cn("size-1.5 rounded-full", created ? "bg-emerald-500" : "bg-muted-foreground/40")} aria-hidden="true" />
+                              {label}: {created ? "Created" : Number(amount ?? 0) > 0 ? "Not created" : "Not required"}
+                            </Badge>
+                          ))}
+                        </div>
+                      </TableCell>
                       <TableCell className="text-center">
                         <Badge
                           variant="outline"
