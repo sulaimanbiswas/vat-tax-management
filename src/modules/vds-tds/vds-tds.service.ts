@@ -466,7 +466,12 @@ const getMushakReport = async (
 ): Promise<IGenericResponse<IVdsTds[]>> => {
   const { startFrom, endTo, searchTerm, ...filters } = filter || {};
 
-  const andConditions: any[] = [{ isDeleted: { $ne: true } }];
+  const andConditions: any[] = [
+    { isDeleted: { $ne: true } },
+    { isMfgStd: { $ne: true } },
+    { vatRate: { $gt: 0 } },
+    { isIncludedInVat: true },
+  ];
 
   if (searchTerm) {
     andConditions.push({

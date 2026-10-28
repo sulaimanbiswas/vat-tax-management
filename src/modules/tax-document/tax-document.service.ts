@@ -125,6 +125,11 @@ const createCertificate = async (
   };
   effectiveFilters.status = "finalized";
   query[isTds ? "tdsAmount" : "vdsAmount"] = { $gt: 0 };
+  if (!isTds) {
+    query.isMfgStd = { $ne: true };
+    query.vatRate = { $gt: 0 };
+    query.isIncludedInVat = true;
+  }
   if (restrictToOwnRecords) query.createdBy = userId;
   for (const field of [
     "supplierId",
