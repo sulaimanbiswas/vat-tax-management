@@ -2,7 +2,11 @@
 
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchVdsTds, softDeleteVdsTds } from "@/services/vds-tds.service";
+import {
+  downloadVdsTdsExcel,
+  fetchVdsTds,
+  softDeleteVdsTds,
+} from "@/services/vds-tds.service";
 import { Pagination } from "@/components/partial/pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,6 +40,7 @@ import {
   Edit,
   EllipsisVertical,
   FileText,
+  FileSpreadsheet,
   Plus,
   Printer,
   Receipt,
@@ -299,6 +304,28 @@ const VdsTdsTable = ({
     });
   };
 
+  const excelMutation = useMutation({
+    mutationFn: () =>
+      downloadVdsTdsExcel({
+        ...(supplierId ? { supplierId } : {}),
+        ...(vatCodeId ? { vatCodeId } : {}),
+        ...(supplyType ? { supplyType } : {}),
+        ...(status ? { status } : {}),
+        ...(searchTerm ? { searchTerm } : {}),
+        ...(date?.from
+          ? {
+            startFrom: format(date.from, "yyyy-MM-dd"),
+            endTo: format(date.to ?? date.from, "yyyy-MM-dd"),
+          }
+          : {}),
+      }),
+    onSuccess: () => toast.success("Excel downloaded successfully"),
+    onError: (error: Error) =>
+      toast.error("Could not download Excel", {
+        description: error.message,
+      }),
+  });
+
   const renderSkeletons = () => {
     return Array.from({ length: 5 }).map((_, index) => (
       <TableRow key={`skeleton-${index}`} className="hover:bg-transparent">
@@ -406,7 +433,7 @@ const VdsTdsTable = ({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-56">
-              <DropdownMenuLabel>Generate certificate</DropdownMenuLabel>
+              <DropdownMenuLabel>Reports & exports</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => handleGenerateReport("6.6")}
@@ -423,12 +450,19 @@ const VdsTdsTable = ({
                 disabled={generateDocumentMutation.isPending}
                 className="cursor-pointer"
               >
-                <FileText className="mr-2 size-4" /> TDS certificate (তফসিল-৩)
+                <FileText className="mr-2 size-4" /> TDS certificate
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <div className="px-2 py-1.5 text-xs leading-4 text-muted-foreground">
-                No filters: previous completed calendar month.
-              </div>
+              <DropdownMenuItem
+                onClick={() => excelMutation.mutate()}
+                disabled={excelMutation.isPending}
+                className="cursor-pointer"
+              >
+                <FileSpreadsheet className="mr-2 size-4" />
+                {excelMutation.isPending
+                  ? "Downloading Excel..."
+                  : "Download Excel (.xlsx)"}
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </CardHeader>

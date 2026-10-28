@@ -7,6 +7,36 @@ import {
 } from "@/modules/vds-tds/vds-tds.interface";
 import { format } from "date-fns";
 
+export const downloadVdsTdsExcel = async (filters: Record<string, string>) => {
+  try {
+    const response = await api.get<Blob>("/vds-tds/export", {
+      params: filters,
+      responseType: "blob",
+    });
+    const url = URL.createObjectURL(response.data);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "VDS-TDS-Assessments.xlsx";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (error) {
+    const response = (error as { response?: { data?: Blob } }).response;
+    if (response?.data instanceof Blob) {
+      const text = await response.data.text();
+      let message = "Could not download Excel. Please try again.";
+      try {
+        message = JSON.parse(text).message || message;
+      } catch {
+        /* Non-JSON server error. */
+      }
+      throw new Error(message);
+    }
+    throw error;
+  }
+};
+
 export const createVdsTds = async (supplierData: ICreateVdsTdsPayload) => {
   try {
     const response = await api.post<IApiResponse<IVdsTds>>(

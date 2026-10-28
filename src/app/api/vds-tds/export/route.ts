@@ -1,0 +1,54 @@
+import { NextRequest, NextResponse } from "next/server";
+import dbConnect from "@/config/dbConnect";
+import ENV from "@/config/env";
+import { PERMISSIONS } from "@/constants/permission";
+import { checkPermission } from "@/helpers/checkPermission";
+import pick from "@/helpers/pick";
+import { ApiError } from "@/errors/api-error";
+import VdsTds from "@/modules/vds-tds/vds-tds.model";
+import { vdsTdsFilterableFields } from "@/modules/vds-tds/vds-tds.constants";
+import {
+  buildExportQuery,
+  createExportWorkbook,
+} from "@/modules/vds-tds/vds-tds-export";
+import { catchAsync } from "@/shared/catchAsync";
+
+export const runtime = "nodejs";
+
+export const GET = catchAsync(async (request: NextRequest) => {
+  checkPermission(request, [
+    PERMISSIONS.READ_ALL_VDS_TDS,
+    PERMISSIONS.READ_OWN_VDS_TDS,
+  ]);
+  const userId = request.headers.get("x-user-id");
+  if (!userId) throw new ApiError(401, "Authentication required");
+  const canReadAll = checkPermission(
+    request,
+    [PERMISSIONS.READ_ALL_VDS_TDS],
+    false,
+  );
+  const timezone = ENV.TIMEZONE || "Asia/Dhaka";
+  const query = buildExportQuery(
+    pick(request.nextUrl.searchParams, vdsTdsFilterableFields),
+    timezone,
+    canReadAll ? undefined : userId,
+  );
+  await dbConnect();
+  const records = await VdsTds.find(query)
+    .select("+isDeleted")
+    .sort({ invoiceDate: 1, createdAt: 1, _id: 1 })
+    .lean<Record<string, unknown>[]>();
+  const buffer = await createExportWorkbook(
+    records,
+    Object.keys(VdsTds.schema.paths),
+    timezone,
+  );
+  return new NextResponse(new Uint8Array(buffer), {
+    headers: {
+      "Content-Type":
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Disposition": 'attachment; filename="VDS-TDS-Assessments.xlsx"',
+      "Cache-Control": "no-store",
+    },
+  });
+});
