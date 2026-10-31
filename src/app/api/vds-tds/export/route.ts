@@ -36,6 +36,17 @@ export const GET = catchAsync(async (request: NextRequest) => {
   await dbConnect();
   const records = await VdsTds.find(query)
     .select("+isDeleted")
+    .populate({
+      path: "supplierId",
+      select: "tinNumber",
+      options: { skipIsDeleted: true },
+      transform: (supplier, id) => supplier ?? { _id: id },
+    })
+    .populate({
+      path: "createdBy",
+      select: "name",
+      options: { skipIsDeleted: true },
+    })
     .sort({ invoiceDate: 1, createdAt: 1, _id: 1 })
     .lean<Record<string, unknown>[]>();
   const buffer = await createExportWorkbook(

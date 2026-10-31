@@ -118,6 +118,14 @@ async function main() {
     _id: new (require("mongoose").Types.ObjectId)("012345678901234567890123"),
     supplierName: "বাংলা সরবরাহকারী",
     supplierBinNumber: "0012345678901",
+    supplierId: {
+      _id: new (require("mongoose").Types.ObjectId)("123456789012345678901234"),
+      tinNumber: "001234567890",
+    },
+    createdBy: {
+      _id: new (require("mongoose").Types.ObjectId)("234567890123456789012345"),
+      name: "Export Creator",
+    },
     invoiceNo: "=1+1",
     invoiceDate: new Date("2026-10-01T18:00:00Z"),
     invoiceAmount: 1234.56,
@@ -133,10 +141,15 @@ async function main() {
   await book.xlsx.load(output);
   const sheet = book.worksheets[0];
   const headers = sheet.getRow(1).values.slice(1);
-  assert.equal(headers.length, schemaFields.length + 1);
+  assert.equal(headers.length, schemaFields.length + 2);
   assert.equal(sheet.rowCount, 2);
   const cell = (name) => sheet.getCell(2, headers.indexOf(name) + 1);
   assert.equal(cell("Supplier BIN Number").value, "0012345678901");
+  assert.equal(cell("Supplier TIN Number").value, "001234567890");
+  assert.equal(cell("Supplier TIN Number").type, ExcelJS.ValueType.String);
+  assert.equal(cell("Supplier ID").value, "123456789012345678901234");
+  assert.equal(cell("Created By").value, "Export Creator");
+  assert.ok(!headers.includes("Created By (User ID)"));
   assert.equal(cell("Record ID").value, "012345678901234567890123");
   assert.equal(cell("Supplier Name").value, "বাংলা সরবরাহকারী");
   assert.equal(cell("Invoice Number").value, "=1+1");
@@ -155,12 +168,28 @@ async function main() {
   const empty = new ExcelJS.Workbook();
   await empty.xlsx.load(await createExportWorkbook([], schemaFields, timezone));
   assert.equal(empty.worksheets[0].rowCount, 1);
-  assert.equal(empty.worksheets[0].columnCount, schemaFields.length);
+  assert.equal(empty.worksheets[0].columnCount, schemaFields.length + 1);
+  const missing = new ExcelJS.Workbook();
+  await missing.xlsx.load(
+    await createExportWorkbook(
+      [{ supplierId: null, createdBy: null }],
+      schemaFields,
+      timezone,
+    ),
+  );
+  const missingSheet = missing.worksheets[0];
+  const missingHeaders = missingSheet.getRow(1).values.slice(1);
+  for (const name of ["Supplier TIN Number", "Created By"])
+    assert.equal(
+      missingSheet.getCell(2, missingHeaders.indexOf(name) + 1).value,
+      null,
+    );
 
   // Exercise the actual route and permission checks without connecting to a database.
   overrides.set("@/config/dbConnect", async () => {});
   overrides.set("@/shared/catchAsync", { catchAsync: (fn) => fn });
   let capturedQuery;
+  const populatedPaths = new Set();
   overrides.set("@/modules/vds-tds/vds-tds.model", {
     schema: model.schema,
     find(query) {
@@ -168,6 +197,20 @@ async function main() {
       return {
         select(value) {
           assert.equal(value, "+isDeleted");
+          return this;
+        },
+        populate(options) {
+          populatedPaths.add(options.path);
+          assert.equal(options.options.skipIsDeleted, true);
+          if (options.path === "supplierId") {
+            assert.equal(options.select, "tinNumber");
+            assert.deepEqual(options.transform(null, "missing-id"), {
+              _id: "missing-id",
+            });
+          } else {
+            assert.equal(options.path, "createdBy");
+            assert.equal(options.select, "name");
+          }
           return this;
         },
         sort() {
@@ -212,6 +255,22 @@ async function main() {
   const downloaded = new ExcelJS.Workbook();
   await downloaded.xlsx.load(Buffer.from(await response.arrayBuffer()));
   assert.equal(downloaded.worksheets[0].rowCount, 2);
+  assert.deepEqual([...populatedPaths].sort(), ["createdBy", "supplierId"]);
+  const downloadedHeaders = downloaded.worksheets[0].getRow(1).values.slice(1);
+  assert.equal(
+    downloaded.worksheets[0].getCell(
+      2,
+      downloadedHeaders.indexOf("Supplier TIN Number") + 1,
+    ).value,
+    "001234567890",
+  );
+  assert.equal(
+    downloaded.worksheets[0].getCell(
+      2,
+      downloadedHeaders.indexOf("Created By") + 1,
+    ).value,
+    "Export Creator",
+  );
   await GET(request(PERMISSIONS.READ_ALL_VDS_TDS));
   assert.equal(capturedQuery.createdBy, undefined);
   console.log(

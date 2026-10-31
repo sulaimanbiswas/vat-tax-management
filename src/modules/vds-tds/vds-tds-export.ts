@@ -80,6 +80,7 @@ const headers: Record<string, string> = {
   vatCodeId: "VAT Code ID",
   supplierName: "Supplier Name",
   supplierBinNumber: "Supplier BIN Number",
+  supplierTinNumber: "Supplier TIN Number",
   supplierAddress: "Supplier Address",
   vatServiceCode: "VAT Service Code",
   supplyType: "Supply Type",
@@ -98,7 +99,7 @@ const headers: Record<string, string> = {
   status: "Status",
   challanLocked: "Challan Locked",
   isDeleted: "Deleted",
-  createdBy: "Created By (User ID)",
+  createdBy: "Created By",
   updatedBy: "Updated By (User ID)",
   deletedBy: "Deleted By (User ID)",
   createdAt: "Created At",
@@ -111,10 +112,24 @@ export async function createExportWorkbook(
   schemaFields: string[],
   timezone: string,
 ) {
+  records = records.map((record) => {
+    const supplier = record.supplierId as
+      { _id?: unknown; tinNumber?: string } | null | undefined;
+    const creator = record.createdBy as { name?: string } | null | undefined;
+    return {
+      ...record,
+      supplierId: supplier?._id ?? record.supplierId,
+      supplierTinNumber:
+        supplier?.tinNumber ?? record.supplierTinNumber ?? null,
+      createdBy: creator?.name ?? null,
+    };
+  });
   // Include schema columns even when empty, and retain any legacy database fields.
   const fields = [
     ...new Set([
-      ...Object.keys(headers).filter((key) => schemaFields.includes(key)),
+      ...Object.keys(headers).filter(
+        (key) => schemaFields.includes(key) || key === "supplierTinNumber",
+      ),
       ...schemaFields,
       ...records.flatMap((record) => Object.keys(record)),
     ]),
