@@ -100,8 +100,8 @@ const headers: Record<string, string> = {
   challanLocked: "Challan Locked",
   isDeleted: "Deleted",
   createdBy: "Created By",
-  updatedBy: "Updated By (User ID)",
-  deletedBy: "Deleted By (User ID)",
+  updatedBy: "Updated By",
+  deletedBy: "Deleted By",
   createdAt: "Created At",
   updatedAt: "Updated At",
   __v: "Document Version",
@@ -116,12 +116,16 @@ export async function createExportWorkbook(
     const supplier = record.supplierId as
       { _id?: unknown; tinNumber?: string } | null | undefined;
     const creator = record.createdBy as { name?: string } | null | undefined;
+    const updater = record.updatedBy as { name?: string } | null | undefined;
+    const deleter = record.deletedBy as { name?: string } | null | undefined;
     return {
       ...record,
       supplierId: supplier?._id ?? record.supplierId,
       supplierTinNumber:
         supplier?.tinNumber ?? record.supplierTinNumber ?? null,
       createdBy: creator?.name ?? null,
+      updatedBy: updater?.name ?? null,
+      deletedBy: deleter?.name ?? null,
     };
   });
   // Include schema columns even when empty, and retain any legacy database fields.

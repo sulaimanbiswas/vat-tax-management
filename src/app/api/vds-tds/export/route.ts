@@ -47,6 +47,16 @@ export const GET = catchAsync(async (request: NextRequest) => {
       select: "name",
       options: { skipIsDeleted: true },
     })
+    .populate({
+      path: "updatedBy",
+      select: "name",
+      options: { skipIsDeleted: true },
+    })
+    .populate({
+      path: "deletedBy",
+      select: "name",
+      options: { skipIsDeleted: true },
+    })
     .sort({ invoiceDate: 1, createdAt: 1, _id: 1 })
     .lean<Record<string, unknown>[]>();
   const buffer = await createExportWorkbook(

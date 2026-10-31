@@ -126,6 +126,8 @@ async function main() {
       _id: new (require("mongoose").Types.ObjectId)("234567890123456789012345"),
       name: "Export Creator",
     },
+    updatedBy: { name: "Export Updater" },
+    deletedBy: { name: "Export Deleter" },
     invoiceNo: "=1+1",
     invoiceDate: new Date("2026-10-01T18:00:00Z"),
     invoiceAmount: 1234.56,
@@ -149,6 +151,10 @@ async function main() {
   assert.equal(cell("Supplier TIN Number").type, ExcelJS.ValueType.String);
   assert.equal(cell("Supplier ID").value, "123456789012345678901234");
   assert.equal(cell("Created By").value, "Export Creator");
+  assert.equal(cell("Updated By").value, "Export Updater");
+  assert.equal(cell("Deleted By").value, "Export Deleter");
+  assert.ok(!headers.includes("Updated By (User ID)"));
+  assert.ok(!headers.includes("Deleted By (User ID)"));
   assert.ok(!headers.includes("Created By (User ID)"));
   assert.equal(cell("Record ID").value, "012345678901234567890123");
   assert.equal(cell("Supplier Name").value, "বাংলা সরবরাহকারী");
@@ -172,14 +178,19 @@ async function main() {
   const missing = new ExcelJS.Workbook();
   await missing.xlsx.load(
     await createExportWorkbook(
-      [{ supplierId: null, createdBy: null }],
+      [{ supplierId: null, createdBy: null, updatedBy: null, deletedBy: null }],
       schemaFields,
       timezone,
     ),
   );
   const missingSheet = missing.worksheets[0];
   const missingHeaders = missingSheet.getRow(1).values.slice(1);
-  for (const name of ["Supplier TIN Number", "Created By"])
+  for (const name of [
+    "Supplier TIN Number",
+    "Created By",
+    "Updated By",
+    "Deleted By",
+  ])
     assert.equal(
       missingSheet.getCell(2, missingHeaders.indexOf(name) + 1).value,
       null,
@@ -208,7 +219,9 @@ async function main() {
               _id: "missing-id",
             });
           } else {
-            assert.equal(options.path, "createdBy");
+            assert.ok(
+              ["createdBy", "updatedBy", "deletedBy"].includes(options.path),
+            );
             assert.equal(options.select, "name");
           }
           return this;
@@ -255,7 +268,12 @@ async function main() {
   const downloaded = new ExcelJS.Workbook();
   await downloaded.xlsx.load(Buffer.from(await response.arrayBuffer()));
   assert.equal(downloaded.worksheets[0].rowCount, 2);
-  assert.deepEqual([...populatedPaths].sort(), ["createdBy", "supplierId"]);
+  assert.deepEqual([...populatedPaths].sort(), [
+    "createdBy",
+    "deletedBy",
+    "supplierId",
+    "updatedBy",
+  ]);
   const downloadedHeaders = downloaded.worksheets[0].getRow(1).values.slice(1);
   assert.equal(
     downloaded.worksheets[0].getCell(
