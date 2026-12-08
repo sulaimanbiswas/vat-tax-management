@@ -410,7 +410,7 @@ export default function Challans() {
                                 />
                               </td>
                               <td className="min-w-40 py-3 pr-3">
-                                <span className="font-medium break-words">
+                                <span className="font-medium wrap-break-word">
                                   {record.supplierName}
                                 </span>
                                 <div className="text-muted-foreground">
@@ -499,10 +499,10 @@ export default function Challans() {
                       className="flex items-start justify-between gap-3 border-b p-4 last:border-b-0"
                     >
                       <div className="min-w-0 text-sm">
-                        <p className="font-medium break-words">
+                        <p className="font-medium wrap-break-word">
                           {record.supplierName}
                         </p>
-                        <p className="text-muted-foreground mt-1 text-xs break-words">
+                        <p className="text-muted-foreground mt-1 text-xs wrap-break-word">
                           {record.invoiceNo || "No invoice number"}
                         </p>
                         <p className="text-muted-foreground mt-1 text-xs">

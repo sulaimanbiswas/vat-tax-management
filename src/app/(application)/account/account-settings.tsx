@@ -368,7 +368,7 @@ export default function AccountSettings() {
                 </AvatarFallback>
               </Avatar>
               <div>
-                <h2 className="text-lg font-semibold break-words">
+                <h2 className="text-lg font-semibold wrap-break-word">
                   {user.name}
                 </h2>
                 <p className="text-muted-foreground mt-1 text-xs break-all">
