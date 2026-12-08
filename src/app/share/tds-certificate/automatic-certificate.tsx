@@ -14,11 +14,11 @@ import {
 const date = (value?: Date | string) =>
   value && !Number.isNaN(new Date(value).getTime())
     ? new Intl.DateTimeFormat("bn-BD", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      timeZone: "Asia/Dhaka",
-    }).format(new Date(value))
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        timeZone: "Asia/Dhaka",
+      }).format(new Date(value))
     : "—";
 
 export default function AutomaticCertificate({
@@ -29,14 +29,20 @@ export default function AutomaticCertificate({
   id: string;
 }) {
   const [notice, setNotice] = useState("");
-  const recipients = (doc.tdsRecipients || []).map((recipient) => {
-    const items = recipient.items.filter((item) => item.sourceStatus === "finalized");
-    return {
-      ...recipient,
-      items,
-      total: Number(items.reduce((sum, item) => sum + item.amount, 0).toFixed(2)),
-    };
-  }).filter((recipient) => recipient.items.length > 0);
+  const recipients = (doc.tdsRecipients || [])
+    .map((recipient) => {
+      const items = recipient.items.filter(
+        (item) => item.sourceStatus === "finalized",
+      );
+      return {
+        ...recipient,
+        items,
+        total: Number(
+          items.reduce((sum, item) => sum + item.amount, 0).toFixed(2),
+        ),
+      };
+    })
+    .filter((recipient) => recipient.items.length > 0);
   const company = doc.companySnapshot as {
     nameBangla?: string;
     legalName?: string;
@@ -248,8 +254,11 @@ export default function AutomaticCertificate({
           onClick={async () => {
             await document.fonts.ready;
             await Promise.all(
-              Array.from(document.querySelectorAll<HTMLImageElement>("#mushak-document img"))
-                .map((img) => img.decode().catch(() => undefined)),
+              Array.from(
+                document.querySelectorAll<HTMLImageElement>(
+                  "#mushak-document img",
+                ),
+              ).map((img) => img.decode().catch(() => undefined)),
             );
             window.print();
           }}
@@ -305,9 +314,7 @@ export default function AutomaticCertificate({
                 <tr>
                   <td colSpan={2}>
                     নং: {doc.documentNumber}
-                    {recipients.length > 1
-                      ? ` · অংশ ${bn(index + 1)}`
-                      : ""}
+                    {recipients.length > 1 ? ` · অংশ ${bn(index + 1)}` : ""}
                   </td>
                   <td>তারিখ: {date(doc.issueDate)}</td>
                 </tr>
@@ -423,7 +430,8 @@ export default function AutomaticCertificate({
             </table>
             <section className="auto-tds-payment">
               <p className="auto-tds-section">
-                ০৬. সংগৃহীত কর সরকারি কোষাগারে পরিশোধ (প্রয়োজন অনুযায়ী ছক সংযুক্ত করুন)
+                ০৬. সংগৃহীত কর সরকারি কোষাগারে পরিশোধ (প্রয়োজন অনুযায়ী ছক
+                সংযুক্ত করুন)
               </p>
               <table aria-label="সরকারি কোষাগারে পরিশোধ">
                 <colgroup>
@@ -441,41 +449,119 @@ export default function AutomaticCertificate({
                       "চালানে উল্লিখিত মোট পরিমাণ (টাঃ)",
                       "সনদপত্রে সংশ্লিষ্ট পরিমাণ (টাঃ)",
                       "মন্তব্য",
-                    ].map((label) => <th key={label}>{label}</th>)}
+                    ].map((label) => (
+                      <th key={label}>{label}</th>
+                    ))}
                   </tr>
                   <tr className="auto-tds-column-numbers">
-                    {[1, 2, 3, 4, 5, 6, 7].map((n) => <td key={n}>({bn(n)})</td>)}
+                    {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+                      <td key={n}>({bn(n)})</td>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
                   {(recipient.challans || []).map((challan, i) => (
                     <tr key={challan.challanId}>
                       <td>{bn(i + 1)}।</td>
-                      <td><span className="auto-tds-challan-number">{challan.number}</span>{challan.paymentReference && <><br />{challan.paymentReference}</>}</td>
+                      <td>
+                        <span className="auto-tds-challan-number">
+                          {challan.number}
+                        </span>
+                        {challan.paymentReference && (
+                          <>
+                            <br />
+                            {challan.paymentReference}
+                          </>
+                        )}
+                      </td>
                       <td>{date(challan.date)}</td>
-                      <td>{challan.bank}{challan.branch && <><br />{challan.branch}</>}</td>
-                      <td className="auto-tds-money">{money(challan.totalAmount)}</td>
-                      <td className="auto-tds-money">{money(challan.certificateAmount)}</td>
-                      <td>{[challan.remarks, challan.economicCode ? `কোড: ${challan.economicCode}` : ""].filter(Boolean).join("; ") || "—"}</td>
+                      <td>
+                        {challan.bank}
+                        {challan.branch && (
+                          <>
+                            <br />
+                            {challan.branch}
+                          </>
+                        )}
+                      </td>
+                      <td className="auto-tds-money">
+                        {money(challan.totalAmount)}
+                      </td>
+                      <td className="auto-tds-money">
+                        {money(challan.certificateAmount)}
+                      </td>
+                      <td>
+                        {[
+                          challan.remarks,
+                          challan.economicCode
+                            ? `কোড: ${challan.economicCode}`
+                            : "",
+                        ]
+                          .filter(Boolean)
+                          .join("; ") || "—"}
+                      </td>
                     </tr>
                   ))}
-                  {!recipient.challans?.length && <tr><td colSpan={7}>চালানের তথ্য এই সনদে সংরক্ষিত নেই</td></tr>}
-                  <tr><td colSpan={5}>মোট-</td><td className="auto-tds-money">{recipient.challans?.length ? money(recipient.challans.reduce((sum, row) => sum + Math.round(row.certificateAmount * 100), 0) / 100) : "—"}</td><td /></tr>
-                  <tr><td colSpan={7}>কথায়- {recipient.challans?.length ? banglaMoneyWords(recipient.challans.reduce((sum, row) => sum + Math.round(row.certificateAmount * 100), 0) / 100) : "—"}</td></tr>
+                  {!recipient.challans?.length && (
+                    <tr>
+                      <td colSpan={7}>চালানের তথ্য এই সনদে সংরক্ষিত নেই</td>
+                    </tr>
+                  )}
+                  <tr>
+                    <td colSpan={5}>মোট-</td>
+                    <td className="auto-tds-money">
+                      {recipient.challans?.length
+                        ? money(
+                            recipient.challans.reduce(
+                              (sum, row) =>
+                                sum + Math.round(row.certificateAmount * 100),
+                              0,
+                            ) / 100,
+                          )
+                        : "—"}
+                    </td>
+                    <td />
+                  </tr>
+                  <tr>
+                    <td colSpan={7}>
+                      কথায়-{" "}
+                      {recipient.challans?.length
+                        ? banglaMoneyWords(
+                            recipient.challans.reduce(
+                              (sum, row) =>
+                                sum + Math.round(row.certificateAmount * 100),
+                              0,
+                            ) / 100,
+                          )
+                        : "—"}
+                    </td>
+                  </tr>
                 </tbody>
               </table>
               <p className="auto-tds-note">
-                * যদি জাতীয় রাজস্ব বোর্ডের সুনির্দিষ্ট নির্দেশনা অনুযায়ী অন্য কোনো মাধ্যমে অর্থ পরিশোধ করা হয় তাহলে সংশ্লিষ্ট মাধ্যমের তথ্যাদি প্রদান করিতে হইবে।
+                * যদি জাতীয় রাজস্ব বোর্ডের সুনির্দিষ্ট নির্দেশনা অনুযায়ী অন্য
+                কোনো মাধ্যমে অর্থ পরিশোধ করা হয় তাহলে সংশ্লিষ্ট মাধ্যমের তথ্যাদি
+                প্রদান করিতে হইবে।
               </p>
             </section>
             <section className="auto-tds-certification">
-              <p>উপরে প্রদত্ত তথ্যাদি সঠিক এবং সম্পূর্ণ, এই মর্মে প্রত্যায়িত করিলাম।</p>
+              <p>
+                উপরে প্রদত্ত তথ্যাদি সঠিক এবং সম্পূর্ণ, এই মর্মে প্রত্যায়িত
+                করিলাম।
+              </p>
               <div className="auto-tds-signature-grid">
                 <div>
                   <p>সনদপত্র ইস্যুকারী ব্যক্তির নাম: {officer?.name}</p>
                   <p>পদবী: {officer?.designation}</p>
-                  <p>উইথহোল্ডার আইডেন্টিফিকেশন নম্বর: {officer?.withholdingId}</p>
-                  <p>ফোন ও ই-মেইল: {[officer?.phone, officer?.email].filter(Boolean).join(" / ")}</p>
+                  <p>
+                    উইথহোল্ডার আইডেন্টিফিকেশন নম্বর: {officer?.withholdingId}
+                  </p>
+                  <p>
+                    ফোন ও ই-মেইল:{" "}
+                    {[officer?.phone, officer?.email]
+                      .filter(Boolean)
+                      .join(" / ")}
+                  </p>
                 </div>
                 <div className="auto-tds-signature">
                   <div className="auto-tds-signature-images">

@@ -125,9 +125,9 @@ const InputField = ({
 
 const SectionCard = ({ icon: Icon, title, description, children }: any) => (
   <Card className="border-border/70 shadow-sm">
-    <CardHeader className="border-b bg-muted/25">
+    <CardHeader className="bg-muted/25 border-b">
       <div className="flex items-start gap-3">
-        <div className="rounded-lg bg-primary/10 p-2 text-primary">
+        <div className="bg-primary/10 text-primary rounded-lg p-2">
           <Icon className="size-5" />
         </div>
         <div>
@@ -191,13 +191,13 @@ export default function CompanySettingsForm() {
   if (isLoading)
     return (
       <div className="flex min-h-96 items-center justify-center">
-        <Loader2 className="size-7 animate-spin text-primary" />
+        <Loader2 className="text-primary size-7 animate-spin" />
       </div>
     );
   if (isError)
     return (
       <Card>
-        <CardContent className="py-12 text-center text-destructive">
+        <CardContent className="text-destructive py-12 text-center">
           Company settings could not be loaded.
         </CardContent>
       </Card>
@@ -210,16 +210,16 @@ export default function CompanySettingsForm() {
       onSubmit={handleSubmit((values) => mutation.mutate(values))}
       className="space-y-6 pb-12"
     >
-      <div className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-sm md:flex-row md:items-center md:justify-between">
+      <div className="bg-card flex flex-col gap-4 rounded-xl border p-5 shadow-sm md:flex-row md:items-center md:justify-between">
         <div className="flex items-start gap-3">
-          <div className="rounded-xl bg-primary p-3 text-primary-foreground">
+          <div className="bg-primary text-primary-foreground rounded-xl p-3">
             <Settings2 className="size-6" />
           </div>
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">
               Company & NBR Settings
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="text-muted-foreground mt-1 text-sm">
               Central source of truth for legal identity, VAT registrations, NBR
               jurisdiction and authorized officers.
             </p>
@@ -239,13 +239,13 @@ export default function CompanySettingsForm() {
       </div>
 
       {firstError && (
-        <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+        <div className="border-destructive/30 bg-destructive/5 text-destructive rounded-lg border px-4 py-3 text-sm">
           Please review the required or invalid fields before saving.
         </div>
       )}
 
       <Tabs defaultValue="identity" className="space-y-5">
-        <TabsList className="h-auto w-full justify-start overflow-x-auto rounded-lg border bg-card p-1">
+        <TabsList className="bg-card h-auto w-full justify-start overflow-x-auto rounded-lg border p-1">
           <TabsTrigger value="identity">Identity & VAT</TabsTrigger>
           <TabsTrigger value="addresses">Addresses & NBR</TabsTrigger>
           <TabsTrigger value="finance">Officer & Banking</TabsTrigger>

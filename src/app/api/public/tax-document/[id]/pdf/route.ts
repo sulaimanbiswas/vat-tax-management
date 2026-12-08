@@ -20,7 +20,12 @@ export const GET = catchAsync(
       : ENV.API_BASE_URL
         ? new URL(ENV.API_BASE_URL).origin
         : request.nextUrl.origin;
-    const shareUrl = new URL(document.documentType === "tds-certificate" ? "/share/tds-certificate" : "/share/mushak/6.6", configuredOrigin);
+    const shareUrl = new URL(
+      document.documentType === "tds-certificate"
+        ? "/share/tds-certificate"
+        : "/share/mushak/6.6",
+      configuredOrigin,
+    );
     shareUrl.searchParams.set("id", id);
     shareUrl.searchParams.set("pdf", "1");
     const pdf = await generateSelectablePdf(shareUrl.toString());

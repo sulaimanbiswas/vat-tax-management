@@ -27,12 +27,12 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset className="bg-[#e9ebe5] dark:bg-background">
+      <SidebarInset className="dark:bg-background bg-[#e9ebe5]">
         <AppHeader />
         <div className="app-main flex flex-1 flex-col p-3 sm:p-5 lg:p-6">
           {children}
         </div>
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border/80 bg-background/60 px-5 py-4 text-[9px] tracking-[0.06em] text-muted-foreground uppercase lg:px-6">
+        <footer className="border-border/80 bg-background/60 text-muted-foreground flex flex-wrap items-center justify-between gap-2 border-t px-5 py-4 text-[9px] tracking-[0.06em] uppercase lg:px-6">
           <span>
             {settings.footer.copyrightText ||
               `© ${new Date().getFullYear()} ${settings.general.siteName}`}
@@ -43,7 +43,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                 href={settings.footer.privacyPolicyUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="transition-colors hover:text-primary"
+                className="hover:text-primary transition-colors"
               >
                 Privacy
               </a>
@@ -53,7 +53,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                 href={settings.footer.termsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="transition-colors hover:text-primary"
+                className="hover:text-primary transition-colors"
               >
                 Terms
               </a>
@@ -63,7 +63,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                 href={settings.social.facebookUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="transition-colors hover:text-primary"
+                className="hover:text-primary transition-colors"
               >
                 Facebook
               </a>
@@ -73,7 +73,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                 href={settings.social.linkedinUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="transition-colors hover:text-primary"
+                className="hover:text-primary transition-colors"
               >
                 LinkedIn
               </a>
@@ -83,7 +83,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                 href={settings.social.youtubeUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="transition-colors hover:text-primary"
+                className="hover:text-primary transition-colors"
               >
                 YouTube
               </a>

@@ -44,7 +44,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
     <tfoot
       data-slot="table-footer"
       className={cn(
-        "border-t bg-muted/50 font-medium [&>tr]:last:border-b-0",
+        "bg-muted/50 border-t font-medium [&>tr]:last:border-b-0",
         className,
       )}
       {...props}
@@ -57,7 +57,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b border-border/70 transition-colors hover:bg-primary/[0.035] has-aria-expanded:bg-muted/50 data-[state=selected]:bg-primary/5",
+        "border-border/70 hover:bg-primary/[0.035] has-aria-expanded:bg-muted/50 data-[state=selected]:bg-primary/5 border-b transition-colors",
         className,
       )}
       {...props}
@@ -70,7 +70,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-11 px-3 text-start align-middle text-[10px] font-semibold tracking-[0.055em] whitespace-nowrap text-muted-foreground uppercase has-[[role=checkbox]]:pe-0",
+        "text-muted-foreground h-11 px-3 text-start align-middle text-[10px] font-semibold tracking-[0.055em] whitespace-nowrap uppercase has-[[role=checkbox]]:pe-0",
         className,
       )}
       {...props}
@@ -98,7 +98,7 @@ function TableCaption({
   return (
     <caption
       data-slot="table-caption"
-      className={cn("mt-4 text-sm text-muted-foreground", className)}
+      className={cn("text-muted-foreground mt-4 text-sm", className)}
       {...props}
     />
   );

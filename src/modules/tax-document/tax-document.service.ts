@@ -22,9 +22,13 @@ const getIssuerSnapshot = async (userId: string) => {
     .lean();
   if (!user) return undefined;
   return {
-    name: user.name, designation: user.designation, phone: user.phone,
-    email: user.email, withholdingId: user.withholdingId,
-    signatureUrl: user.signatureUrl, sealUrl: user.sealUrl,
+    name: user.name,
+    designation: user.designation,
+    phone: user.phone,
+    email: user.email,
+    withholdingId: user.withholdingId,
+    signatureUrl: user.signatureUrl,
+    sealUrl: user.sealUrl,
   };
 };
 
@@ -85,7 +89,8 @@ const createCertificate = async (
     );
   }
   if (
-    !isTds && documentSettings.compliance.requireAuthorizedOfficer &&
+    !isTds &&
+    documentSettings.compliance.requireAuthorizedOfficer &&
     (!companySettingsObject.authorizedOfficer?.name ||
       !companySettingsObject.authorizedOfficer?.designation)
   ) {
@@ -186,18 +191,36 @@ const createCertificate = async (
 
   const taxType = isTds ? "tds" : "vds";
   const linkedChallans = await Challan.find({
-    taxType, "records.sourceRecordId": { $in: records.map(record => record._id) },
-  }).sort({ date: 1, number: 1 }).lean();
-  const allocations = new Map(linkedChallans.flatMap(challan => challan.records.map(row => [String(row.sourceRecordId), row] as const)));
+    taxType,
+    "records.sourceRecordId": { $in: records.map((record) => record._id) },
+  })
+    .sort({ date: 1, number: 1 })
+    .lean();
+  const allocations = new Map(
+    linkedChallans.flatMap((challan) =>
+      challan.records.map((row) => [String(row.sourceRecordId), row] as const),
+    ),
+  );
   for (const record of records) {
     const allocation = allocations.get(String(record._id));
     // Mushak 6.6 can be issued before a VDS deposit is recorded.
     if (!isTds && !allocation) continue;
-    if (!allocation || Math.round(allocation.amount * 100) !== Math.round(Number(record[isTds ? "tdsAmount" : "vdsAmount"] || 0) * 100)) {
-      throw new ApiError(400, `Add a matching ${taxType.toUpperCase()} challan for ${record.invoiceNo || record._id} before issuing the certificate`);
+    if (
+      !allocation ||
+      Math.round(allocation.amount * 100) !==
+        Math.round(Number(record[isTds ? "tdsAmount" : "vdsAmount"] || 0) * 100)
+    ) {
+      throw new ApiError(
+        400,
+        `Add a matching ${taxType.toUpperCase()} challan for ${record.invoiceNo || record._id} before issuing the certificate`,
+      );
     }
   }
-  const challanSnapshots = snapshotChallans(linkedChallans, records.map(record => String(record._id)), taxType);
+  const challanSnapshots = snapshotChallans(
+    linkedChallans,
+    records.map((record) => String(record._id)),
+    taxType,
+  );
   let tdsRecipients;
   if (isTds) {
     const [suppliers, services] = await Promise.all([
@@ -212,8 +235,15 @@ const createCertificate = async (
     ]);
     tdsRecipients = buildTdsRecipients(records, suppliers, services);
     for (const recipient of tdsRecipients) {
-      recipient.challans = snapshotChallans(linkedChallans, recipient.items.map(item => item.sourceRecordId), "tds");
-      for (const item of recipient.items) item.deductionDate = allocations.get(item.sourceRecordId)?.deductionDate;
+      recipient.challans = snapshotChallans(
+        linkedChallans,
+        recipient.items.map((item) => item.sourceRecordId),
+        "tds",
+      );
+      for (const item of recipient.items)
+        item.deductionDate = allocations.get(
+          item.sourceRecordId,
+        )?.deductionDate;
     }
   }
   const issueDate = new Date();
@@ -272,7 +302,13 @@ const createCertificate = async (
     printSettings: documentSettings.printing,
   };
 
-  const tdsSections = new Map(tdsRecipients?.flatMap(recipient => recipient.items.map(item => [item.sourceRecordId, item.section] as const)));
+  const tdsSections = new Map(
+    tdsRecipients?.flatMap((recipient) =>
+      recipient.items.map(
+        (item) => [item.sourceRecordId, item.section] as const,
+      ),
+    ),
+  );
   const items = records.map((record) => ({
     deductionDate: allocations.get(String(record._id))?.deductionDate,
     ...(isTds ? { section: tdsSections.get(String(record._id)) } : {}),
@@ -381,8 +417,11 @@ const getTaxDocumentById = async (
   const result = await TaxDocument.findOne(query);
   if (!result) throw new ApiError(404, "Tax document not found");
 
-  const recoverRecipients = result.documentType === "tds-certificate" &&
-    !result.tdsDetails && !result.tdsRecipients?.length && result.items?.length > 0;
+  const recoverRecipients =
+    result.documentType === "tds-certificate" &&
+    !result.tdsDetails &&
+    !result.tdsRecipients?.length &&
+    result.items?.length > 0;
   if (recoverRecipients) {
     result.tdsRecipients = recoverTdsRecipients(result.items);
     result.markModified("tdsRecipients");
@@ -468,17 +507,23 @@ const getTaxDocumentById = async (
 
   const document = result.toObject();
   if (document.documentType === "tds-certificate" && !document.issuerSnapshot) {
-    document.issuerSnapshot = await getIssuerSnapshot(String(document.createdBy));
+    document.issuerSnapshot = await getIssuerSnapshot(
+      String(document.createdBy),
+    );
   }
   if (document.documentType === "tds-certificate" && document.tdsRecipients) {
     const missingDates = document.tdsRecipients.flatMap((recipient) =>
-      recipient.items.filter((item) => !item.createdAt).map((item) => item.sourceRecordId),
+      recipient.items
+        .filter((item) => !item.createdAt)
+        .map((item) => item.sourceRecordId),
     );
     if (missingDates.length) {
       const sources = await VdsTds.find({ _id: { $in: missingDates } })
         .select("createdAt")
         .lean();
-      const dates = new Map(sources.map((source) => [String(source._id), source.createdAt]));
+      const dates = new Map(
+        sources.map((source) => [String(source._id), source.createdAt]),
+      );
       for (const recipient of document.tdsRecipients) {
         for (const item of recipient.items) {
           item.createdAt ??= dates.get(item.sourceRecordId);
@@ -501,7 +546,9 @@ const getTaxDocuments = async (
   if (documentType) query.documentType = documentType;
   const [data, total] = await Promise.all([
     TaxDocument.find(query)
-      .select("-items -companySnapshot -sourceRecordIds -tdsRecipients -tdsDetails")
+      .select(
+        "-items -companySnapshot -sourceRecordIds -tdsRecipients -tdsDetails",
+      )
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)

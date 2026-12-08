@@ -110,10 +110,14 @@ export function buildTdsRecipients(
             ? "সেবা সরবরাহ"
             : ""),
       serviceCode: record.vatServiceCode || "",
-      section: serviceMap.get(String(record.vatCodeId))?.section?.trim() || record.section || undefined,
-      taxRate: typeof record.taxRate === "number" && Number.isFinite(record.taxRate)
-        ? record.taxRate
-        : undefined,
+      section:
+        serviceMap.get(String(record.vatCodeId))?.section?.trim() ||
+        record.section ||
+        undefined,
+      taxRate:
+        typeof record.taxRate === "number" && Number.isFinite(record.taxRate)
+          ? record.taxRate
+          : undefined,
       amount: Number(record.tdsAmount || 0),
       sourceStatus: record.status || "",
     });
@@ -142,8 +146,15 @@ export function recoverTdsRecipients(items: Array<Record<string, unknown>>) {
     tdsAmount: Number(item.tdsAmount || 0),
     status: String(item.sourceStatus || ""),
   }));
-  return buildTdsRecipients(records, items.map((item, index) => ({
-    _id: records[index].supplierId,
-    tinNumber: typeof item.supplierTinNumber === "string" ? item.supplierTinNumber : "",
-  })), []);
+  return buildTdsRecipients(
+    records,
+    items.map((item, index) => ({
+      _id: records[index].supplierId,
+      tinNumber:
+        typeof item.supplierTinNumber === "string"
+          ? item.supplierTinNumber
+          : "",
+    })),
+    [],
+  );
 }

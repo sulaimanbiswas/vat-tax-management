@@ -80,15 +80,14 @@ export default function GeneratedDocumentsTable() {
         <h1 className="text-2xl font-semibold tracking-tight">
           Generated Tax Documents
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Permanent, numbered snapshots of issued Mushak and TDS
-          forms.
+        <p className="text-muted-foreground mt-1 text-sm">
+          Permanent, numbered snapshots of issued Mushak and TDS forms.
         </p>
       </div>
       <Card>
         <CardHeader className="border-b">
           <CardTitle className="flex items-center gap-2 text-base">
-            <FileCheck2 className="size-5 text-primary" /> Issued document
+            <FileCheck2 className="text-primary size-5" /> Issued document
             register
           </CardTitle>
           <CardDescription>
@@ -114,14 +113,14 @@ export default function GeneratedDocumentsTable() {
               {isLoading ? (
                 <TableRow>
                   <TableCell colSpan={8} className="h-48 text-center">
-                    <Loader2 className="mx-auto size-6 animate-spin text-primary" />
+                    <Loader2 className="text-primary mx-auto size-6 animate-spin" />
                   </TableCell>
                 </TableRow>
               ) : isError ? (
                 <TableRow>
                   <TableCell
                     colSpan={8}
-                    className="h-48 text-center text-destructive"
+                    className="text-destructive h-48 text-center"
                   >
                     Could not load generated documents.
                   </TableCell>
@@ -130,7 +129,7 @@ export default function GeneratedDocumentsTable() {
                 <TableRow>
                   <TableCell
                     colSpan={8}
-                    className="h-48 text-center text-muted-foreground"
+                    className="text-muted-foreground h-48 text-center"
                   >
                     No tax document has been generated yet.
                   </TableCell>
@@ -141,7 +140,11 @@ export default function GeneratedDocumentsTable() {
                     <TableCell className="font-medium">
                       {doc.documentNumber}
                     </TableCell>
-                    <TableCell>{doc.documentType === "tds-certificate" ? "TDS certificate" : "Mushak 6.6"}</TableCell>
+                    <TableCell>
+                      {doc.documentType === "tds-certificate"
+                        ? "TDS certificate"
+                        : "Mushak 6.6"}
+                    </TableCell>
                     <TableCell>
                       {format(new Date(doc.issueDate), "dd MMM yyyy")}
                     </TableCell>
@@ -157,10 +160,11 @@ export default function GeneratedDocumentsTable() {
                     <TableCell>{doc.totals?.recordCount || 0}</TableCell>
                     <TableCell>
                       ৳{" "}
-                      {Number((doc.documentType === "tds-certificate" ? doc.totals?.tdsAmount : doc.totals?.vdsAmount) || 0).toLocaleString(
-                        "en-BD",
-                        { minimumFractionDigits: 2 },
-                      )}
+                      {Number(
+                        (doc.documentType === "tds-certificate"
+                          ? doc.totals?.tdsAmount
+                          : doc.totals?.vdsAmount) || 0,
+                      ).toLocaleString("en-BD", { minimumFractionDigits: 2 })}
                     </TableCell>
                     <TableCell>
                       <Badge

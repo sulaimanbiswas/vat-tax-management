@@ -18,7 +18,7 @@ export function FloatingPaths({ position }: { position: number }) {
   return (
     <div className="pointer-events-none absolute inset-0">
       <svg
-        className="h-full w-full text-primary"
+        className="text-primary h-full w-full"
         fill="none"
         viewBox="0 0 696 316"
       >

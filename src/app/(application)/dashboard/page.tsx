@@ -51,7 +51,7 @@ const humanizeAction = (value: string) =>
 const DashboardLoading = () => (
   <div className="mx-auto w-full max-w-[1600px] space-y-4 pb-8">
     <Skeleton className="h-52 rounded-none" />
-    <div className="grid gap-px border border-border/80 bg-border/80 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="border-border/80 bg-border/80 grid gap-px border sm:grid-cols-2 xl:grid-cols-4">
       {Array.from({ length: 4 }).map((_, index) => (
         <div key={index} className="bg-card p-6">
           <Skeleton className="h-3 w-24 rounded-none" />
@@ -80,15 +80,15 @@ const Dashboard = () => {
 
   if (isError || !data) {
     return (
-      <section className="mx-auto grid min-h-[420px] w-full max-w-[1600px] place-items-center border border-border/80 bg-card p-8 text-center">
+      <section className="border-border/80 bg-card mx-auto grid min-h-[420px] w-full max-w-[1600px] place-items-center border p-8 text-center">
         <div className="max-w-md">
-          <span className="mx-auto grid size-12 place-items-center bg-destructive/10 text-destructive">
+          <span className="bg-destructive/10 text-destructive mx-auto grid size-12 place-items-center">
             <CircleAlert className="size-5" />
           </span>
           <h1 className="mt-5 text-xl font-semibold tracking-[-0.035em]">
             Dashboard data is temporarily unavailable
           </h1>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          <p className="text-muted-foreground mt-2 text-sm leading-6">
             Your records are safe. Try loading the live workspace summary again.
           </p>
           <Button className="mt-6" onClick={() => refetch()}>
@@ -139,19 +139,19 @@ const Dashboard = () => {
 
   return (
     <div className="dashboard-surface mx-auto w-full max-w-[1600px] pb-8">
-      <section className="relative overflow-hidden border border-border/80 bg-card">
+      <section className="border-border/80 bg-card relative overflow-hidden border">
         <div className="landing-grid pointer-events-none absolute inset-0 opacity-35" />
         <div className="relative flex flex-col justify-between gap-8 px-5 py-7 sm:px-7 lg:flex-row lg:items-end lg:px-9 lg:py-9">
           <div>
-            <div className="mb-4 flex items-center gap-3 text-[10px] font-semibold tracking-[0.18em] text-primary uppercase">
-              <span className="size-1.5 bg-primary" />
+            <div className="text-primary mb-4 flex items-center gap-3 text-[10px] font-semibold tracking-[0.18em] uppercase">
+              <span className="bg-primary size-1.5" />
               Live compliance command center
               {isFetching && <RefreshCcw className="size-3 animate-spin" />}
             </div>
             <h1 className="text-3xl font-semibold tracking-[-0.05em] sm:text-4xl">
               {headline}
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
+            <p className="text-muted-foreground mt-3 max-w-2xl text-sm leading-6">
               {supportCopy}
             </p>
           </div>
@@ -173,7 +173,7 @@ const Dashboard = () => {
       </section>
 
       <section
-        className="mt-4 grid border border-border/80 bg-card sm:grid-cols-2 xl:grid-cols-4"
+        className="border-border/80 bg-card mt-4 grid border sm:grid-cols-2 xl:grid-cols-4"
         aria-label="Live key metrics"
       >
         {metrics.map((metric, index) => (
@@ -181,7 +181,7 @@ const Dashboard = () => {
             key={metric.label}
             className={`min-h-32 p-5 sm:p-6 ${index % 2 ? "border-l" : ""} ${index > 1 ? "border-t xl:border-t-0" : ""} border-border/80 xl:border-l xl:first:border-l-0`}
           >
-            <div className="text-[10px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+            <div className="text-muted-foreground text-[10px] font-semibold tracking-[0.08em] uppercase">
               {metric.label}
             </div>
             <div className="mt-4 flex items-end justify-between gap-3">
@@ -189,10 +189,10 @@ const Dashboard = () => {
                 {metric.value}
               </div>
               <div className="max-w-28 text-right">
-                <div className="text-[11px] font-semibold text-primary">
+                <div className="text-primary text-[11px] font-semibold">
                   {metric.change}
                 </div>
-                <div className="mt-0.5 text-[9px] text-muted-foreground">
+                <div className="text-muted-foreground mt-0.5 text-[9px]">
                   {metric.detail}
                 </div>
               </div>
@@ -202,8 +202,8 @@ const Dashboard = () => {
       </section>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.55fr_0.85fr]">
-        <section className="overflow-hidden border border-border/80 bg-card">
-          <div className="flex flex-col justify-between gap-4 border-b border-border/80 px-5 py-5 sm:flex-row sm:items-center sm:px-6">
+        <section className="border-border/80 bg-card overflow-hidden border">
+          <div className="border-border/80 flex flex-col justify-between gap-4 border-b px-5 py-5 sm:flex-row sm:items-center sm:px-6">
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-semibold tracking-[-0.025em]">
@@ -213,7 +213,7 @@ const Dashboard = () => {
                   {data.reviewQueue.length} open
                 </span>
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="text-muted-foreground mt-1 text-xs">
                 Latest draft records awaiting final review
               </p>
             </div>
@@ -246,17 +246,17 @@ const Dashboard = () => {
                       <div className="text-xs font-semibold">
                         {row.supplierName}
                       </div>
-                      <div className="mt-1 font-mono text-[9px] text-muted-foreground">
+                      <div className="text-muted-foreground mt-1 font-mono text-[9px]">
                         {row.invoiceNo}
                       </div>
                     </TableCell>
-                    <TableCell className="hidden text-[11px] text-muted-foreground md:table-cell">
+                    <TableCell className="text-muted-foreground hidden text-[11px] md:table-cell">
                       {format(new Date(row.invoiceDate), "dd MMM yyyy")}
                     </TableCell>
                     <TableCell className="text-xs font-semibold">
                       {money(row.vdsAmount + row.tdsAmount)}
                     </TableCell>
-                    <TableCell className="hidden text-[11px] text-muted-foreground lg:table-cell">
+                    <TableCell className="text-muted-foreground hidden text-[11px] lg:table-cell">
                       {row.owner}
                     </TableCell>
                     <TableCell className="pr-5 text-right sm:pr-6">
@@ -271,13 +271,13 @@ const Dashboard = () => {
           ) : (
             <div className="grid min-h-64 place-items-center px-6 py-12 text-center">
               <div>
-                <span className="mx-auto grid size-10 place-items-center bg-primary/10 text-primary">
+                <span className="bg-primary/10 text-primary mx-auto grid size-10 place-items-center">
                   <BadgeCheck className="size-5" />
                 </span>
                 <div className="mt-4 text-sm font-semibold">
                   No draft records waiting
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="text-muted-foreground mt-1 text-xs">
                   New drafts will appear here automatically.
                 </p>
               </div>
@@ -286,7 +286,7 @@ const Dashboard = () => {
         </section>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
-          <section className="overflow-hidden border border-border/80 bg-[#122019] text-white dark:border-white/10">
+          <section className="border-border/80 overflow-hidden border bg-[#122019] text-white dark:border-white/10">
             <div className="p-6">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.12em] text-[#58d7a7] uppercase">
@@ -337,17 +337,17 @@ const Dashboard = () => {
             </div>
           </section>
 
-          <section className="border border-border/80 bg-card p-6">
+          <section className="border-border/80 bg-card border p-6">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-sm font-semibold tracking-[-0.02em]">
                   Workspace health
                 </h2>
-                <p className="mt-1 text-[10px] text-muted-foreground">
+                <p className="text-muted-foreground mt-1 text-[10px]">
                   Based on your live records
                 </p>
               </div>
-              <ShieldCheck className="size-5 text-primary" />
+              <ShieldCheck className="text-primary size-5" />
             </div>
             <div className="mt-6 space-y-4">
               {[
@@ -380,7 +380,7 @@ const Dashboard = () => {
                   </span>
                   <div className="min-w-0">
                     <div className="text-[11px] font-semibold">{label}</div>
-                    <div className="mt-0.5 text-[9px] text-muted-foreground">
+                    <div className="text-muted-foreground mt-0.5 text-[9px]">
                       {detail}
                     </div>
                   </div>
@@ -392,16 +392,16 @@ const Dashboard = () => {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_1.35fr]">
-        <section className="border border-border/80 bg-card p-5 sm:p-6">
+        <section className="border-border/80 bg-card border p-5 sm:p-6">
           <div>
             <h2 className="text-sm font-semibold tracking-[-0.02em]">
               Quick actions
             </h2>
-            <p className="mt-1 text-[10px] text-muted-foreground">
+            <p className="text-muted-foreground mt-1 text-[10px]">
               Common compliance tasks for {user?.name || "your workspace"}
             </p>
           </div>
-          <div className="mt-6 grid grid-cols-2 border border-border/80">
+          <div className="border-border/80 mt-6 grid grid-cols-2 border">
             {[
               [Truck, "Add supplier", "/suppliers/create"],
               [ReceiptText, "Create deduction", "/vds-tds/create"],
@@ -413,12 +413,12 @@ const Dashboard = () => {
                 <Link
                   key={String(label)}
                   href={String(href)}
-                  className={`group flex min-h-24 flex-col justify-between p-4 transition-colors hover:bg-primary/[0.06] ${index % 2 ? "border-l" : ""} ${index > 1 ? "border-t" : ""} border-border/80`}
+                  className={`group hover:bg-primary/[0.06] flex min-h-24 flex-col justify-between p-4 transition-colors ${index % 2 ? "border-l" : ""} ${index > 1 ? "border-t" : ""} border-border/80`}
                 >
-                  <ActionIcon className="size-4 text-primary" />
+                  <ActionIcon className="text-primary size-4" />
                   <span className="flex items-center justify-between gap-2 text-[11px] font-semibold">
                     {String(label)}
-                    <ArrowUpRight className="size-3 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
+                    <ArrowUpRight className="text-muted-foreground group-hover:text-primary size-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
                 </Link>
               );
@@ -426,13 +426,13 @@ const Dashboard = () => {
           </div>
         </section>
 
-        <section className="border border-border/80 bg-card p-5 sm:p-6">
+        <section className="border-border/80 bg-card border p-5 sm:p-6">
           <div className="flex items-center justify-between gap-4">
             <div>
               <h2 className="text-sm font-semibold tracking-[-0.02em]">
                 Recent activity
               </h2>
-              <p className="mt-1 text-[10px] text-muted-foreground">
+              <p className="text-muted-foreground mt-1 text-[10px]">
                 Latest recorded changes across your workspace
               </p>
             </div>
@@ -442,12 +442,12 @@ const Dashboard = () => {
               </Button>
             )}
           </div>
-          <div className="mt-5 border-t border-border/80">
+          <div className="border-border/80 mt-5 border-t">
             {data.recentActivity.length ? (
               data.recentActivity.map((item) => (
                 <div
                   key={item.id}
-                  className="grid grid-cols-[32px_1fr_auto] items-center gap-3 border-b border-border/80 py-3.5"
+                  className="border-border/80 grid grid-cols-[32px_1fr_auto] items-center gap-3 border-b py-3.5"
                 >
                   <span
                     className={`grid size-8 place-items-center ${item.status === "success" ? "bg-primary/8 text-primary" : "bg-destructive/10 text-destructive"}`}
@@ -458,11 +458,11 @@ const Dashboard = () => {
                     <div className="truncate text-[11px] font-semibold">
                       {humanizeAction(item.action)}
                     </div>
-                    <div className="mt-1 truncate text-[9px] text-muted-foreground">
+                    <div className="text-muted-foreground mt-1 truncate text-[9px]">
                       {item.user} · {item.method} {item.endpoint}
                     </div>
                   </div>
-                  <div className="text-[9px] text-muted-foreground">
+                  <div className="text-muted-foreground text-[9px]">
                     {formatDistanceToNow(new Date(item.createdAt), {
                       addSuffix: true,
                     })}
@@ -472,7 +472,7 @@ const Dashboard = () => {
             ) : (
               <div className="grid min-h-40 place-items-center text-center">
                 <div>
-                  <Activity className="mx-auto size-5 text-muted-foreground" />
+                  <Activity className="text-muted-foreground mx-auto size-5" />
                   <p className="mt-3 text-xs font-semibold">
                     No activity available yet
                   </p>

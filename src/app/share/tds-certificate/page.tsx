@@ -48,7 +48,8 @@ function Certificate() {
         <Link href="/tax-documents">Documents</Link>
       </div>
     );
-  if (doc.tdsRecipients?.length) return <AutomaticCertificate doc={doc} id={id} />;
+  if (doc.tdsRecipients?.length)
+    return <AutomaticCertificate doc={doc} id={id} />;
   const details: ITdsCertificateDetails = doc.tdsDetails!;
   const company = doc.companySnapshot as {
     nameBangla?: string;
@@ -428,7 +429,9 @@ function Certificate() {
             {details.challans.map((row, i) => (
               <tr key={i}>
                 <td>{bn(i + 1)}।</td>
-                <td><span className="tds-challan-number">{row.number}</span></td>
+                <td>
+                  <span className="tds-challan-number">{row.number}</span>
+                </td>
                 <td>{date(row.date)}</td>
                 <td>{row.bank}</td>
                 <td className="amount">{money(row.totalAmount)}</td>
@@ -472,9 +475,7 @@ function Certificate() {
                 {officer?.signatureUrl && (
                   <img src={officer?.signatureUrl} alt="স্বাক্ষর" />
                 )}
-                {officer?.sealUrl && (
-                  <img src={officer?.sealUrl} alt="সিল" />
-                )}
+                {officer?.sealUrl && <img src={officer?.sealUrl} alt="সিল" />}
               </div>
               <p>স্বাক্ষর এবং সিল</p>
               <p>তারিখ: {date(doc.issueDate)}</p>

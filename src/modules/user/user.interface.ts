@@ -19,7 +19,6 @@ export interface IUser extends Document {
   signatureUrl?: string;
   sealUrl?: string;
 
-
   passwordChangedAt?: Date;
   refreshToken?: string;
   resetPasswordOtp?: string;
@@ -60,7 +59,6 @@ export interface ICreateUserPayload {
   withholdingId?: string;
   signatureUrl?: string;
   sealUrl?: string;
-
 }
 
 export interface IEditUserPayload {
@@ -100,5 +98,4 @@ export interface IUserFilters {
   status?: string;
   gender?: string;
   designation?: string;
-
 }

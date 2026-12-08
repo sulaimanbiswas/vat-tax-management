@@ -116,9 +116,9 @@ function InputField({
 function SectionCard({ icon: Icon, title, description, children }: any) {
   return (
     <Card className="border-border/70 shadow-sm">
-      <CardHeader className="border-b bg-muted/25">
+      <CardHeader className="bg-muted/25 border-b">
         <div className="flex items-start gap-3">
-          <div className="rounded-lg bg-primary/10 p-2 text-primary">
+          <div className="bg-primary/10 text-primary rounded-lg p-2">
             <Icon className="size-5" />
           </div>
           <div>
@@ -176,10 +176,10 @@ function AssetField({
     <div className="space-y-3 rounded-xl border p-4">
       <div>
         <Label>{label}</Label>
-        <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+        <p className="text-muted-foreground mt-1 text-xs">{hint}</p>
       </div>
       <div
-        className={`flex items-center justify-center overflow-hidden rounded-lg border bg-muted/30 ${square ? "h-28" : "h-24"}`}
+        className={`bg-muted/30 flex items-center justify-center overflow-hidden rounded-lg border ${square ? "h-28" : "h-24"}`}
       >
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -189,7 +189,7 @@ function AssetField({
             className="max-h-full max-w-full object-contain p-2"
           />
         ) : (
-          <ImageIcon className="size-8 text-muted-foreground/50" />
+          <ImageIcon className="text-muted-foreground/50 size-8" />
         )}
       </div>
       <Input
@@ -280,14 +280,14 @@ export default function SiteSettingsForm() {
   if (isLoading) {
     return (
       <div className="flex min-h-96 items-center justify-center">
-        <Loader2 className="size-7 animate-spin text-primary" />
+        <Loader2 className="text-primary size-7 animate-spin" />
       </div>
     );
   }
   if (isError) {
     return (
       <Card>
-        <CardContent className="py-12 text-center text-destructive">
+        <CardContent className="text-destructive py-12 text-center">
           Site settings could not be loaded.
         </CardContent>
       </Card>
@@ -299,16 +299,16 @@ export default function SiteSettingsForm() {
       onSubmit={handleSubmit((values) => mutation.mutate(values))}
       className="space-y-6 pb-12"
     >
-      <div className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-sm md:flex-row md:items-center md:justify-between">
+      <div className="bg-card flex flex-col gap-4 rounded-xl border p-5 shadow-sm md:flex-row md:items-center md:justify-between">
         <div className="flex items-start gap-3">
-          <div className="rounded-xl bg-primary p-3 text-primary-foreground">
+          <div className="bg-primary text-primary-foreground rounded-xl p-3">
             <Palette className="size-6" />
           </div>
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">
               Site Settings
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="text-muted-foreground mt-1 text-sm">
               Control site identity, uploaded brand assets, colors, localization
               and metadata.
             </p>
@@ -328,13 +328,13 @@ export default function SiteSettingsForm() {
       </div>
 
       {Object.keys(formState.errors).length > 0 && (
-        <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+        <div className="border-destructive/30 bg-destructive/5 text-destructive rounded-lg border px-4 py-3 text-sm">
           Please review the invalid site-setting fields before saving.
         </div>
       )}
 
       <Tabs defaultValue="general" className="space-y-5">
-        <TabsList className="h-auto w-full justify-start overflow-x-auto rounded-lg border bg-card p-1">
+        <TabsList className="bg-card h-auto w-full justify-start overflow-x-auto rounded-lg border p-1">
           <TabsTrigger value="general">General</TabsTrigger>
           <TabsTrigger value="branding">Logo & Branding</TabsTrigger>
           <TabsTrigger value="appearance">Appearance</TabsTrigger>
@@ -563,7 +563,7 @@ export default function SiteSettingsForm() {
               />
               <div>
                 <p className="font-medium">Live color preview</p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-muted-foreground text-xs">
                   Saved colors are applied to buttons, links and active
                   navigation.
                 </p>
@@ -594,8 +594,10 @@ export default function SiteSettingsForm() {
             </div>
             <div className="flex items-center justify-between rounded-lg border p-3 sm:col-span-3">
               <div>
-                <Label htmlFor="allowSearchIndexing">Allow search indexing</Label>
-                <p className="text-xs text-muted-foreground">
+                <Label htmlFor="allowSearchIndexing">
+                  Allow search indexing
+                </Label>
+                <p className="text-muted-foreground text-xs">
                   Keep disabled for a private administration portal.
                 </p>
               </div>

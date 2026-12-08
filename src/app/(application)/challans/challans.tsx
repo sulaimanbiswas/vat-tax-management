@@ -152,7 +152,7 @@ export default function Challans() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Challans</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted-foreground text-sm">
             Record treasury deposits and link multiple finalized VDS/TDS
             assessments.
           </p>
@@ -171,7 +171,7 @@ export default function Challans() {
       </div>
       {creating && (
         <form
-          className="space-y-5 rounded-lg border bg-card p-5"
+          className="bg-card space-y-5 rounded-lg border p-5"
           onSubmit={async (event) => {
             event.preventDefault();
             if (!selectedRows.length) {
@@ -227,7 +227,7 @@ export default function Challans() {
             <label className="space-y-1 text-sm">
               Tax type
               <select
-                className="h-9 w-full rounded-md border bg-background px-3"
+                className="bg-background h-9 w-full rounded-md border px-3"
                 value={taxType}
                 onChange={(event) => {
                   setTaxType(event.target.value as "tds" | "vds");
@@ -288,23 +288,23 @@ export default function Challans() {
                 Link assessments
               </h2>
               <span
-                className="rounded-md bg-primary/10 px-3 py-2 text-sm font-medium"
+                className="bg-primary/10 rounded-md px-3 py-2 text-sm font-medium"
                 aria-live="polite"
               >
                 {selectedRows.length} selected / BDT {money(allocated)}
               </span>
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-muted-foreground text-sm">
               Each selected assessment links its full {taxType.toUpperCase()}{" "}
               amount. The assessment creation date is used as the deduction
               date. TDS and VDS use separate challans.
             </p>
             <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
               <div className="min-w-0 overflow-hidden rounded-lg border">
-                <div className="space-y-3 border-b bg-muted/30 p-4">
+                <div className="bg-muted/30 space-y-3 border-b p-4">
                   <div className="flex items-center justify-between gap-3">
                     <h3 className="font-medium">Available assessments</h3>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-muted-foreground text-xs">
                       {availableRows.length} available on this page
                     </span>
                   </div>
@@ -318,7 +318,7 @@ export default function Challans() {
                     }}
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-muted-foreground text-xs">
                       Select across pages / Maximum 500
                     </span>
                     <Button
@@ -351,7 +351,7 @@ export default function Challans() {
                   aria-busy={eligible.isFetching}
                 >
                   {eligible.isLoading ? (
-                    <p className="p-6 text-sm text-muted-foreground">
+                    <p className="text-muted-foreground p-6 text-sm">
                       Loading assessments…
                     </p>
                   ) : eligible.isError ? (
@@ -368,7 +368,7 @@ export default function Challans() {
                   ) : (
                     <div>
                       <table className="w-full text-sm">
-                        <thead className="sticky top-0 z-10 bg-muted text-xs text-muted-foreground">
+                        <thead className="bg-muted text-muted-foreground sticky top-0 z-10 text-xs">
                           <tr>
                             <th className="w-12 p-3">
                               <span className="sr-only">Select</span>
@@ -383,12 +383,12 @@ export default function Challans() {
                           {availableRows.map((record) => (
                             <tr
                               key={record._id}
-                              className="border-t hover:bg-muted/30"
+                              className="hover:bg-muted/30 border-t"
                             >
                               <td className="p-3">
                                 <input
                                   type="checkbox"
-                                  className="size-4 accent-primary"
+                                  className="accent-primary size-4"
                                   disabled={
                                     saving ||
                                     (!selected[record._id] &&
@@ -418,11 +418,11 @@ export default function Challans() {
                                   {record.invoiceDate?.slice(0, 10) ||
                                     "No invoice date"}
                                 </div>
-                                <div className="mt-1 text-xs text-muted-foreground">
+                                <div className="text-muted-foreground mt-1 text-xs">
                                   ID {record._id.slice(-6)}
                                 </div>
                               </td>
-                              <td className="whitespace-nowrap p-3 text-right font-medium tabular-nums">
+                              <td className="p-3 text-right font-medium whitespace-nowrap tabular-nums">
                                 {money(amount(record))}
                               </td>
                             </tr>
@@ -430,7 +430,7 @@ export default function Challans() {
                         </tbody>
                       </table>
                       {availableRows.length === 0 && (
-                        <p className="p-4 text-muted-foreground">
+                        <p className="text-muted-foreground p-4">
                           {eligible.data?.data.length
                             ? "All assessments on this page are selected. Browse other pages or remove an item from Selected."
                             : "No unlinked finalized assessments found."}
@@ -448,7 +448,7 @@ export default function Challans() {
                   >
                     Previous
                   </Button>
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-muted-foreground text-xs">
                     Page {page} of {totalPages}
                   </span>
                   <Button
@@ -466,7 +466,7 @@ export default function Challans() {
                 </div>
               </div>
               <div className="min-w-0 overflow-hidden rounded-lg border">
-                <div className="space-y-3 border-b bg-muted/30 p-4">
+                <div className="bg-muted/30 space-y-3 border-b p-4">
                   <h3 className="font-medium">
                     Selected assessments ({selectedRows.length})
                   </h3>
@@ -476,7 +476,7 @@ export default function Challans() {
                     value={selectedSearch}
                     onChange={(event) => setSelectedSearch(event.target.value)}
                   />
-                  <p className="flex h-8 items-center text-xs text-muted-foreground">
+                  <p className="text-muted-foreground flex h-8 items-center text-xs">
                     {selectedSearch
                       ? filteredSelected.length +
                         " matching of " +
@@ -487,7 +487,7 @@ export default function Challans() {
                 </div>
                 <div className="h-80 overflow-auto">
                   {!filteredSelected.length && (
-                    <p className="p-8 text-center text-sm text-muted-foreground">
+                    <p className="text-muted-foreground p-8 text-center text-sm">
                       {selectedSearch
                         ? "No selected assessments match your search."
                         : "Select assessments from the available list."}
@@ -502,10 +502,10 @@ export default function Challans() {
                         <p className="font-medium break-words">
                           {record.supplierName}
                         </p>
-                        <p className="mt-1 text-xs text-muted-foreground break-words">
+                        <p className="text-muted-foreground mt-1 text-xs break-words">
                           {record.invoiceNo || "No invoice number"}
                         </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="text-muted-foreground mt-1 text-xs">
                           {record.invoiceDate?.slice(0, 10) || "Assessment"} /
                           ID {record._id.slice(-6)}
                         </p>
@@ -537,7 +537,7 @@ export default function Challans() {
                     </div>
                   ))}
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t bg-primary/5 px-4 py-3 text-sm">
+                <div className="bg-primary/5 flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3 text-sm">
                   <span>Selected total</span>
                   <strong className="tabular-nums">
                     BDT {money(allocated)}
@@ -546,7 +546,7 @@ export default function Challans() {
               </div>
             </div>
           </section>
-          <div className="rounded-md bg-muted p-4 text-sm">
+          <div className="bg-muted rounded-md p-4 text-sm">
             <p>
               Linked amount: <strong>BDT {money(allocated)}</strong>
             </p>
@@ -554,7 +554,7 @@ export default function Challans() {
               Unallocated balance: BDT{" "}
               {money(Number(form.totalAmount || 0) - allocated)}
             </p>
-            <p className="mt-2 text-muted-foreground">
+            <p className="text-muted-foreground mt-2">
               Review before saving. Previously issued certificates retain their
               original details. Changes apply to future certificates.
             </p>
@@ -595,14 +595,14 @@ export default function Challans() {
             </Button>
           </p>
         ) : list.data?.data.length === 0 ? (
-          <p className="rounded-lg border p-8 text-center text-muted-foreground">
+          <p className="text-muted-foreground rounded-lg border p-8 text-center">
             No challans found. Add a deposit to link your VDS/TDS records.
           </p>
         ) : (
           list.data?.data.map((challan) => (
             <details
               key={challan._id}
-              className="rounded-lg border bg-card p-4"
+              className="bg-card rounded-lg border p-4"
             >
               <summary className="cursor-pointer">
                 <strong>{challan.number}</strong> ·{" "}
@@ -611,7 +611,7 @@ export default function Challans() {
                 <span className="ml-3 font-medium">
                   BDT {money(challan.totalAmount)}
                 </span>
-                <span className="ml-3 text-sm text-muted-foreground">
+                <span className="text-muted-foreground ml-3 text-sm">
                   {challan.records.length} linked assessments
                 </span>
               </summary>

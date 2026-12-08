@@ -106,9 +106,9 @@ function InputField({ label, name, register, type = "text", required }: any) {
 function SectionCard({ icon: Icon, title, description, children }: any) {
   return (
     <Card className="border-border/70 shadow-sm">
-      <CardHeader className="border-b bg-muted/25">
+      <CardHeader className="bg-muted/25 border-b">
         <div className="flex items-start gap-3">
-          <div className="rounded-lg bg-primary/10 p-2 text-primary">
+          <div className="bg-primary/10 text-primary rounded-lg p-2">
             <Icon className="size-5" />
           </div>
           <div>
@@ -166,11 +166,12 @@ function DocumentAssetField({
     <div className="space-y-3 rounded-xl border p-4">
       <div>
         <Label>{label}</Label>
-        <p className="mt-1 text-xs leading-4 text-muted-foreground">{hint}</p>
+        <p className="text-muted-foreground mt-1 text-xs leading-4">{hint}</p>
       </div>
       <div
-        className={`flex items-center justify-center overflow-hidden rounded-lg border bg-muted/30 ${square ? "h-32" : "h-28"
-          }`}
+        className={`bg-muted/30 flex items-center justify-center overflow-hidden rounded-lg border ${
+          square ? "h-32" : "h-28"
+        }`}
       >
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -180,7 +181,7 @@ function DocumentAssetField({
             className="max-h-full max-w-full object-contain p-2"
           />
         ) : (
-          <ImageIcon className="size-9 text-muted-foreground/40" />
+          <ImageIcon className="text-muted-foreground/40 size-9" />
         )}
       </div>
       <Input
@@ -268,14 +269,14 @@ export default function DocumentSettingsForm() {
   if (isLoading) {
     return (
       <div className="flex min-h-96 items-center justify-center">
-        <Loader2 className="size-7 animate-spin text-primary" />
+        <Loader2 className="text-primary size-7 animate-spin" />
       </div>
     );
   }
   if (isError) {
     return (
       <Card>
-        <CardContent className="py-12 text-center text-destructive">
+        <CardContent className="text-destructive py-12 text-center">
           Document settings could not be loaded.
         </CardContent>
       </Card>
@@ -287,16 +288,16 @@ export default function DocumentSettingsForm() {
       onSubmit={handleSubmit((values) => mutation.mutate(values))}
       className="space-y-6 pb-12"
     >
-      <div className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-sm md:flex-row md:items-center md:justify-between">
+      <div className="bg-card flex flex-col gap-4 rounded-xl border p-5 shadow-sm md:flex-row md:items-center md:justify-between">
         <div className="flex items-start gap-3">
-          <div className="rounded-xl bg-primary p-3 text-primary-foreground">
+          <div className="bg-primary text-primary-foreground rounded-xl p-3">
             <Files className="size-6" />
           </div>
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">
               Document Settings
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="text-muted-foreground mt-1 text-sm">
               Statutory numbering, government assets, print policy and
               compliance controls.
             </p>
@@ -316,13 +317,13 @@ export default function DocumentSettingsForm() {
       </div>
 
       {Object.keys(formState.errors).length > 0 && (
-        <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+        <div className="border-destructive/30 bg-destructive/5 text-destructive rounded-lg border px-4 py-3 text-sm">
           Please review the invalid document-setting fields before saving.
         </div>
       )}
 
       <Tabs defaultValue="numbering" className="space-y-5">
-        <TabsList className="h-auto w-full justify-start overflow-x-auto rounded-lg border bg-card p-1">
+        <TabsList className="bg-card h-auto w-full justify-start overflow-x-auto rounded-lg border p-1">
           <TabsTrigger value="numbering">Fiscal & Numbering</TabsTrigger>
           <TabsTrigger value="assets">Official Assets</TabsTrigger>
           <TabsTrigger value="printing">Print Layout</TabsTrigger>
@@ -358,7 +359,7 @@ export default function DocumentSettingsForm() {
                 <Label htmlFor="resetSequenceEachFiscalYear">
                   Reset every fiscal year
                 </Label>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-muted-foreground text-xs">
                   Maintains a separate auditable sequence per Bangladesh fiscal
                   year.
                 </p>
@@ -532,7 +533,7 @@ export default function DocumentSettingsForm() {
             <div className="flex items-center justify-between rounded-lg border p-3 sm:col-span-2">
               <div>
                 <Label htmlFor="showCopyLabel">Show copy label</Label>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-muted-foreground text-xs">
                   Displays office/supplier copy information on supported forms.
                 </p>
               </div>
@@ -568,7 +569,7 @@ export default function DocumentSettingsForm() {
             <div className="flex items-center justify-between rounded-lg border p-3">
               <div>
                 <Label htmlFor="requireBin">Require company BIN</Label>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-muted-foreground text-xs">
                   Blocks issuance when Company Settings has no BIN.
                 </p>
               </div>
@@ -584,8 +585,10 @@ export default function DocumentSettingsForm() {
             </div>
             <div className="flex items-center justify-between rounded-lg border p-3">
               <div>
-                <Label htmlFor="requireAuthorizedOfficer">Require authorized officer</Label>
-                <p className="text-xs text-muted-foreground">
+                <Label htmlFor="requireAuthorizedOfficer">
+                  Require authorized officer
+                </Label>
+                <p className="text-muted-foreground text-xs">
                   Blocks issuance if officer name/designation is incomplete.
                 </p>
               </div>
@@ -620,7 +623,7 @@ export default function DocumentSettingsForm() {
             <div className="flex items-center justify-between rounded-lg border p-3">
               <div>
                 <Label htmlFor="emailOnDocumentIssue">Email on issue</Label>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-muted-foreground text-xs">
                   Send a notification after a document is issued.
                 </p>
               </div>

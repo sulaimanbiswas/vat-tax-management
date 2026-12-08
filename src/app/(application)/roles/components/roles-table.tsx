@@ -239,8 +239,8 @@ const RolesTable = () => {
 
   return (
     <>
-      <Card className="w-full max-w-full overflow-hidden shadow-md pt-0">
-        <CardHeader className="flex items-start justify-between gap-4 border-b p-4 md:items-center bg-primary/5">
+      <Card className="w-full max-w-full overflow-hidden pt-0 shadow-md">
+        <CardHeader className="bg-primary/5 flex items-start justify-between gap-4 border-b p-4 md:items-center">
           <div className="text-muted-foreground flex items-center gap-2 text-sm">
             <p>Show</p>
             <Select
@@ -296,10 +296,10 @@ const RolesTable = () => {
                     PERMISSIONS.UPDATE_ROLE,
                     PERMISSIONS.SOFT_DELETE_ROLE,
                   ]) && (
-                      <TableHead className="text-right font-semibold">
-                        Action
-                      </TableHead>
-                    )}
+                    <TableHead className="text-right font-semibold">
+                      Action
+                    </TableHead>
+                  )}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -342,10 +342,10 @@ const RolesTable = () => {
                           .padStart(2, "0")}
                       </TableCell>
                       <TableCell>
-                        <span className="text-sm flex gap-1 items-center">
+                        <span className="flex items-center gap-1 text-sm">
                           {role.name}{" "}
                           {role?.isDefault && (
-                            <StarIcon className="text-yellow-500 size-3" />
+                            <StarIcon className="size-3 text-yellow-500" />
                           )}{" "}
                         </span>
                       </TableCell>
@@ -377,91 +377,91 @@ const RolesTable = () => {
                           PERMISSIONS.UPDATE_ROLE,
                           PERMISSIONS.SOFT_DELETE_ROLE,
                         ]) && (
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button size="icon-sm" variant="outline">
-                                  <EllipsisVertical className="size-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent
-                                className="bg-background min-w-56"
-                                align="end"
-                              >
-                                <DropdownMenuGroup>
-                                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                  {hasPermission([PERMISSIONS.UPDATE_ROLE]) && (
-                                    <DropdownMenuItem
-                                      className="cursor-pointer"
-                                      onClick={() =>
-                                        router.push(
-                                          `/roles/edit/${(role as any)._id}`,
-                                        )
-                                      }
-                                    >
-                                      <Edit className="size-4" />
-                                      Edit Role
-                                    </DropdownMenuItem>
-                                  )}
-                                  {hasPermission([PERMISSIONS.UPDATE_ROLE]) && (
-                                    <DropdownMenuItem
-                                      className="cursor-pointer"
-                                      onClick={() =>
-                                        setDialogConfig({
-                                          isOpen: true,
-                                          action:
-                                            role?.status === "active"
-                                              ? "deactivate"
-                                              : "activate",
-                                          roleId: (role as any)._id,
-                                        })
-                                      }
-                                    >
-                                      {role?.status === "active" ? (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button size="icon-sm" variant="outline">
+                                <EllipsisVertical className="size-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              className="bg-background min-w-56"
+                              align="end"
+                            >
+                              <DropdownMenuGroup>
+                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                {hasPermission([PERMISSIONS.UPDATE_ROLE]) && (
+                                  <DropdownMenuItem
+                                    className="cursor-pointer"
+                                    onClick={() =>
+                                      router.push(
+                                        `/roles/edit/${(role as any)._id}`,
+                                      )
+                                    }
+                                  >
+                                    <Edit className="size-4" />
+                                    Edit Role
+                                  </DropdownMenuItem>
+                                )}
+                                {hasPermission([PERMISSIONS.UPDATE_ROLE]) && (
+                                  <DropdownMenuItem
+                                    className="cursor-pointer"
+                                    onClick={() =>
+                                      setDialogConfig({
+                                        isOpen: true,
+                                        action:
+                                          role?.status === "active"
+                                            ? "deactivate"
+                                            : "activate",
+                                        roleId: (role as any)._id,
+                                      })
+                                    }
+                                  >
+                                    {role?.status === "active" ? (
+                                      <>
+                                        <X className="size-4" />
+                                        Deactivate
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Check className="size-4" />
+                                        Activate
+                                      </>
+                                    )}
+                                  </DropdownMenuItem>
+                                )}
+                              </DropdownMenuGroup>
+                              {hasPermission([
+                                PERMISSIONS.SOFT_DELETE_ROLE,
+                              ]) && (
+                                <>
+                                  <DropdownMenuSeparator />
+                                  <DropdownMenuGroup>
+                                    {hasPermission([
+                                      PERMISSIONS.SOFT_DELETE_ROLE,
+                                    ]) && (
+                                      <DropdownMenuItem
+                                        className="cursor-pointer"
+                                        variant="destructive"
+                                        onClick={() =>
+                                          setDialogConfig({
+                                            isOpen: true,
+                                            action: "delete",
+                                            roleId: (role as any)._id,
+                                          })
+                                        }
+                                      >
                                         <>
-                                          <X className="size-4" />
-                                          Deactivate
+                                          <Trash2 className="size-4" />
+                                          Delete
                                         </>
-                                      ) : (
-                                        <>
-                                          <Check className="size-4" />
-                                          Activate
-                                        </>
-                                      )}
-                                    </DropdownMenuItem>
-                                  )}
-                                </DropdownMenuGroup>
-                                {hasPermission([
-                                  PERMISSIONS.SOFT_DELETE_ROLE,
-                                ]) && (
-                                    <>
-                                      <DropdownMenuSeparator />
-                                      <DropdownMenuGroup>
-                                        {hasPermission([
-                                          PERMISSIONS.SOFT_DELETE_ROLE,
-                                        ]) && (
-                                            <DropdownMenuItem
-                                              className="cursor-pointer"
-                                              variant="destructive"
-                                              onClick={() =>
-                                                setDialogConfig({
-                                                  isOpen: true,
-                                                  action: "delete",
-                                                  roleId: (role as any)._id,
-                                                })
-                                              }
-                                            >
-                                              <>
-                                                <Trash2 className="size-4" />
-                                                Delete
-                                              </>
-                                            </DropdownMenuItem>
-                                          )}
-                                      </DropdownMenuGroup>
-                                    </>
-                                  )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          )}
+                                      </DropdownMenuItem>
+                                    )}
+                                  </DropdownMenuGroup>
+                                </>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))

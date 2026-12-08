@@ -20,14 +20,14 @@ export function DeviceDetails({
       className="flex min-w-52 items-start gap-2.5"
       title={userAgent || undefined}
     >
-      <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
+      <span className="bg-muted text-muted-foreground mt-0.5 grid size-7 shrink-0 place-items-center rounded-md">
         <Monitor className="size-3.5" />
       </span>
       <span className="flex min-w-0 flex-col">
         <span className="truncate text-sm font-medium">
           {device || "Unknown device"}
         </span>
-        <span className="line-clamp-2 text-xs text-muted-foreground">
+        <span className="text-muted-foreground line-clamp-2 text-xs">
           {environment || "Browser and OS unavailable"}
         </span>
       </span>

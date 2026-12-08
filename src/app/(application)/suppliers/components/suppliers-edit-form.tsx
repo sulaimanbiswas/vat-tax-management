@@ -225,9 +225,9 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
 
   if (isFetching) {
     return (
-      <div className="flex items-center justify-center p-12 w-full">
-        <Loader className="size-8 animate-spin text-primary" />
-        <span className="ml-3 text-lg text-muted-foreground">
+      <div className="flex w-full items-center justify-center p-12">
+        <Loader className="text-primary size-8 animate-spin" />
+        <span className="text-muted-foreground ml-3 text-lg">
           Loading supplier data...
         </span>
       </div>
@@ -237,10 +237,10 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
   return (
     <div className="w-full">
       <div className="mb-10 px-2 sm:px-6">
-        <div className="relative flex items-center justify-between w-full">
-          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-muted rounded-full">
+        <div className="relative flex w-full items-center justify-between">
+          <div className="bg-muted absolute top-1/2 left-0 h-1 w-full -translate-y-1/2 rounded-full">
             <div
-              className="h-full bg-primary transition-all duration-300 rounded-full"
+              className="bg-primary h-full rounded-full transition-all duration-300"
               style={{
                 width: `${((currentStep - 1) / (STEPS.length - 1)) * 100}%`,
               }}
@@ -250,10 +250,10 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
           {STEPS.map((step) => (
             <div
               key={step.id}
-              className="relative z-10 flex flex-col items-center group"
+              className="group relative z-10 flex flex-col items-center"
             >
               <div
-                className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-300 bg-background ${
+                className={`bg-background flex h-10 w-10 items-center justify-center rounded-full border-2 transition-all duration-300 ${
                   currentStep > step.id
                     ? "border-primary bg-primary text-primary-foreground"
                     : currentStep === step.id
@@ -264,10 +264,10 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
                 {currentStep > step.id ? (
                   <Check className="size-5" />
                 ) : (
-                  <span className="font-semibold text-sm">{step.id}</span>
+                  <span className="text-sm font-semibold">{step.id}</span>
                 )}
               </div>
-              <div className="absolute top-12 flex flex-col items-center w-max text-center">
+              <div className="absolute top-12 flex w-max flex-col items-center text-center">
                 <span
                   className={`text-sm font-semibold transition-colors ${
                     currentStep >= step.id
@@ -277,7 +277,7 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
                 >
                   {step.title}
                 </span>
-                <span className="text-xs text-muted-foreground hidden sm:block">
+                <span className="text-muted-foreground hidden text-xs sm:block">
                   {step.description}
                 </span>
               </div>
@@ -286,7 +286,7 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
         </div>
       </div>
 
-      <Separator className="mb-8 mt-16" />
+      <Separator className="mt-16 mb-8" />
 
       <form
         id="suppliers-edit-form"
@@ -303,11 +303,11 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
         <div
           className={
             currentStep === 1
-              ? "block animate-in fade-in slide-in-from-right-4 duration-500"
+              ? "animate-in fade-in slide-in-from-right-4 block duration-500"
               : "hidden"
           }
         >
-          <h3 className="text-lg font-semibold mb-4">Basic Information</h3>
+          <h3 className="mb-4 text-lg font-semibold">Basic Information</h3>
           <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Controller
               name="companyName"
@@ -505,7 +505,7 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
             <div className="col-span-full flex items-center justify-between">
               <div>
                 <h3 className="text-base font-semibold">Contact Persons</h3>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-muted-foreground text-xs">
                   Add one or more contact persons for this supplier.
                 </p>
               </div>
@@ -523,14 +523,14 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
                   })
                 }
               >
-                <Plus className="size-4 mr-1" /> Add Person
+                <Plus className="mr-1 size-4" /> Add Person
               </Button>
             </div>
 
             {fields.map((item, index) => (
               <div
                 key={item.id}
-                className="col-span-full grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 p-4 rounded-lg border bg-muted/10 relative items-end"
+                className="bg-muted/10 relative col-span-full grid grid-cols-1 items-end gap-4 rounded-lg border p-4 sm:grid-cols-2 lg:grid-cols-4"
               >
                 <Controller
                   name={`contactPersons.${index}.name`}
@@ -621,7 +621,7 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
                       type="button"
                       variant="destructive"
                       size="icon"
-                      className="shrink-0 mt-6"
+                      className="mt-6 shrink-0"
                       onClick={() => remove(index)}
                     >
                       <Trash2 className="size-4" />
@@ -636,7 +636,7 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
         <div
           className={
             currentStep === 2
-              ? "block animate-in fade-in slide-in-from-right-4 duration-500"
+              ? "animate-in fade-in slide-in-from-right-4 block duration-500"
               : "hidden"
           }
         >
@@ -754,7 +754,7 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
         <div
           className={
             currentStep === 3
-              ? "block animate-in fade-in slide-in-from-right-4 duration-500"
+              ? "animate-in fade-in slide-in-from-right-4 block duration-500"
               : "hidden"
           }
         >
@@ -934,7 +934,7 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
         <div
           className={
             currentStep === 4
-              ? "block animate-in fade-in slide-in-from-right-4 duration-500"
+              ? "animate-in fade-in slide-in-from-right-4 block duration-500"
               : "hidden"
           }
         >
@@ -1108,7 +1108,7 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
             >
               {isPending ? (
                 <>
-                  <Loader className="animate-spin size-4" /> Updating...
+                  <Loader className="size-4 animate-spin" /> Updating...
                 </>
               ) : (
                 <>

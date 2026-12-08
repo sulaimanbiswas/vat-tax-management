@@ -155,7 +155,11 @@ const getAllVdsTds = async (
   }
 
   const linkedChallans = result.length
-    ? await Challan.find({ "records.sourceRecordId": { $in: result.map((record) => record._id) } }).select("taxType records.sourceRecordId").lean()
+    ? await Challan.find({
+        "records.sourceRecordId": { $in: result.map((record) => record._id) },
+      })
+        .select("taxType records.sourceRecordId")
+        .lean()
     : [];
   const vdsLinked = new Set<string>();
   const tdsLinked = new Set<string>();
@@ -250,16 +254,27 @@ const updateVdsTdsById = async (
 
   payload.updatedBy = currentUserId;
 
-  if (existingVdsTds.challanLocked) throw new ApiError(409, "This assessment is linked to a deposited challan and cannot be edited");
-  const result = await VdsTds.findOneAndUpdate({ _id: id, challanLocked: { $ne: true } }, payload, {
-    returnDocument: "after",
-    runValidators: true,
-  })
+  if (existingVdsTds.challanLocked)
+    throw new ApiError(
+      409,
+      "This assessment is linked to a deposited challan and cannot be edited",
+    );
+  const result = await VdsTds.findOneAndUpdate(
+    { _id: id, challanLocked: { $ne: true } },
+    payload,
+    {
+      returnDocument: "after",
+      runValidators: true,
+    },
+  )
     .populate(vdsTdsDefaultPopulateFields)
     .select(vdsTdsDefaultSelectFields.join(" "));
 
   if (!result) {
-    throw new ApiError(409, "Assessment changed or is linked to a challan; reload before editing");
+    throw new ApiError(
+      409,
+      "Assessment changed or is linked to a challan; reload before editing",
+    );
   }
 
   return {
@@ -288,7 +303,11 @@ const softDelete = async (
     }
   }
 
-  if (existingVdsTds.challanLocked) throw new ApiError(409, "This assessment is linked to a deposited challan and cannot be deleted");
+  if (existingVdsTds.challanLocked)
+    throw new ApiError(
+      409,
+      "This assessment is linked to a deposited challan and cannot be deleted",
+    );
   const result = await VdsTds.findOneAndUpdate(
     { _id: id, challanLocked: { $ne: true } },
     { isDeleted: true, deletedBy: currentUserId, updatedBy: currentUserId },
@@ -448,8 +467,15 @@ const deleteVdsTds = async (
     }
   }
 
-  if (existingVdsTds.challanLocked) throw new ApiError(409, "This assessment is linked to a deposited challan and cannot be deleted");
-  const result = await VdsTds.findOneAndDelete({ _id: id, challanLocked: { $ne: true } })
+  if (existingVdsTds.challanLocked)
+    throw new ApiError(
+      409,
+      "This assessment is linked to a deposited challan and cannot be deleted",
+    );
+  const result = await VdsTds.findOneAndDelete({
+    _id: id,
+    challanLocked: { $ne: true },
+  })
     .populate(vdsTdsDefaultPopulateFields)
     .select(vdsTdsDefaultSelectFields.join(" "))
     .setOptions({

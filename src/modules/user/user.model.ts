@@ -188,7 +188,11 @@ const User =
   model<IUser, UserModel>("User", UserSchema);
 
 if (!User.schema.path("signatureUrl")) {
-  User.schema.add({ withholdingId: String, signatureUrl: String, sealUrl: String });
+  User.schema.add({
+    withholdingId: String,
+    signatureUrl: String,
+    sealUrl: String,
+  });
   User.recompileSchema();
 }
 

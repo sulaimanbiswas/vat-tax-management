@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Separator } from "@/components/ui/separator";
-import { vdsTdsUpdatePayload } from "@/modules/vds-tds/vds-tds.validation"; // 💡 Update Schema 
+import { vdsTdsUpdatePayload } from "@/modules/vds-tds/vds-tds.validation"; // 💡 Update Schema
 import { fetchVdsTdsById, updateVdsTds } from "@/services/vds-tds.service";
 import { fetchSuppliers } from "@/services/supplier.service";
 import { fetchVatCodes } from "@/services/vat-code.service";
@@ -59,7 +59,6 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
   const [vatSearch, setVatSearch] = useState("");
   const [debouncedVatSearch, setDebouncedVatSearch] = useState("");
   const [isVatDropdownOpen, setIsVatDropdownOpen] = useState(false);
-
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedVatSearch(vatSearch), 300);
@@ -111,51 +110,79 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
       netPayableAmount: "",
       status: "draft",
     },
-    values: existingData ? {
-      supplierId: existingData.supplierId?._id?.toString() || existingData.supplierId?.toString() || "",
-      vatCodeId: existingData.vatCodeId?._id?.toString() || existingData.vatCodeId?.toString() || "",
-      supplierName: existingData.supplierName || "",
-      supplierBinNumber: existingData.supplierBinNumber || "",
-      supplierAddress: existingData.supplierAddress || "",
-      vatServiceCode: existingData.vatServiceCode || "",
-      supplyType: existingData.supplyType || "goods",
-      isMfgStd: existingData.isMfgStd || false,
-      isIncludedInVat: existingData.isIncludedInVat || false,
-      mushakNo: existingData.mushakNo || "",
-      mushakDate: existingData.mushakDate ? new Date(existingData.mushakDate) : undefined,
-      invoiceNo: existingData.invoiceNo || "",
-      invoiceDate: existingData.invoiceDate ? new Date(existingData.invoiceDate) : undefined,
-      invoiceAmount: existingData.invoiceAmount?.toString() || "",
-      vatRate: existingData.vatRate?.toString() || "",
-      taxRate: existingData.taxRate?.toString() || "",
-      vdsAmount: existingData.vdsAmount?.toString() || "",
-      tdsAmount: existingData.tdsAmount?.toString() || "",
-      netPayableAmount: existingData.netPayableAmount?.toString() || "",
-      status: existingData.status || "draft",
-    } : undefined,
+    values: existingData
+      ? {
+          supplierId:
+            existingData.supplierId?._id?.toString() ||
+            existingData.supplierId?.toString() ||
+            "",
+          vatCodeId:
+            existingData.vatCodeId?._id?.toString() ||
+            existingData.vatCodeId?.toString() ||
+            "",
+          supplierName: existingData.supplierName || "",
+          supplierBinNumber: existingData.supplierBinNumber || "",
+          supplierAddress: existingData.supplierAddress || "",
+          vatServiceCode: existingData.vatServiceCode || "",
+          supplyType: existingData.supplyType || "goods",
+          isMfgStd: existingData.isMfgStd || false,
+          isIncludedInVat: existingData.isIncludedInVat || false,
+          mushakNo: existingData.mushakNo || "",
+          mushakDate: existingData.mushakDate
+            ? new Date(existingData.mushakDate)
+            : undefined,
+          invoiceNo: existingData.invoiceNo || "",
+          invoiceDate: existingData.invoiceDate
+            ? new Date(existingData.invoiceDate)
+            : undefined,
+          invoiceAmount: existingData.invoiceAmount?.toString() || "",
+          vatRate: existingData.vatRate?.toString() || "",
+          taxRate: existingData.taxRate?.toString() || "",
+          vdsAmount: existingData.vdsAmount?.toString() || "",
+          tdsAmount: existingData.tdsAmount?.toString() || "",
+          netPayableAmount: existingData.netPayableAmount?.toString() || "",
+          status: existingData.status || "draft",
+        }
+      : undefined,
   });
 
   useEffect(() => {
     if (existingData) {
-      if (existingData.supplierName) setSupplierSearch(existingData.supplierName);
-      if (existingData.vatServiceCode) setVatSearch(existingData.vatServiceCode);
+      if (existingData.supplierName)
+        setSupplierSearch(existingData.supplierName);
+      if (existingData.vatServiceCode)
+        setVatSearch(existingData.vatServiceCode);
     }
   }, [existingData]);
 
   const handleSupplierSelect = (supplier: any) => {
     form.setValue("supplierId", supplier._id, { shouldValidate: true });
-    form.setValue("supplierName", supplier.companyName, { shouldValidate: true });
-    form.setValue("supplierBinNumber", supplier.binNumber || "", { shouldValidate: true });
-    form.setValue("supplierAddress", supplier.address?.billing?.addressLine1 || "", { shouldValidate: true });
+    form.setValue("supplierName", supplier.companyName, {
+      shouldValidate: true,
+    });
+    form.setValue("supplierBinNumber", supplier.binNumber || "", {
+      shouldValidate: true,
+    });
+    form.setValue(
+      "supplierAddress",
+      supplier.address?.billing?.addressLine1 || "",
+      { shouldValidate: true },
+    );
     setIsSupplierDropdownOpen(false);
     setSupplierSearch(supplier.companyName);
   };
 
   const handleVatCodeSelect = (vatCode: any) => {
     form.setValue("vatCodeId", vatCode._id, { shouldValidate: true });
-    form.setValue("vatServiceCode", vatCode.serviceCode, { shouldValidate: true });
-    form.setValue("vatRate", String(vatCode.vatRate) as any, { shouldValidate: true });
-    form.setValue("taxRate", String(vatCode.sdRate ?? 0), { shouldValidate: true });
+    form.setValue("vatServiceCode", vatCode.serviceCode, {
+      shouldValidate: true,
+    });
+    form.setValue("vatRate", String(vatCode.vatRate) as any, {
+      shouldValidate: true,
+    });
+    form.setValue("taxRate", String(vatCode.sdRate ?? 0), {
+      shouldValidate: true,
+    });
     setIsVatDropdownOpen(false);
     setVatSearch(`${vatCode.serviceCode} - ${vatCode.serviceName}`);
   };
@@ -207,9 +234,12 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
       form.reset();
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || "Failed to update assessment", {
-        description: "An error occurred while updating the record.",
-      });
+      toast.error(
+        error?.response?.data?.message || "Failed to update assessment",
+        {
+          description: "An error occurred while updating the record.",
+        },
+      );
     },
   });
 
@@ -229,8 +259,10 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
   if (isFetchingData) {
     return (
       <div className="flex h-60 w-full items-center justify-center">
-        <Loader className="animate-spin text-primary size-8" />
-        <span className="ml-3 text-lg text-muted-foreground font-medium">Loading Assessment Data...</span>
+        <Loader className="text-primary size-8 animate-spin" />
+        <span className="text-muted-foreground ml-3 text-lg font-medium">
+          Loading Assessment Data...
+        </span>
       </div>
     );
   }
@@ -240,23 +272,29 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
       id="vds-tds-edit-form"
       onSubmit={form.handleSubmit(onSubmit)}
       onKeyDown={(e) => {
-        if (e.key === "Enter" && (e.target as HTMLElement).tagName !== "TEXTAREA") {
+        if (
+          e.key === "Enter" &&
+          (e.target as HTMLElement).tagName !== "TEXTAREA"
+        ) {
           e.preventDefault();
         }
       }}
       className="mt-4 pb-10"
     >
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 xl:items-start relative">
-
-        <div className="xl:col-span-2 space-y-6">
-          <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2 p-5 border rounded-lg bg-background shadow-sm">
+      <div className="relative grid grid-cols-1 gap-6 xl:grid-cols-3 xl:items-start">
+        <div className="space-y-6 xl:col-span-2">
+          <FieldGroup className="bg-background grid grid-cols-1 gap-4 rounded-lg border p-5 shadow-sm sm:grid-cols-2">
             <Field className="col-span-full">
-              <FieldLabel className="text-lg font-semibold text-primary">Supplier Info</FieldLabel>
+              <FieldLabel className="text-primary text-lg font-semibold">
+                Supplier Info
+              </FieldLabel>
               <Separator className="my-2" />
             </Field>
 
-            <div className="col-span-full relative">
-              <FieldLabel className="mb-2">Search to Change Supplier</FieldLabel>
+            <div className="relative col-span-full">
+              <FieldLabel className="mb-2">
+                Search to Change Supplier
+              </FieldLabel>
               <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1">
                 <InputGroupInput
                   placeholder="Type name, phone or BIN to change..."
@@ -266,32 +304,42 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
                     setIsSupplierDropdownOpen(true);
                   }}
                   onFocus={() => setIsSupplierDropdownOpen(true)}
-                  onBlur={() => setTimeout(() => setIsSupplierDropdownOpen(false), 200)}
+                  onBlur={() =>
+                    setTimeout(() => setIsSupplierDropdownOpen(false), 200)
+                  }
                 />
-                <InputGroupAddon><Search className="size-4 text-muted-foreground" /></InputGroupAddon>
+                <InputGroupAddon>
+                  <Search className="text-muted-foreground size-4" />
+                </InputGroupAddon>
               </InputGroup>
 
               {isSupplierDropdownOpen && (
-                <div className="absolute z-50 w-full mt-1 bg-background border rounded-md shadow-lg max-h-60 overflow-y-auto">
+                <div className="bg-background absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-md border shadow-lg">
                   {isSuppliersLoading ? (
-                    <div className="p-3 text-sm text-muted-foreground flex items-center">
-                      <Loader className="size-4 animate-spin mr-2" /> Searching...
+                    <div className="text-muted-foreground flex items-center p-3 text-sm">
+                      <Loader className="mr-2 size-4 animate-spin" />{" "}
+                      Searching...
                     </div>
                   ) : suppliersList.length > 0 ? (
                     suppliersList.map((sup: any) => (
                       <div
                         key={sup._id}
-                        className="p-3 hover:bg-muted cursor-pointer border-b last:border-0 transition-colors"
+                        className="hover:bg-muted cursor-pointer border-b p-3 transition-colors last:border-0"
                         onClick={() => handleSupplierSelect(sup)}
                       >
-                        <div className="font-semibold text-sm">{sup.companyName}</div>
-                        <div className="text-xs text-muted-foreground mt-0.5">
-                          Phone: {sup.primaryPhone || 'N/A'} | BIN: {sup.binNumber || 'N/A'}
+                        <div className="text-sm font-semibold">
+                          {sup.companyName}
+                        </div>
+                        <div className="text-muted-foreground mt-0.5 text-xs">
+                          Phone: {sup.primaryPhone || "N/A"} | BIN:{" "}
+                          {sup.binNumber || "N/A"}
                         </div>
                       </div>
                     ))
                   ) : (
-                    <div className="p-3 text-sm text-muted-foreground">No suppliers found.</div>
+                    <div className="text-muted-foreground p-3 text-sm">
+                      No suppliers found.
+                    </div>
                   )}
                 </div>
               )}
@@ -305,11 +353,22 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="supplierName">Supplier Name <span className="text-destructive">*</span></FieldLabel>
-                  <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1 bg-muted/20">
-                    <InputGroupInput id="supplierName" placeholder="Auto-filled" {...field} value={field.value ?? ""} />
+                  <FieldLabel htmlFor="supplierName">
+                    Supplier Name <span className="text-destructive">*</span>
+                  </FieldLabel>
+                  <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive bg-muted/20 has-[[data-slot=input-group-control]:focus-visible]:ring-1">
+                    <InputGroupInput
+                      id="supplierName"
+                      placeholder="Auto-filled"
+                      {...field}
+                      value={field.value ?? ""}
+                    />
                   </InputGroup>
-                  {fieldState.error && <p className="text-xs text-destructive mt-1">{fieldState.error.message}</p>}
+                  {fieldState.error && (
+                    <p className="text-destructive mt-1 text-xs">
+                      {fieldState.error.message}
+                    </p>
+                  )}
                 </Field>
               )}
             />
@@ -319,9 +378,16 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="supplierBinNumber">BIN Number</FieldLabel>
-                  <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1 bg-muted/20">
-                    <InputGroupInput id="supplierBinNumber" placeholder="Auto-filled" {...field} value={field.value ?? ""} />
+                  <FieldLabel htmlFor="supplierBinNumber">
+                    BIN Number
+                  </FieldLabel>
+                  <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary bg-muted/20 has-[[data-slot=input-group-control]:focus-visible]:ring-1">
+                    <InputGroupInput
+                      id="supplierBinNumber"
+                      placeholder="Auto-filled"
+                      {...field}
+                      value={field.value ?? ""}
+                    />
                   </InputGroup>
                 </Field>
               )}
@@ -331,19 +397,31 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
               name="supplierAddress"
               control={form.control}
               render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid} className="col-span-full">
-                  <FieldLabel htmlFor="supplierAddress">Supplier Address</FieldLabel>
-                  <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1 bg-muted/20">
-                    <InputGroupInput id="supplierAddress" placeholder="Auto-filled" {...field} value={field.value ?? ""} />
+                <Field
+                  data-invalid={fieldState.invalid}
+                  className="col-span-full"
+                >
+                  <FieldLabel htmlFor="supplierAddress">
+                    Supplier Address
+                  </FieldLabel>
+                  <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary bg-muted/20 has-[[data-slot=input-group-control]:focus-visible]:ring-1">
+                    <InputGroupInput
+                      id="supplierAddress"
+                      placeholder="Auto-filled"
+                      {...field}
+                      value={field.value ?? ""}
+                    />
                   </InputGroup>
                 </Field>
               )}
             />
           </FieldGroup>
 
-          <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2 p-5 border rounded-lg bg-background shadow-sm">
+          <FieldGroup className="bg-background grid grid-cols-1 gap-4 rounded-lg border p-5 shadow-sm sm:grid-cols-2">
             <Field className="col-span-full">
-              <FieldLabel className="text-lg font-semibold text-primary">Invoice Details</FieldLabel>
+              <FieldLabel className="text-primary text-lg font-semibold">
+                Invoice Details
+              </FieldLabel>
               <Separator className="my-2" />
             </Field>
 
@@ -352,12 +430,25 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="invoiceNo">Invoice Number <span className="text-destructive">*</span></FieldLabel>
+                  <FieldLabel htmlFor="invoiceNo">
+                    Invoice Number <span className="text-destructive">*</span>
+                  </FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="invoiceNo" placeholder="Invoice No" {...field} value={field.value ?? ""} />
-                    <InputGroupAddon><FileText className="size-4" /></InputGroupAddon>
+                    <InputGroupInput
+                      id="invoiceNo"
+                      placeholder="Invoice No"
+                      {...field}
+                      value={field.value ?? ""}
+                    />
+                    <InputGroupAddon>
+                      <FileText className="size-4" />
+                    </InputGroupAddon>
                   </InputGroup>
-                  {fieldState.error && <p className="text-xs text-destructive mt-1">{fieldState.error.message}</p>}
+                  {fieldState.error && (
+                    <p className="text-destructive mt-1 text-xs">
+                      {fieldState.error.message}
+                    </p>
+                  )}
                 </Field>
               )}
             />
@@ -366,29 +457,44 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
               name="invoiceDate"
               control={form.control}
               render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid} className="flex flex-col">
-                  <FieldLabel>Invoice Date <span className="text-destructive">*</span></FieldLabel>
+                <Field
+                  data-invalid={fieldState.invalid}
+                  className="flex flex-col"
+                >
+                  <FieldLabel>
+                    Invoice Date <span className="text-destructive">*</span>
+                  </FieldLabel>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
                         type="button"
                         variant="outline"
                         data-empty={!field.value}
-                        className={`w-full justify-start text-left font-normal data-[empty=true]:text-muted-foreground ${fieldState.invalid ? 'border-destructive ring-destructive focus-visible:ring-destructive' : ''}`}
+                        className={`data-[empty=true]:text-muted-foreground w-full justify-start text-left font-normal ${fieldState.invalid ? "border-destructive ring-destructive focus-visible:ring-destructive" : ""}`}
                       >
                         <CalendarIcon className="mr-2 h-4 w-4" />
-                        {field.value ? format(new Date(field.value), "PPP") : <span>Pick a date</span>}
+                        {field.value ? (
+                          format(new Date(field.value), "PPP")
+                        ) : (
+                          <span>Pick a date</span>
+                        )}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0" align="start">
                       <Calendar
                         mode="single"
-                        selected={field.value ? new Date(field.value) : undefined}
+                        selected={
+                          field.value ? new Date(field.value) : undefined
+                        }
                         onSelect={field.onChange}
                       />
                     </PopoverContent>
                   </Popover>
-                  {fieldState.error && <p className="text-xs text-destructive mt-1">{fieldState.error.message}</p>}
+                  {fieldState.error && (
+                    <p className="text-destructive mt-1 text-xs">
+                      {fieldState.error.message}
+                    </p>
+                  )}
                 </Field>
               )}
             />
@@ -400,7 +506,12 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="mushakNo">Mushak 6.3 No</FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1">
-                    <InputGroupInput id="mushakNo" placeholder="Mushak No" {...field} value={field.value ?? ""} />
+                    <InputGroupInput
+                      id="mushakNo"
+                      placeholder="Mushak No"
+                      {...field}
+                      value={field.value ?? ""}
+                    />
                   </InputGroup>
                 </Field>
               )}
@@ -410,7 +521,10 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
               name="mushakDate"
               control={form.control}
               render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid} className="flex flex-col">
+                <Field
+                  data-invalid={fieldState.invalid}
+                  className="flex flex-col"
+                >
                   <FieldLabel>Mushak Date</FieldLabel>
                   <Popover>
                     <PopoverTrigger asChild>
@@ -418,16 +532,22 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
                         type="button"
                         variant="outline"
                         data-empty={!field.value}
-                        className="w-full justify-start text-left font-normal data-[empty=true]:text-muted-foreground"
+                        className="data-[empty=true]:text-muted-foreground w-full justify-start text-left font-normal"
                       >
                         <CalendarIcon className="mr-2 h-4 w-4" />
-                        {field.value ? format(new Date(field.value), "PPP") : <span>Pick a date</span>}
+                        {field.value ? (
+                          format(new Date(field.value), "PPP")
+                        ) : (
+                          <span>Pick a date</span>
+                        )}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0" align="start">
                       <Calendar
                         mode="single"
-                        selected={field.value ? new Date(field.value) : undefined}
+                        selected={
+                          field.value ? new Date(field.value) : undefined
+                        }
                         onSelect={field.onChange}
                       />
                     </PopoverContent>
@@ -437,7 +557,9 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
             />
 
             <div className="relative">
-              <FieldLabel className="mb-2">Search to Change VAT Service Code</FieldLabel>
+              <FieldLabel className="mb-2">
+                Search to Change VAT Service Code
+              </FieldLabel>
               <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1">
                 <InputGroupInput
                   placeholder="Type code (e.g. S074.00) or name..."
@@ -447,32 +569,45 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
                     setIsVatDropdownOpen(true);
                   }}
                   onFocus={() => setIsVatDropdownOpen(true)}
-                  onBlur={() => setTimeout(() => setIsVatDropdownOpen(false), 200)}
+                  onBlur={() =>
+                    setTimeout(() => setIsVatDropdownOpen(false), 200)
+                  }
                 />
-                <InputGroupAddon><Search className="size-4 text-muted-foreground" /></InputGroupAddon>
+                <InputGroupAddon>
+                  <Search className="text-muted-foreground size-4" />
+                </InputGroupAddon>
               </InputGroup>
 
               {isVatDropdownOpen && (
-                <div className="absolute z-50 w-full mt-1 bg-background border rounded-md shadow-lg max-h-60 overflow-y-auto">
+                <div className="bg-background absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-md border shadow-lg">
                   {isVatCodesLoading ? (
-                    <div className="p-3 text-sm text-muted-foreground flex items-center">
-                      <Loader className="size-4 animate-spin mr-2" /> Searching...
+                    <div className="text-muted-foreground flex items-center p-3 text-sm">
+                      <Loader className="mr-2 size-4 animate-spin" />{" "}
+                      Searching...
                     </div>
                   ) : vatCodesList.length > 0 ? (
                     vatCodesList.map((code: any) => (
                       <div
                         key={code._id}
-                        className="p-3 hover:bg-muted cursor-pointer border-b last:border-0 transition-colors"
+                        className="hover:bg-muted cursor-pointer border-b p-3 transition-colors last:border-0"
                         onClick={() => handleVatCodeSelect(code)}
                       >
-                        <div className="font-semibold text-sm text-primary">{code.serviceCode}</div>
-                        <div className="text-xs text-muted-foreground mt-0.5">
-                          {code.serviceName} | <span className="font-medium text-foreground">VAT Rate: {code.vatRate}% | TDS Rate: {code.sdRate ?? 0}%</span>
+                        <div className="text-primary text-sm font-semibold">
+                          {code.serviceCode}
+                        </div>
+                        <div className="text-muted-foreground mt-0.5 text-xs">
+                          {code.serviceName} |{" "}
+                          <span className="text-foreground font-medium">
+                            VAT Rate: {code.vatRate}% | TDS Rate:{" "}
+                            {code.sdRate ?? 0}%
+                          </span>
                         </div>
                       </div>
                     ))
                   ) : (
-                    <div className="p-3 text-sm text-muted-foreground">No VAT Code found.</div>
+                    <div className="text-muted-foreground p-3 text-sm">
+                      No VAT Code found.
+                    </div>
                   )}
                 </div>
               )}
@@ -483,7 +618,11 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid} className="hidden">
-                  <InputGroupInput id="vatServiceCode" {...field} value={field.value ?? ""} />
+                  <InputGroupInput
+                    id="vatServiceCode"
+                    {...field}
+                    value={field.value ?? ""}
+                  />
                 </Field>
               )}
             />
@@ -493,8 +632,14 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="supplyType">Supply Type <span className="text-destructive">*</span></FieldLabel>
-                  <Select onValueChange={field.onChange} value={field.value} key={field.value}>
+                  <FieldLabel htmlFor="supplyType">
+                    Supply Type <span className="text-destructive">*</span>
+                  </FieldLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                    key={field.value}
+                  >
                     <SelectTrigger id="supplyType">
                       <SelectValue placeholder="Select type" />
                     </SelectTrigger>
@@ -508,9 +653,11 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
             />
           </FieldGroup>
 
-          <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2 p-5 border rounded-lg bg-background shadow-sm">
+          <FieldGroup className="bg-background grid grid-cols-1 gap-4 rounded-lg border p-5 shadow-sm sm:grid-cols-2">
             <Field className="col-span-full">
-              <FieldLabel className="text-lg font-semibold text-primary">Calculation Config</FieldLabel>
+              <FieldLabel className="text-primary text-lg font-semibold">
+                Calculation Config
+              </FieldLabel>
               <Separator className="my-2" />
             </Field>
 
@@ -519,8 +666,14 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="isMfgStd">Manufacturer / Standard? <span className="text-destructive">*</span></FieldLabel>
-                  <Select onValueChange={(val) => field.onChange(val === "true")} value={field.value ? "true" : "false"}>
+                  <FieldLabel htmlFor="isMfgStd">
+                    Manufacturer / Standard?{" "}
+                    <span className="text-destructive">*</span>
+                  </FieldLabel>
+                  <Select
+                    onValueChange={(val) => field.onChange(val === "true")}
+                    value={field.value ? "true" : "false"}
+                  >
                     <SelectTrigger id="isMfgStd">
                       <SelectValue placeholder="Select" />
                     </SelectTrigger>
@@ -538,8 +691,14 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="isIncludedInVat">VAT Term (Inclusive?) <span className="text-destructive">*</span></FieldLabel>
-                  <Select onValueChange={(val) => field.onChange(val === "true")} value={field.value ? "true" : "false"}>
+                  <FieldLabel htmlFor="isIncludedInVat">
+                    VAT Term (Inclusive?){" "}
+                    <span className="text-destructive">*</span>
+                  </FieldLabel>
+                  <Select
+                    onValueChange={(val) => field.onChange(val === "true")}
+                    value={field.value ? "true" : "false"}
+                  >
                     <SelectTrigger id="isIncludedInVat">
                       <SelectValue placeholder="Select" />
                     </SelectTrigger>
@@ -557,8 +716,11 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="vatRate">VAT Rate (Auto-filled) <span className="text-destructive">*</span></FieldLabel>
-                  <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1 bg-muted/20">
+                  <FieldLabel htmlFor="vatRate">
+                    VAT Rate (Auto-filled){" "}
+                    <span className="text-destructive">*</span>
+                  </FieldLabel>
+                  <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive bg-muted/20 has-[[data-slot=input-group-control]:focus-visible]:ring-1">
                     <InputGroupInput
                       type="number"
                       placeholder="0"
@@ -566,9 +728,15 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
                       value={field.value ?? ""}
                       onChange={(e) => field.onChange(e.target.value)}
                     />
-                    <InputGroupAddon><Percent className="size-4" /></InputGroupAddon>
+                    <InputGroupAddon>
+                      <Percent className="size-4" />
+                    </InputGroupAddon>
                   </InputGroup>
-                  {fieldState.error && <p className="text-xs text-destructive mt-1">{fieldState.error.message}</p>}
+                  {fieldState.error && (
+                    <p className="text-destructive mt-1 text-xs">
+                      {fieldState.error.message}
+                    </p>
+                  )}
                 </Field>
               )}
             />
@@ -578,7 +746,10 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="taxRate">Tax Rate (TDS, Auto-filled) <span className="text-destructive">*</span></FieldLabel>
+                  <FieldLabel htmlFor="taxRate">
+                    Tax Rate (TDS, Auto-filled){" "}
+                    <span className="text-destructive">*</span>
+                  </FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
                     <InputGroupInput
                       type="number"
@@ -587,9 +758,15 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
                       value={field.value ?? ""}
                       onChange={(e) => field.onChange(e.target.value)}
                     />
-                    <InputGroupAddon><Percent className="size-4" /></InputGroupAddon>
+                    <InputGroupAddon>
+                      <Percent className="size-4" />
+                    </InputGroupAddon>
                   </InputGroup>
-                  {fieldState.error && <p className="text-xs text-destructive mt-1">{fieldState.error.message}</p>}
+                  {fieldState.error && (
+                    <p className="text-destructive mt-1 text-xs">
+                      {fieldState.error.message}
+                    </p>
+                  )}
                 </Field>
               )}
             />
@@ -598,8 +775,14 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
               name="invoiceAmount"
               control={form.control}
               render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid} className="col-span-full mt-2">
-                  <FieldLabel htmlFor="invoiceAmount" className="text-base">Total Invoice Value (৳) <span className="text-destructive">*</span></FieldLabel>
+                <Field
+                  data-invalid={fieldState.invalid}
+                  className="col-span-full mt-2"
+                >
+                  <FieldLabel htmlFor="invoiceAmount" className="text-base">
+                    Total Invoice Value (৳){" "}
+                    <span className="text-destructive">*</span>
+                  </FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
                     <InputGroupInput
                       type="number"
@@ -609,46 +792,60 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
                       value={field.value ?? ""}
                       onChange={(e) => field.onChange(e.target.value)}
                     />
-                    <InputGroupAddon><Receipt className="size-5 text-primary" /></InputGroupAddon>
+                    <InputGroupAddon>
+                      <Receipt className="text-primary size-5" />
+                    </InputGroupAddon>
                   </InputGroup>
-                  {fieldState.error && <p className="text-xs text-destructive mt-1">{fieldState.error.message}</p>}
+                  {fieldState.error && (
+                    <p className="text-destructive mt-1 text-xs">
+                      {fieldState.error.message}
+                    </p>
+                  )}
                 </Field>
               )}
             />
           </FieldGroup>
         </div>
 
-        <div className="xl:col-span-1 xl:sticky xl:top-6 xl:self-start h-fit">
-          <div className="p-6 border-2 border-primary/20 rounded-xl bg-primary/5 shadow-md flex flex-col gap-4">
-            <div className="flex items-center gap-2 text-primary pb-2 border-b border-primary/20">
+        <div className="h-fit xl:sticky xl:top-6 xl:col-span-1 xl:self-start">
+          <div className="border-primary/20 bg-primary/5 flex flex-col gap-4 rounded-xl border-2 p-6 shadow-md">
+            <div className="text-primary border-primary/20 flex items-center gap-2 border-b pb-2">
               <Calculator className="size-5" />
               <h3 className="text-lg font-bold">Assessment Summary</h3>
             </div>
 
             <div className="space-y-4 pt-2">
-              <div className="flex justify-between items-center text-sm font-medium text-muted-foreground">
+              <div className="text-muted-foreground flex items-center justify-between text-sm font-medium">
                 <span>Invoice Value:</span>
-                <span className="text-foreground">৳ {Number(invoiceAmount || 0).toFixed(2)}</span>
+                <span className="text-foreground">
+                  ৳ {Number(invoiceAmount || 0).toFixed(2)}
+                </span>
               </div>
 
-              <div className="flex justify-between items-center p-3 rounded bg-yellow-400/20 border border-yellow-400/50">
-                <span className="font-semibold text-yellow-800 dark:text-yellow-500">VDS ({isIncludedInVat ? "Included" : "Excluded"}):</span>
+              <div className="flex items-center justify-between rounded border border-yellow-400/50 bg-yellow-400/20 p-3">
+                <span className="font-semibold text-yellow-800 dark:text-yellow-500">
+                  VDS ({isIncludedInVat ? "Included" : "Excluded"}):
+                </span>
                 <span className="font-bold text-yellow-800 dark:text-yellow-500">
                   ৳ {Number(form.watch("vdsAmount") || 0).toFixed(2)}
                 </span>
               </div>
 
-              <div className="flex justify-between items-center p-3 rounded bg-yellow-400/20 border border-yellow-400/50">
-                <span className="font-semibold text-yellow-800 dark:text-yellow-500">TDS:</span>
+              <div className="flex items-center justify-between rounded border border-yellow-400/50 bg-yellow-400/20 p-3">
+                <span className="font-semibold text-yellow-800 dark:text-yellow-500">
+                  TDS:
+                </span>
                 <span className="font-bold text-yellow-800 dark:text-yellow-500">
                   ৳ {Number(form.watch("tdsAmount") || 0).toFixed(2)}
                 </span>
               </div>
 
-              <Separator className="my-2 border-primary/20" />
+              <Separator className="border-primary/20 my-2" />
 
-              <div className="flex flex-col gap-1 p-4 rounded-lg bg-primary text-primary-foreground shadow-inner">
-                <span className="text-sm opacity-90">Net Payable to Supplier</span>
+              <div className="bg-primary text-primary-foreground flex flex-col gap-1 rounded-lg p-4 shadow-inner">
+                <span className="text-sm opacity-90">
+                  Net Payable to Supplier
+                </span>
                 <span className="text-2xl font-bold tracking-tight">
                   ৳ {Number(form.watch("netPayableAmount") || 0).toFixed(2)}
                 </span>
@@ -656,20 +853,33 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
             </div>
 
             <div className="mt-6 flex flex-col gap-3">
-              <Button type="submit" size="lg" className="w-full text-md" disabled={isPending || Number(invoiceAmount || 0) <= 0}>
+              <Button
+                type="submit"
+                size="lg"
+                className="text-md w-full"
+                disabled={isPending || Number(invoiceAmount || 0) <= 0}
+              >
                 {isPending ? (
-                  <><Loader className="animate-spin mr-2" /> Updating...</>
+                  <>
+                    <Loader className="mr-2 animate-spin" /> Updating...
+                  </>
                 ) : (
-                  <><Check className="mr-2" /> Update Assessment</>
+                  <>
+                    <Check className="mr-2" /> Update Assessment
+                  </>
                 )}
               </Button>
-              <Button type="button" variant="outline" className="w-full" onClick={() => router.push("/vds-tds")}>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={() => router.push("/vds-tds")}
+              >
                 <X className="mr-2 size-4" /> Cancel
               </Button>
             </div>
           </div>
         </div>
-
       </div>
     </form>
   );

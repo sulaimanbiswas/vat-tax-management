@@ -236,25 +236,65 @@ const UsersEditForm = ({ userId }: { userId: string }) => {
         </Field>
 
         <Field className="col-span-full">
-          <FieldLabel className="text-lg font-semibold">Certificate issuer information</FieldLabel>
-          <p className="text-sm text-muted-foreground">Certificates issued by this user use their name, phone and email above.</p>
+          <FieldLabel className="text-lg font-semibold">
+            Certificate issuer information
+          </FieldLabel>
+          <p className="text-muted-foreground text-sm">
+            Certificates issued by this user use their name, phone and email
+            above.
+          </p>
         </Field>
-        {([['designation', 'Designation'], ['withholdingId', 'Withholder identification number']] as const).map(([name, label]) => (
-          <Controller key={name} name={name} control={form.control} render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={name}>{label}</FieldLabel>
-              <InputGroup><InputGroupInput id={name} {...field} aria-invalid={fieldState.invalid} /></InputGroup>
-              {fieldState.error && <p className="text-sm text-destructive">{fieldState.error.message}</p>}
-            </Field>
-          )} />
+        {(
+          [
+            ["designation", "Designation"],
+            ["withholdingId", "Withholder identification number"],
+          ] as const
+        ).map(([name, label]) => (
+          <Controller
+            key={name}
+            name={name}
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={name}>{label}</FieldLabel>
+                <InputGroup>
+                  <InputGroupInput
+                    id={name}
+                    {...field}
+                    aria-invalid={fieldState.invalid}
+                  />
+                </InputGroup>
+                {fieldState.error && (
+                  <p className="text-destructive text-sm">
+                    {fieldState.error.message}
+                  </p>
+                )}
+              </Field>
+            )}
+          />
         ))}
-        {([['signatureUrl', 'Signature', 'authorized-signature'], ['sealUrl', 'Seal', 'official-seal']] as const).map(([name, label, kind]) => (
-          <Controller key={name} name={name} control={form.control} render={({ field }) => (
-            <Field>
-              <FieldLabel htmlFor={name}>{label}</FieldLabel>
-              <UserCertificateAsset id={name} value={field.value} onChange={field.onChange} kind={kind} />
-            </Field>
-          )} />
+        {(
+          [
+            ["signatureUrl", "Signature", "authorized-signature"],
+            ["sealUrl", "Seal", "official-seal"],
+          ] as const
+        ).map(([name, label, kind]) => (
+          <Controller
+            key={name}
+            name={name}
+            control={form.control}
+            render={({ field }) => (
+              <Field>
+                <FieldLabel htmlFor={name}>{label}</FieldLabel>
+                <UserCertificateAsset
+                  id={name}
+                  value={field.value}
+                  onChange={field.onChange}
+                  kind={kind}
+                />
+              </Field>
+            )}
+          />
         ))}
 
         <Separator className="col-span-full my-3" />

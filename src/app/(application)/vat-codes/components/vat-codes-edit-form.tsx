@@ -154,10 +154,23 @@ const VatCodesEditForm = ({ userId }: { userId: string }) => {
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="section">Section</FieldLabel>
               <InputGroup>
-                <InputGroupInput id="section" placeholder="Enter section" maxLength={100} {...field} value={field.value ?? ""} aria-invalid={fieldState.invalid} />
-                <InputGroupAddon><FileDigit /></InputGroupAddon>
+                <InputGroupInput
+                  id="section"
+                  placeholder="Enter section"
+                  maxLength={100}
+                  {...field}
+                  value={field.value ?? ""}
+                  aria-invalid={fieldState.invalid}
+                />
+                <InputGroupAddon>
+                  <FileDigit />
+                </InputGroupAddon>
               </InputGroup>
-              {fieldState.error && <p className="text-xs text-destructive">{fieldState.error.message}</p>}
+              {fieldState.error && (
+                <p className="text-destructive text-xs">
+                  {fieldState.error.message}
+                </p>
+              )}
             </Field>
           )}
         />

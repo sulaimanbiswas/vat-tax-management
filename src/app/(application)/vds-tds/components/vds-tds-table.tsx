@@ -314,9 +314,9 @@ const VdsTdsTable = ({
         ...(searchTerm ? { searchTerm } : {}),
         ...(date?.from
           ? {
-            startFrom: format(date.from, "yyyy-MM-dd"),
-            endTo: format(date.to ?? date.from, "yyyy-MM-dd"),
-          }
+              startFrom: format(date.from, "yyyy-MM-dd"),
+              endTo: format(date.to ?? date.from, "yyyy-MM-dd"),
+            }
           : {}),
       }),
     onSuccess: () => toast.success("Excel downloaded successfully"),
@@ -387,8 +387,8 @@ const VdsTdsTable = ({
         setStatus={handleStatusChange}
         onClearFilters={handleClearFilters}
       />
-      <Card className="w-full max-w-full overflow-hidden shadow-md pt-0">
-        <CardHeader className="flex items-start justify-between gap-4 border-b p-4 md:items-center bg-primary/5">
+      <Card className="w-full max-w-full overflow-hidden pt-0 shadow-md">
+        <CardHeader className="bg-primary/5 flex items-start justify-between gap-4 border-b p-4 md:items-center">
           <div className="text-muted-foreground flex items-center gap-2 text-sm">
             <p>Show</p>
             <Select
@@ -429,7 +429,7 @@ const VdsTdsTable = ({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" className="h-9 shrink-0 bg-white">
-                <Printer className="mr-2 size-4 text-primary" /> Reports
+                <Printer className="text-primary mr-2 size-4" /> Reports
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-56">
@@ -440,7 +440,7 @@ const VdsTdsTable = ({
                 className="cursor-pointer"
                 disabled={generateDocumentMutation.isPending}
               >
-                <FileText className="mr-2 size-4 text-muted-foreground" />
+                <FileText className="text-muted-foreground mr-2 size-4" />
                 {generateDocumentMutation.isPending
                   ? "Generating & saving..."
                   : "Mushak 6.6"}
@@ -469,17 +469,17 @@ const VdsTdsTable = ({
 
         <CardContent className="p-0">
           <ScrollArea className="w-full max-w-full overflow-x-auto">
-            <Table className="w-full whitespace-pre-line min-w-225">
+            <Table className="w-full min-w-225 whitespace-pre-line">
               <TableHeader>
                 <TableRow className="bg-muted/50 hover:bg-muted/50">
-                  <TableHead className="w-16 ">SL</TableHead>
+                  <TableHead className="w-16">SL</TableHead>
                   <TableHead>Supplier</TableHead>
                   <TableHead>Invoice</TableHead>
                   <TableHead>Base Amount</TableHead>
                   <TableHead>Deductions (VDS & TDS)</TableHead>
                   <TableHead>Net Payable</TableHead>
                   <TableHead>Challans</TableHead>
-                  <TableHead className="text-center ">Status</TableHead>
+                  <TableHead className="text-center">Status</TableHead>
                   <TableHead className="text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
@@ -526,7 +526,7 @@ const VdsTdsTable = ({
                       <TableCell>
                         <div>{item.supplierName}</div>
                         {item.supplierBinNumber && (
-                          <div className="text-xs text-muted-foreground mt-0.5">
+                          <div className="text-muted-foreground mt-0.5 text-xs">
                             BIN No.:{" "}
                             <span className="text-foreground">
                               {item.supplierBinNumber}
@@ -537,13 +537,13 @@ const VdsTdsTable = ({
 
                       <TableCell>
                         <div>{item.invoiceNo}</div>
-                        <div className="text-xs text-muted-foreground mt-0.5">
+                        <div className="text-muted-foreground mt-0.5 text-xs">
                           <span className="text-foreground">
                             {item.invoiceDate
                               ? format(
-                                new Date(item.invoiceDate),
-                                "dd MMM yyyy",
-                              )
+                                  new Date(item.invoiceDate),
+                                  "dd MMM yyyy",
+                                )
                               : "-"}
                           </span>
                         </div>
@@ -553,7 +553,7 @@ const VdsTdsTable = ({
                         <div>
                           ৳ {Number(item.invoiceAmount ?? 0).toFixed(2)}
                         </div>
-                        <div className="text-xs text-muted-foreground mt-0.5">
+                        <div className="text-muted-foreground mt-0.5 text-xs">
                           {item.isIncludedInVat
                             ? "Inclusive VAT"
                             : "Exclusive VAT"}
@@ -561,11 +561,11 @@ const VdsTdsTable = ({
                       </TableCell>
 
                       <TableCell>
-                        <div className="text-sm ">
+                        <div className="text-sm">
                           VDS ({item.isIncludedInVat ? "Included" : "Excluded"}
                           ): ৳ {Number(item.vdsAmount ?? 0).toFixed(2)}
                         </div>
-                        <div className="text-sm ">
+                        <div className="text-sm">
                           TDS: ৳ {Number(item.tdsAmount ?? 0).toFixed(2)}
                         </div>
                       </TableCell>
@@ -588,7 +588,7 @@ const VdsTdsTable = ({
                               key={label}
                               variant="outline"
                               className={cn(
-                                "gap-1.5 whitespace-nowrap text-xs font-normal",
+                                "gap-1.5 text-xs font-normal whitespace-nowrap",
                                 created
                                   ? "border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                                   : "text-muted-foreground",
@@ -619,11 +619,11 @@ const VdsTdsTable = ({
                           className={cn(
                             "font-normal capitalize",
                             item.status === "finalized" &&
-                            "border-emerald-600 bg-emerald-500/15 text-emerald-600",
+                              "border-emerald-600 bg-emerald-500/15 text-emerald-600",
                             item.status === "cancelled" &&
-                            "border-red-600 bg-red-500/15 text-red-600",
+                              "border-red-600 bg-red-500/15 text-red-600",
                             item.status === "draft" &&
-                            "border-yellow-600 bg-yellow-500/15 text-yellow-600",
+                              "border-yellow-600 bg-yellow-500/15 text-yellow-600",
                           )}
                         >
                           {item.status}

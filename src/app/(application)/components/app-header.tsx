@@ -32,23 +32,23 @@ const AppHeader = () => {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 border-b border-border/80 bg-background/88 px-2 backdrop-blur-xl transition-transform duration-300 scroll-fade scroll-fade-24",
+        "border-border/80 bg-background/88 scroll-fade scroll-fade-24 sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 border-b px-2 backdrop-blur-xl transition-transform duration-300",
         isHeaderVisible ? "translate-y-0" : "-translate-y-full",
       )}
     >
       <div className="flex w-full items-center justify-between gap-2 px-2">
         <div className="flex items-center gap-3">
           <SidebarTrigger className="-ml-1" />
-          <div className="hidden h-5 w-px bg-border sm:block" />
+          <div className="bg-border hidden h-5 w-px sm:block" />
           <div className="hidden items-center gap-2 sm:flex">
-            <Circle className="size-2 fill-primary text-primary" />
-            <span className="text-[10px] font-semibold tracking-[0.1em] text-muted-foreground uppercase">
+            <Circle className="fill-primary text-primary size-2" />
+            <span className="text-muted-foreground text-[10px] font-semibold tracking-[0.1em] uppercase">
               Workspace operational
             </span>
           </div>
         </div>
-        <div className=" flex items-center justify-end gap-2">
-          <SearchForm className="w-40 md:w-68 md:inline-flex" />
+        <div className="flex items-center justify-end gap-2">
+          <SearchForm className="w-40 md:inline-flex md:w-68" />
           <Button
             data-sidebar="trigger"
             data-slot="sidebar-trigger"
@@ -57,7 +57,7 @@ const AppHeader = () => {
             className="relative rounded-none"
           >
             <Bell className="rtl:rotate-180" />
-            <span className="absolute top-1 right-1 size-1.5 bg-primary" />
+            <span className="bg-primary absolute top-1 right-1 size-1.5" />
             <span className="sr-only">Notifications</span>
           </Button>
           <ThemeToggle variant="outline" className="rounded-none" />

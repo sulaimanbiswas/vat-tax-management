@@ -44,14 +44,14 @@ function Mushak66Document() {
   if (isLoading)
     return (
       <div className="flex min-h-screen items-center justify-center gap-3">
-        <Loader2 className="size-7 animate-spin text-primary" /> Saved
+        <Loader2 className="text-primary size-7 animate-spin" /> Saved
         certificate is loading...
       </div>
     );
   if (isError || !taxDocument || taxDocument.documentType !== "mushak-6.6")
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4">
-        <p className="font-medium text-destructive">
+        <p className="text-destructive font-medium">
           The requested Mushak 6.6 could not be found or accessed.
         </p>
         <Button variant="outline" onClick={() => router.push("/tax-documents")}>
@@ -395,7 +395,7 @@ function Mushak66Document() {
               className="m66-bin-boxes m66-dots"
               aria-label={company.bin || ""}
             >
-              <span className="m66-bin-group ">
+              <span className="m66-bin-group">
                 {binRegistrationDigits.map((digit, index) => (
                   <span className="" key={`registration-${index}`}>
                     {digit}
@@ -517,12 +517,39 @@ function Mushak66Document() {
           </tbody>
         </table>
 
-        {taxDocument.challanSnapshots?.length > 0 && <section style={{ marginTop: "8mm" }}>
-          <p>সংযুক্তি: সরকারি কোষাগারে জমার বিবরণ</p>
-          <table className="m66-table" aria-label="চালানের বিবরণ"><thead><tr><th>চালান নম্বর</th><th>তারিখ</th><th>ব্যাংক / শাখা</th><th>চালানের মোট টাকা</th><th>সংশ্লিষ্ট টাকা</th></tr></thead><tbody>
-            {taxDocument.challanSnapshots.map((challan: ChallanSnapshot) => <tr key={challan.challanId}><td>{challan.number}</td><td>{challan.date}</td><td>{[challan.bank, challan.branch].filter(Boolean).join(", ")}</td><td>{money(challan.totalAmount)}</td><td>{money(challan.certificateAmount)}</td></tr>)}
-          </tbody></table>
-        </section>}
+        {taxDocument.challanSnapshots?.length > 0 && (
+          <section style={{ marginTop: "8mm" }}>
+            <p>সংযুক্তি: সরকারি কোষাগারে জমার বিবরণ</p>
+            <table className="m66-table" aria-label="চালানের বিবরণ">
+              <thead>
+                <tr>
+                  <th>চালান নম্বর</th>
+                  <th>তারিখ</th>
+                  <th>ব্যাংক / শাখা</th>
+                  <th>চালানের মোট টাকা</th>
+                  <th>সংশ্লিষ্ট টাকা</th>
+                </tr>
+              </thead>
+              <tbody>
+                {taxDocument.challanSnapshots.map(
+                  (challan: ChallanSnapshot) => (
+                    <tr key={challan.challanId}>
+                      <td>{challan.number}</td>
+                      <td>{challan.date}</td>
+                      <td>
+                        {[challan.bank, challan.branch]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </td>
+                      <td>{money(challan.totalAmount)}</td>
+                      <td>{money(challan.certificateAmount)}</td>
+                    </tr>
+                  ),
+                )}
+              </tbody>
+            </table>
+          </section>
+        )}
         <section className="m66-signatory">
           <p className="m66-signatory-title">ক্ষমতাপ্রাপ্ত কর্মকর্তার-</p>
           <div className="m66-signatory-fields">

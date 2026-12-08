@@ -8,11 +8,11 @@ export default function SiteLegalNotice() {
   if (!hasLinks) return null;
 
   return (
-    <p className="mt-8 text-sm text-muted-foreground">
+    <p className="text-muted-foreground mt-8 text-sm">
       By continuing, you agree to our{" "}
       {settings.footer.termsUrl && (
         <a
-          className="underline underline-offset-4 hover:text-primary"
+          className="hover:text-primary underline underline-offset-4"
           href={settings.footer.termsUrl}
           target="_blank"
           rel="noreferrer"
@@ -23,7 +23,7 @@ export default function SiteLegalNotice() {
       {settings.footer.termsUrl && settings.footer.privacyPolicyUrl && " and "}
       {settings.footer.privacyPolicyUrl && (
         <a
-          className="underline underline-offset-4 hover:text-primary"
+          className="hover:text-primary underline underline-offset-4"
           href={settings.footer.privacyPolicyUrl}
           target="_blank"
           rel="noreferrer"

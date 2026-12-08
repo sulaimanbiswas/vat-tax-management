@@ -30,12 +30,15 @@ export const POST = catchAsync(async (request: NextRequest) => {
     scopeValue === "user-assets"
       ? [PERMISSIONS.CREATE_USER, PERMISSIONS.UPDATE_USER]
       : scopeValue === "document-assets"
-      ? [
-          PERMISSIONS.UPDATE_DOCUMENT_SETTINGS,
-          PERMISSIONS.UPDATE_COMPANY_SETTINGS,
-          PERMISSIONS.UPDATE_VDS_TDS,
-        ]
-      : [PERMISSIONS.UPDATE_SITE_SETTINGS, PERMISSIONS.UPDATE_COMPANY_SETTINGS],
+        ? [
+            PERMISSIONS.UPDATE_DOCUMENT_SETTINGS,
+            PERMISSIONS.UPDATE_COMPANY_SETTINGS,
+            PERMISSIONS.UPDATE_VDS_TDS,
+          ]
+        : [
+            PERMISSIONS.UPDATE_SITE_SETTINGS,
+            PERMISSIONS.UPDATE_COMPANY_SETTINGS,
+          ],
   );
 
   const data = await storeUploadedAsset(file, scopeValue, kindValue);

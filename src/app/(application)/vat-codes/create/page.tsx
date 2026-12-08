@@ -34,8 +34,8 @@ const Page = () => {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"></div>
         </div>
 
-        <Card className="w-full max-w-full overflow-hidden shadow-md pt-0">
-          <CardHeader className="border-b p-4  bg-primary/5">
+        <Card className="w-full max-w-full overflow-hidden pt-0 shadow-md">
+          <CardHeader className="bg-primary/5 border-b p-4">
             <div className="text-xl font-semibold tracking-tight md:text-2xl">
               Create vat code
             </div>

@@ -76,11 +76,11 @@ export function VdsTdsCreatedDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="overflow-hidden rounded-lg border bg-muted/30">
+        <div className="bg-muted/30 overflow-hidden rounded-lg border">
           {rows.map(([label, value], index) => (
             <div
               key={label}
-              className={`flex items-center justify-between gap-4 px-4 py-3 ${index ? "border-t" : ""} ${index === 3 ? "bg-primary/10 font-semibold text-primary" : ""}`}
+              className={`flex items-center justify-between gap-4 px-4 py-3 ${index ? "border-t" : ""} ${index === 3 ? "bg-primary/10 text-primary font-semibold" : ""}`}
             >
               <span>{label}</span>
               <span className="tabular-nums">৳ {formatAmount(value)}</span>

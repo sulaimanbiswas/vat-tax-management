@@ -24,8 +24,7 @@ const dashboardPermissions = [
   PERMISSIONS.READ_OWN_ACTIVITY_LOG,
 ];
 
-const roundCurrency = (value: unknown) =>
-  Number(Number(value || 0).toFixed(2));
+const roundCurrency = (value: unknown) => Number(Number(value || 0).toFixed(2));
 
 const normalizeTotals = (value: Record<string, unknown> | undefined) => ({
   records: Number(value?.records || 0),

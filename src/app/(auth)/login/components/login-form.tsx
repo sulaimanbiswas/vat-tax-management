@@ -54,7 +54,7 @@ const LoginForm = () => {
               </FieldLabel>
               <InputGroup
                 className={cn(
-                  "h-12 rounded-none border-[#122019]/18 bg-white/45 transition-all has-[[data-slot=input-group-control]:focus-visible]:border-[#168d62] has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-[#168d62]/15 data-invalid:**:data-[slot=input-group-control]:ring-destructive",
+                  "data-invalid:**:data-[slot=input-group-control]:ring-destructive h-12 rounded-none border-[#122019]/18 bg-white/45 transition-all has-[[data-slot=input-group-control]:focus-visible]:border-[#168d62] has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-[#168d62]/15",
                   fieldState.invalid &&
                     "border-destructive focus-within:ring-destructive",
                 )}
@@ -97,7 +97,7 @@ const LoginForm = () => {
               </div>
               <InputGroup
                 className={cn(
-                  "h-12 rounded-none border-[#122019]/18 bg-white/45 transition-all has-[[data-slot=input-group-control]:focus-visible]:border-[#168d62] has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-[#168d62]/15 data-invalid:**:data-[slot=input-group-control]:ring-destructive",
+                  "data-invalid:**:data-[slot=input-group-control]:ring-destructive h-12 rounded-none border-[#122019]/18 bg-white/45 transition-all has-[[data-slot=input-group-control]:focus-visible]:border-[#168d62] has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-[#168d62]/15",
                   fieldState.invalid &&
                     "border-destructive focus-within:ring-destructive",
                 )}

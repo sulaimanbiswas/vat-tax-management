@@ -91,10 +91,10 @@ export function AppSidebar({
               size="lg"
               asChild
               tooltip={settings.general.siteName}
-              className="h-14 rounded-none border border-sidebar-border bg-sidebar-accent/25 p-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:border-transparent! group-data-[collapsible=icon]:bg-transparent! group-data-[collapsible=icon]:p-1! group-data-[collapsible=icon]:hover:bg-sidebar-accent!"
+              className="border-sidebar-border bg-sidebar-accent/25 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:hover:bg-sidebar-accent! h-14 rounded-none border p-2 group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:border-transparent! group-data-[collapsible=icon]:bg-transparent! group-data-[collapsible=icon]:p-1!"
             >
               <Link href="/dashboard" className="flex items-center gap-2">
-                <div className="flex aspect-square size-8 shrink-0 items-center justify-center overflow-hidden bg-sidebar-primary text-sidebar-primary-foreground">
+                <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 shrink-0 items-center justify-center overflow-hidden">
                   {settings.branding.logoLight && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -126,7 +126,7 @@ export function AppSidebar({
                   <span className="truncate text-[13px] font-semibold">
                     {settings.general.siteName}
                   </span>
-                  <span className="truncate text-[9px] tracking-[0.04em] text-sidebar-foreground/45 uppercase">
+                  <span className="text-sidebar-foreground/45 truncate text-[9px] tracking-[0.04em] uppercase">
                     {settings.general.tagline || "Admin Panel"}
                   </span>
                 </div>
@@ -139,7 +139,7 @@ export function AppSidebar({
       <SidebarContent className="scroll-fade scroll-fade-24 px-1">
         {filteredGroups.map((group: NavigationGroup, groupIndex: number) => (
           <SidebarGroup key={groupIndex}>
-            <SidebarGroupLabel className="text-[9px] font-semibold tracking-[0.14em] text-sidebar-foreground/35 uppercase">
+            <SidebarGroupLabel className="text-sidebar-foreground/35 text-[9px] font-semibold tracking-[0.14em] uppercase">
               {group.label}
             </SidebarGroupLabel>
             <SidebarMenu>
@@ -165,20 +165,20 @@ export function AppSidebar({
                           tooltip={item.title}
                           isActive={isChildActive}
                           className={cn(
-                            "rounded-none border-l-2 border-transparent text-sidebar-foreground/68 transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-foreground",
+                            "text-sidebar-foreground/68 hover:bg-sidebar-accent hover:text-sidebar-foreground rounded-none border-l-2 border-transparent transition-all duration-200",
                             isChildActive
-                              ? "border-sidebar-primary bg-sidebar-accent font-medium text-sidebar-primary"
+                              ? "border-sidebar-primary bg-sidebar-accent text-sidebar-primary font-medium"
                               : "group-data-[state=open]/collapsible:border-sidebar-border",
                             "group-data-[collapsible=icon]:border-l-0",
                           )}
                         >
                           {item.icon && <item.icon />}
                           <span>{item.title}</span>
-                          <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
+                          <ChevronRight className="ml-auto transition-transform duration-200 group-data-[collapsible=icon]:hidden group-data-[state=open]/collapsible:rotate-90" />
                         </SidebarMenuButton>
                       </CollapsibleTrigger>
                       <CollapsibleContent>
-                        <SidebarMenuSub className="mx-0 px-0 mt-1">
+                        <SidebarMenuSub className="mx-0 mt-1 px-0">
                           {item.items?.map((subItem) => {
                             const isSubItemActive = checkIsActive(
                               subItem.url,
@@ -191,10 +191,10 @@ export function AppSidebar({
                                   asChild
                                   isActive={isSubItemActive}
                                   className={cn(
-                                    "relative rounded-none border-l-2 text-sidebar-foreground/60 transition-colors hover:text-sidebar-foreground",
+                                    "text-sidebar-foreground/60 hover:text-sidebar-foreground relative rounded-none border-l-2 transition-colors",
                                     isSubItemActive
-                                      ? "border-sidebar-primary bg-sidebar-accent/70 font-medium text-sidebar-primary"
-                                      : "border-transparent hover:border-sidebar-border",
+                                      ? "border-sidebar-primary bg-sidebar-accent/70 text-sidebar-primary font-medium"
+                                      : "hover:border-sidebar-border border-transparent",
                                   )}
                                 >
                                   <Link
@@ -221,9 +221,9 @@ export function AppSidebar({
                       tooltip={item.title}
                       isActive={isUrlActive}
                       className={cn(
-                        "rounded-none border-l-2 text-sidebar-foreground/68 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground",
+                        "text-sidebar-foreground/68 hover:bg-sidebar-accent hover:text-sidebar-foreground rounded-none border-l-2 transition-colors",
                         isUrlActive
-                          ? "border-sidebar-primary bg-sidebar-accent font-medium text-sidebar-primary"
+                          ? "border-sidebar-primary bg-sidebar-accent text-sidebar-primary font-medium"
                           : "border-transparent",
                         "group-data-[collapsible=icon]:border-l-0",
                       )}

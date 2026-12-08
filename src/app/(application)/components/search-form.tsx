@@ -72,7 +72,7 @@ export function SearchForm({ className }: { className?: string }) {
         className={cn("flex w-full items-center gap-2", className)}
         onClick={() => setOpen(true)}
       >
-        <InputGroup className="h-9 w-full cursor-pointer rounded-none border-border/80 bg-background/55 has-[[data-slot=input-group-control]:focus-visible]:ring-1">
+        <InputGroup className="border-border/80 bg-background/55 h-9 w-full cursor-pointer rounded-none has-[[data-slot=input-group-control]:focus-visible]:ring-1">
           <InputGroupInput
             aria-label="Search pages"
             className="cursor-pointer"

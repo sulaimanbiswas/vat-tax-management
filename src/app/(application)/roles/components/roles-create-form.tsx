@@ -170,7 +170,7 @@ const RolesCreateForm = () => {
         <Separator className="col-span-full my-3" />
 
         <Field className="col-span-full">
-          <FieldLabel className="text-lg font-semibold mb-4 block">
+          <FieldLabel className="mb-4 block text-lg font-semibold">
             Permissions
           </FieldLabel>
 
@@ -183,7 +183,7 @@ const RolesCreateForm = () => {
               name="permissions"
               control={form.control}
               render={({ field }) => (
-                <div className="flex flex-col divide-y border rounded-md">
+                <div className="flex flex-col divide-y rounded-md border">
                   {Object.entries(groupedPermissions).map(([module, perms]) => {
                     const radioPerms = perms.filter(
                       (p) => p.endsWith(":read_all") || p.endsWith(":read_own"),
@@ -212,13 +212,13 @@ const RolesCreateForm = () => {
                         key={module}
                         className="flex flex-col gap-4 p-4 transition-colors md:flex-row"
                       >
-                        <div className="md:w-1/4 flex items-start mt-1">
+                        <div className="mt-1 flex items-start md:w-1/4">
                           <h4 className="text-foreground text-base font-semibold capitalize">
                             {module.replace(/_/g, " ")}
                           </h4>
                         </div>
 
-                        <div className="md:w-1/4 flex items-start mt-1">
+                        <div className="mt-1 flex items-start md:w-1/4">
                           <label className="flex cursor-pointer items-center gap-3 select-none">
                             <Checkbox
                               checked={
@@ -302,7 +302,7 @@ const RolesCreateForm = () => {
                                   />
                                   <Label
                                     htmlFor={perm}
-                                    className="group-hover:text-primary text-sm font-normal capitalize transition-colors cursor-pointer"
+                                    className="group-hover:text-primary cursor-pointer text-sm font-normal capitalize transition-colors"
                                   >
                                     {formatPermissionLabel(perm)}
                                   </Label>

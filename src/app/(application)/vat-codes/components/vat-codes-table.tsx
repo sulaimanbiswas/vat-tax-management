@@ -241,8 +241,8 @@ const VatCodesTable = () => {
 
   return (
     <>
-      <Card className="w-full max-w-full overflow-hidden shadow-md pt-0">
-        <CardHeader className="flex items-start justify-between gap-4 border-b p-4 md:items-center bg-primary/5">
+      <Card className="w-full max-w-full overflow-hidden pt-0 shadow-md">
+        <CardHeader className="bg-primary/5 flex items-start justify-between gap-4 border-b p-4 md:items-center">
           <div className="text-muted-foreground flex items-center gap-2 text-sm">
             <p>Show</p>
             <Select
@@ -291,7 +291,7 @@ const VatCodesTable = () => {
                   <TableHead className="font-semibold">Service Code</TableHead>
                   <TableHead className="font-semibold">Service Name</TableHead>
                   <TableHead className="font-semibold">Section</TableHead>
-                  <TableHead className="font-semibold max-w-62.5">
+                  <TableHead className="max-w-62.5 font-semibold">
                     Description
                   </TableHead>
                   <TableHead className="font-semibold">VDS Rate</TableHead>
@@ -303,10 +303,10 @@ const VatCodesTable = () => {
                     PERMISSIONS.UPDATE_VAT_CODE,
                     PERMISSIONS.SOFT_DELETE_VAT_CODE,
                   ]) && (
-                      <TableHead className="text-right font-semibold">
-                        Action
-                      </TableHead>
-                    )}
+                    <TableHead className="text-right font-semibold">
+                      Action
+                    </TableHead>
+                  )}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -379,95 +379,95 @@ const VatCodesTable = () => {
                           PERMISSIONS.UPDATE_VAT_CODE,
                           PERMISSIONS.SOFT_DELETE_VAT_CODE,
                         ]) && (
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button size="icon-sm" variant="outline">
-                                  <EllipsisVertical className="size-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent
-                                className="bg-background min-w-56"
-                                align="end"
-                              >
-                                <DropdownMenuGroup>
-                                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                  {hasPermission([
-                                    PERMISSIONS.UPDATE_VAT_CODE,
-                                  ]) && (
-                                      <DropdownMenuItem
-                                        className="cursor-pointer"
-                                        onClick={() =>
-                                          router.push(
-                                            `/vat-codes/edit/${(vatCode as any)._id}`,
-                                          )
-                                        }
-                                      >
-                                        <Edit className="size-4" />
-                                        Edit User
-                                      </DropdownMenuItem>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button size="icon-sm" variant="outline">
+                                <EllipsisVertical className="size-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              className="bg-background min-w-56"
+                              align="end"
+                            >
+                              <DropdownMenuGroup>
+                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                {hasPermission([
+                                  PERMISSIONS.UPDATE_VAT_CODE,
+                                ]) && (
+                                  <DropdownMenuItem
+                                    className="cursor-pointer"
+                                    onClick={() =>
+                                      router.push(
+                                        `/vat-codes/edit/${(vatCode as any)._id}`,
+                                      )
+                                    }
+                                  >
+                                    <Edit className="size-4" />
+                                    Edit User
+                                  </DropdownMenuItem>
+                                )}
+                                {hasPermission([
+                                  PERMISSIONS.UPDATE_VAT_CODE,
+                                ]) && (
+                                  <DropdownMenuItem
+                                    className="cursor-pointer"
+                                    onClick={() =>
+                                      setDialogConfig({
+                                        isOpen: true,
+                                        action:
+                                          vatCode?.status === "active"
+                                            ? "deactivate"
+                                            : "activate",
+                                        vatCodeId: (vatCode as any)._id,
+                                      })
+                                    }
+                                  >
+                                    {vatCode?.status === "active" ? (
+                                      <>
+                                        <X className="size-4" />
+                                        Deactivate
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Check className="size-4" />
+                                        Activate
+                                      </>
                                     )}
-                                  {hasPermission([
-                                    PERMISSIONS.UPDATE_VAT_CODE,
-                                  ]) && (
+                                  </DropdownMenuItem>
+                                )}
+                              </DropdownMenuGroup>
+                              {hasPermission([
+                                PERMISSIONS.SOFT_DELETE_VAT_CODE,
+                              ]) && (
+                                <>
+                                  <DropdownMenuSeparator />
+                                  <DropdownMenuGroup>
+                                    {hasPermission([
+                                      PERMISSIONS.SOFT_DELETE_VAT_CODE,
+                                    ]) && (
                                       <DropdownMenuItem
                                         className="cursor-pointer"
+                                        variant="destructive"
                                         onClick={() =>
                                           setDialogConfig({
                                             isOpen: true,
-                                            action:
-                                              vatCode?.status === "active"
-                                                ? "deactivate"
-                                                : "activate",
+                                            action: "delete",
                                             vatCodeId: (vatCode as any)._id,
                                           })
                                         }
                                       >
-                                        {vatCode?.status === "active" ? (
-                                          <>
-                                            <X className="size-4" />
-                                            Deactivate
-                                          </>
-                                        ) : (
-                                          <>
-                                            <Check className="size-4" />
-                                            Activate
-                                          </>
-                                        )}
+                                        <>
+                                          <Trash2 className="size-4" />
+                                          Delete
+                                        </>
                                       </DropdownMenuItem>
                                     )}
-                                </DropdownMenuGroup>
-                                {hasPermission([
-                                  PERMISSIONS.SOFT_DELETE_VAT_CODE,
-                                ]) && (
-                                    <>
-                                      <DropdownMenuSeparator />
-                                      <DropdownMenuGroup>
-                                        {hasPermission([
-                                          PERMISSIONS.SOFT_DELETE_VAT_CODE,
-                                        ]) && (
-                                            <DropdownMenuItem
-                                              className="cursor-pointer"
-                                              variant="destructive"
-                                              onClick={() =>
-                                                setDialogConfig({
-                                                  isOpen: true,
-                                                  action: "delete",
-                                                  vatCodeId: (vatCode as any)._id,
-                                                })
-                                              }
-                                            >
-                                              <>
-                                                <Trash2 className="size-4" />
-                                                Delete
-                                              </>
-                                            </DropdownMenuItem>
-                                          )}
-                                      </DropdownMenuGroup>
-                                    </>
-                                  )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          )}
+                                  </DropdownMenuGroup>
+                                </>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))

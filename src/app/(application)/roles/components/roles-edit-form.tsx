@@ -122,7 +122,7 @@ const RolesEditForm = ({ roleId }: { roleId: string }) => {
   if (isRoleLoading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <Loader className="mr-2 animate-spin text-primary" /> Loading role
+        <Loader className="text-primary mr-2 animate-spin" /> Loading role
         data...
       </div>
     );
@@ -201,7 +201,7 @@ const RolesEditForm = ({ roleId }: { roleId: string }) => {
         <Separator className="col-span-full my-3" />
 
         <Field className="col-span-full">
-          <FieldLabel className="text-lg font-semibold mb-4 block">
+          <FieldLabel className="mb-4 block text-lg font-semibold">
             Permissions
           </FieldLabel>
 
@@ -214,7 +214,7 @@ const RolesEditForm = ({ roleId }: { roleId: string }) => {
               name="permissions"
               control={form.control}
               render={({ field }) => (
-                <div className="flex flex-col divide-y border rounded-md">
+                <div className="flex flex-col divide-y rounded-md border">
                   {Object.entries(groupedPermissions).map(([module, perms]) => {
                     const radioPerms = perms.filter(
                       (p) => p.endsWith(":read_all") || p.endsWith(":read_own"),
@@ -243,13 +243,13 @@ const RolesEditForm = ({ roleId }: { roleId: string }) => {
                         key={module}
                         className="flex flex-col gap-4 p-4 transition-colors md:flex-row"
                       >
-                        <div className="md:w-1/4 flex items-start mt-1">
+                        <div className="mt-1 flex items-start md:w-1/4">
                           <h4 className="text-foreground text-base font-semibold capitalize">
                             {module.replace(/_/g, " ")}
                           </h4>
                         </div>
 
-                        <div className="md:w-1/4 flex items-start mt-1">
+                        <div className="mt-1 flex items-start md:w-1/4">
                           <label className="flex cursor-pointer items-center gap-3 select-none">
                             <Checkbox
                               checked={
@@ -333,7 +333,7 @@ const RolesEditForm = ({ roleId }: { roleId: string }) => {
                                   />
                                   <Label
                                     htmlFor={perm}
-                                    className="group-hover:text-primary text-sm font-normal capitalize transition-colors cursor-pointer"
+                                    className="group-hover:text-primary cursor-pointer text-sm font-normal capitalize transition-colors"
                                   >
                                     {formatPermissionLabel(perm)}
                                   </Label>
@@ -384,7 +384,7 @@ const RolesEditForm = ({ roleId }: { roleId: string }) => {
           >
             {isPending ? (
               <>
-                <Loader className="animate-spin mr-2 h-4 w-4" />
+                <Loader className="mr-2 h-4 w-4 animate-spin" />
                 Updating...
               </>
             ) : (

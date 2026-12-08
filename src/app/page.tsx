@@ -417,7 +417,7 @@ export default function Home() {
                 key={String(label)}
                 className={`flex min-h-20 items-center gap-3 px-5 text-[11px] font-semibold tracking-[0.02em] sm:px-8 lg:px-10 ${
                   index % 2 ? "border-l" : ""
-                } ${index > 1 ? "border-t lg:border-t-0" : ""} lg:border-l lg:first:border-l-0 border-[#122019]/12`}
+                } ${index > 1 ? "border-t lg:border-t-0" : ""} border-[#122019]/12 lg:border-l lg:first:border-l-0`}
               >
                 <AssuranceIcon
                   className="size-4 text-[#168d62]"

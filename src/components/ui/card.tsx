@@ -12,7 +12,7 @@ function Card({
       data-slot="card"
       data-size={size}
       className={cn(
-        "group/card flex flex-col gap-0 overflow-hidden rounded-none border border-border/80 bg-card py-0 text-sm text-card-foreground shadow-[0_14px_38px_rgba(18,32,25,0.055)] [--card-spacing:--spacing(5)] data-[size=sm]:[--card-spacing:--spacing(4)] dark:shadow-none",
+        "group/card border-border/80 bg-card text-card-foreground flex flex-col gap-0 overflow-hidden rounded-none border py-0 text-sm shadow-[0_14px_38px_rgba(18,32,25,0.055)] [--card-spacing:--spacing(5)] data-[size=sm]:[--card-spacing:--spacing(4)] dark:shadow-none",
         className,
       )}
       {...props}
@@ -25,7 +25,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-header"
       className={cn(
-        "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-none border-b border-border/70 bg-muted/20 p-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]",
+        "group/card-header border-border/70 bg-muted/20 @container/card-header grid auto-rows-min items-start gap-1 rounded-none border-b p-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]",
         className,
       )}
       {...props}
@@ -50,7 +50,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-muted-foreground text-sm", className)}
       {...props}
     />
   );
@@ -84,7 +84,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={cn(
-        "flex items-center rounded-none border-t border-border/70 bg-muted/20 p-(--card-spacing)",
+        "border-border/70 bg-muted/20 flex items-center rounded-none border-t p-(--card-spacing)",
         className,
       )}
       {...props}
