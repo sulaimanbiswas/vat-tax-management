@@ -18,7 +18,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   return (
     <main className="auth-shell grid min-h-screen bg-[#f3f0e7] text-[#122019] lg:grid-cols-[0.9fr_1.1fr]">
       <section className="relative flex min-h-screen flex-col border-[#122019]/12 lg:border-r">
-        <header className="flex h-[76px] items-center justify-between border-b border-[#122019]/12 px-5 sm:px-8 lg:px-12">
+        <header className="flex h-19 items-center justify-between border-b border-[#122019]/12 px-5 sm:px-8 lg:px-12">
           <Link
             className="group inline-flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#168d62]"
             href="/"
@@ -32,7 +32,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                   className="size-full object-contain"
                 />
               ) : (
-                <ReceiptText className="size-[18px]" strokeWidth={1.8} />
+                <ReceiptText className="size-4.5" strokeWidth={1.8} />
               )}
             </span>
             <span className="flex flex-col leading-none">
@@ -54,10 +54,10 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
           </Link>
         </header>
 
-        <div className="landing-grid pointer-events-none absolute inset-x-0 top-[76px] bottom-0 opacity-40" />
+        <div className="landing-grid pointer-events-none absolute inset-x-0 top-19 bottom-0 opacity-40" />
 
         <div className="relative flex flex-1 items-center px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
-          <div className="mx-auto w-full max-w-[440px]">{children}</div>
+          <div className="mx-auto w-full max-w-110">{children}</div>
         </div>
 
         <footer className="relative flex flex-wrap items-center justify-between gap-3 border-t border-[#122019]/12 px-5 py-5 text-[9px] tracking-[0.09em] text-[#78837d] uppercase sm:px-8 lg:px-12">
@@ -89,11 +89,11 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
             <span>BD / VAT · VDS · TDS</span>
           </div>
 
-          <div className="max-w-[620px]">
+          <div className="max-w-155">
             <p className="mb-5 flex items-center gap-2 text-[10px] font-semibold tracking-[0.17em] text-[#58d7a7] uppercase">
               <BadgeCheck className="size-4" /> Built for accountable teams
             </p>
-            <h2 className="max-w-[590px] text-[clamp(3.2rem,5vw,5.8rem)] leading-[0.91] font-semibold tracking-[-0.065em] text-[#f3f0e7]">
+            <h2 className="max-w-147.5 text-[clamp(3.2rem,5vw,5.8rem)] leading-[0.91] font-semibold tracking-[-0.065em] text-[#f3f0e7]">
               Every obligation,
               <span className="block text-[#58d7a7]">accounted for.</span>
             </h2>
@@ -102,7 +102,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
               audit-ready tax documents.
             </p>
 
-            <div className="mt-10 grid max-w-[640px] grid-cols-3 border-y border-white/16">
+            <div className="mt-10 grid max-w-160 grid-cols-3 border-y border-white/16">
               {[
                 [ShieldCheck, "Role-based", "Access control"],
                 [FileCheck2, "Traceable", "Document history"],

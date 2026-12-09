@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { fetchPublicTaxDocumentById } from "@/services/tax-document.service";
 import type { ITdsCertificateDetails } from "@/modules/tax-document/tax-document.interface";
 import AutomaticCertificate from "./automatic-certificate";
+import Image from "next/image";
 
 const bn = (value: string | number) =>
   String(value).replace(/\d/g, (digit) => "০১২৩৪৫৬৭৮৯"[Number(digit)]);
@@ -473,9 +474,9 @@ function Certificate() {
             <div className="tds-signature">
               <div className="tds-signature-images">
                 {officer?.signatureUrl && (
-                  <img src={officer?.signatureUrl} alt="স্বাক্ষর" />
+                  <Image src={officer?.signatureUrl} alt="স্বাক্ষর" width={100} height={50} />
                 )}
-                {officer?.sealUrl && <img src={officer?.sealUrl} alt="সিল" />}
+                {officer?.sealUrl && <Image src={officer?.sealUrl} alt="সিল" width={100} height={50} />}
               </div>
               <p>স্বাক্ষর এবং সিল</p>
               <p>তারিখ: {date(doc.issueDate)}</p>
