@@ -452,6 +452,15 @@ const VdsTdsTable = ({
               >
                 <FileText className="mr-2 size-4" /> TDS certificate
               </DropdownMenuItem>
+              <DropdownMenuItem asChild className="cursor-pointer">
+                <a
+                  href="/api/vds-tds/tds-return"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <FileText className="mr-2 size-4" /> TDS Return
+                </a>
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => excelMutation.mutate()}

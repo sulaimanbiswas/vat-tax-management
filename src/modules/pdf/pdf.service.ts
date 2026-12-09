@@ -55,7 +55,9 @@ const findChromeExecutable = async () => {
   );
 };
 
-export const generateSelectablePdf = async (url: string) => {
+export const generateSelectablePdf = async (
+  source: string | { html: string },
+) => {
   const executablePath = await findChromeExecutable();
   const browser = await puppeteer.launch({
     executablePath,
@@ -73,7 +75,11 @@ export const generateSelectablePdf = async (url: string) => {
   try {
     const page = await browser.newPage();
     await page.setViewport({ width: 794, height: 1123, deviceScaleFactor: 1 });
-    await page.goto(url, { waitUntil: "networkidle0", timeout: 45_000 });
+    if (typeof source === "string") {
+      await page.goto(source, { waitUntil: "networkidle0", timeout: 45_000 });
+    } else {
+      await page.setContent(source.html, { waitUntil: "load" });
+    }
     await page.waitForSelector("#mushak-document", {
       visible: true,
       timeout: 15_000,
