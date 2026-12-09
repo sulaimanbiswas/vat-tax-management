@@ -140,7 +140,7 @@ const VdsTdsCreateForm = () => {
     });
     form.setValue("vatRate", String(vatCode.vatRate) as any, {
       shouldValidate: true,
-    }); // String হিসেবে সেট করা হলো
+    });
     form.setValue("taxRate", String(vatCode.sdRate ?? 0), {
       shouldValidate: true,
     });

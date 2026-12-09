@@ -42,7 +42,7 @@ const AppHeader = () => {
           <div className="bg-border hidden h-5 w-px sm:block" />
           <div className="hidden items-center gap-2 sm:flex">
             <Circle className="fill-primary text-primary size-2" />
-            <span className="text-muted-foreground text-[10px] font-semibold tracking-[0.1em] uppercase">
+            <span className="text-muted-foreground text-[10px] font-semibold tracking-widest uppercase">
               Workspace operational
             </span>
           </div>
