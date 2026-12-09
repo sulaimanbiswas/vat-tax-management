@@ -6,8 +6,8 @@ import { SiteSettingsPayload } from "./site-settings.validation";
 
 export const getDefaultSiteSettings = (): SiteSettingsPayload => ({
   general: {
-    siteName: ENV.APP_NAME || "VAT Tax Management",
-    shortName: "VAT Tax",
+    siteName: ENV.APP_NAME || "VDS TDS Management",
+    shortName: "VDS TDS",
     tagline: "Bangladesh VAT & Tax Management",
     description: "Professional VAT, VDS and TDS management system.",
     siteUrl: "",
@@ -34,7 +34,7 @@ export const getDefaultSiteSettings = (): SiteSettingsPayload => ({
     currency: "BDT",
   },
   seo: {
-    metaTitle: "VAT Tax Management",
+    metaTitle: "VDS TDS Management",
     metaDescription: "Professional VAT, VDS and TDS management system.",
     metaKeywords: "VAT, VDS, TDS, Mushak, Bangladesh",
     allowSearchIndexing: false,

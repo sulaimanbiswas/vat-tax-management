@@ -73,13 +73,12 @@ const assurances = [
 
 function BrandMark({ inverse = false }: { inverse?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-3" aria-label="VAT Tax">
+    <span className="inline-flex items-center gap-3" aria-label="VDS TDS">
       <span
-        className={`grid size-9 place-items-center border ${
-          inverse
+        className={`grid size-9 place-items-center border ${inverse
             ? "border-white/25 bg-white text-[#0b1512]"
             : "border-[#16231e] bg-[#16231e] text-[#f3f0e7]"
-        }`}
+          }`}
       >
         <ReceiptText className="size-[18px]" strokeWidth={1.8} />
       </span>
@@ -91,9 +90,8 @@ function BrandMark({ inverse = false }: { inverse?: boolean }) {
           </span>
         </span>
         <span
-          className={`mt-1 text-[8px] font-medium tracking-[0.22em] uppercase ${
-            inverse ? "text-white/45" : "text-[#6d756f]"
-          }`}
+          className={`mt-1 text-[8px] font-medium tracking-[0.22em] uppercase ${inverse ? "text-white/45" : "text-[#6d756f]"
+            }`}
         >
           Compliance OS
         </span>
@@ -274,9 +272,8 @@ export default function Home() {
                     ].map(([item, active]) => (
                       <div
                         key={String(item)}
-                        className={`flex h-9 items-center justify-between px-3 text-[11px] ${
-                          active ? "bg-white/10 text-white" : "text-white/48"
-                        }`}
+                        className={`flex h-9 items-center justify-between px-3 text-[11px] ${active ? "bg-white/10 text-white" : "text-white/48"
+                          }`}
                       >
                         {item}
                         {active && <span className="size-1.5 bg-[#48d9a1]" />}
@@ -415,9 +412,8 @@ export default function Home() {
             return (
               <div
                 key={String(label)}
-                className={`flex min-h-20 items-center gap-3 px-5 text-[11px] font-semibold tracking-[0.02em] sm:px-8 lg:px-10 ${
-                  index % 2 ? "border-l" : ""
-                } ${index > 1 ? "border-t lg:border-t-0" : ""} border-[#122019]/12 lg:border-l lg:first:border-l-0`}
+                className={`flex min-h-20 items-center gap-3 px-5 text-[11px] font-semibold tracking-[0.02em] sm:px-8 lg:px-10 ${index % 2 ? "border-l" : ""
+                  } ${index > 1 ? "border-t lg:border-t-0" : ""} border-[#122019]/12 lg:border-l lg:first:border-l-0`}
               >
                 <AssuranceIcon
                   className="size-4 text-[#168d62]"

@@ -9,8 +9,8 @@ import { fetchPublicSiteSettings } from "@/services/site-settings.service";
 
 const fallbackSettings: SiteSettingsPayload = {
   general: {
-    siteName: "VAT Tax Management",
-    shortName: "VAT Tax",
+    siteName: "VDS TDS Management",
+    shortName: "VDS TDS",
     tagline: "Bangladesh VAT & Tax Management",
     description: "Professional VAT, VDS and TDS management system.",
     siteUrl: "",
@@ -37,7 +37,7 @@ const fallbackSettings: SiteSettingsPayload = {
     currency: "BDT",
   },
   seo: {
-    metaTitle: "VAT Tax Management",
+    metaTitle: "VDS TDS Management",
     metaDescription: "Professional VAT, VDS and TDS management system.",
     metaKeywords: "VAT, VDS, TDS, Mushak, Bangladesh",
     allowSearchIndexing: false,

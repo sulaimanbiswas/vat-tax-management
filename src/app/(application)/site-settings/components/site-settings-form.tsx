@@ -52,8 +52,8 @@ import { uploadAsset } from "@/services/upload.service";
 
 const defaults: SiteSettingsPayload = {
   general: {
-    siteName: "VAT Tax Management",
-    shortName: "VAT Tax",
+    siteName: "VDS TDS Management",
+    shortName: "VDS TDS",
     tagline: "Bangladesh VAT & Tax Management",
     description: "",
     siteUrl: "",
@@ -80,7 +80,7 @@ const defaults: SiteSettingsPayload = {
     currency: "BDT",
   },
   seo: {
-    metaTitle: "VAT Tax Management",
+    metaTitle: "VDS TDS Management",
     metaDescription: "",
     metaKeywords: "",
     allowSearchIndexing: false,
