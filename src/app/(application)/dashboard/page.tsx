@@ -60,8 +60,8 @@ const DashboardLoading = () => (
       ))}
     </div>
     <div className="grid gap-4 xl:grid-cols-[1.55fr_0.85fr]">
-      <Skeleton className="h-[380px] rounded-none" />
-      <Skeleton className="h-[380px] rounded-none" />
+      <Skeleton className="h-95 rounded-none" />
+      <Skeleton className="h-95 rounded-none" />
     </div>
   </div>
 );
@@ -80,7 +80,7 @@ const Dashboard = () => {
 
   if (isError || !data) {
     return (
-      <section className="border-border/80 bg-card mx-auto grid min-h-[420px] w-full max-w-[1600px] place-items-center border p-8 text-center">
+      <section className="border-border/80 bg-card mx-auto grid min-h-105 w-full max-w-[1600px] place-items-center border p-8 text-center">
         <div className="max-w-md">
           <span className="bg-destructive/10 text-destructive mx-auto grid size-12 place-items-center">
             <CircleAlert className="size-5" />
@@ -148,7 +148,7 @@ const Dashboard = () => {
               Live compliance command center
               {isFetching && <RefreshCcw className="size-3 animate-spin" />}
             </div>
-            <h1 className="text-3xl font-semibold tracking-[-0.05em] sm:text-4xl">
+            <h1 className="text-3xl font-semibold tracking-tighter sm:text-4xl">
               {headline}
             </h1>
             <p className="text-muted-foreground mt-3 max-w-2xl text-sm leading-6">
@@ -206,7 +206,7 @@ const Dashboard = () => {
           <div className="border-border/80 flex flex-col justify-between gap-4 border-b px-5 py-5 sm:flex-row sm:items-center sm:px-6">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-semibold tracking-[-0.025em]">
+                <h2 className="text-base font-semibold tracking-tight">
                   Review queue
                 </h2>
                 <span className="bg-amber-500/10 px-2 py-0.5 text-[9px] font-semibold text-amber-700 dark:text-amber-400">
@@ -241,7 +241,7 @@ const Dashboard = () => {
               </TableHeader>
               <TableBody>
                 {data.reviewQueue.map((row) => (
-                  <TableRow key={row.id} className="h-[66px]">
+                  <TableRow key={row.id} className="h-16.5">
                     <TableCell className="pl-5 sm:pl-6">
                       <div className="text-xs font-semibold">
                         {row.supplierName}
@@ -413,7 +413,7 @@ const Dashboard = () => {
                 <Link
                   key={String(label)}
                   href={String(href)}
-                  className={`group hover:bg-primary/[0.06] flex min-h-24 flex-col justify-between p-4 transition-colors ${index % 2 ? "border-l" : ""} ${index > 1 ? "border-t" : ""} border-border/80`}
+                  className={`group hover:bg-primary/6 flex min-h-24 flex-col justify-between p-4 transition-colors ${index % 2 ? "border-l" : ""} ${index > 1 ? "border-t" : ""} border-border/80`}
                 >
                   <ActionIcon className="text-primary size-4" />
                   <span className="flex items-center justify-between gap-2 text-[11px] font-semibold">

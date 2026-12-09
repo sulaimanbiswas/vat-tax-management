@@ -397,8 +397,7 @@ function Certificate() {
           </tbody>
         </table>
         <p className="tds-section">
-          ০৬. সংগৃহীত কর সরকারি কোষাগারে পরিশোধ (প্রয়োজন অনুযায়ী ছক সংযুক্ত
-          করুন)
+          ০৬. সংগৃহীত কর সরকারি কোষাগারে পরিশোধ (প্রয়োজন অনুযায়ী ছক সংযুক্ত করুন)
         </p>
         <table aria-label="সরকারি কোষাগারে পরিশোধ">
           <colgroup>
@@ -452,14 +451,11 @@ function Certificate() {
           </tbody>
         </table>
         <p className="tds-footnote">
-          * যদি জাতীয় রাজস্ব বোর্ডের সুনির্দিষ্ট নির্দেশনা অনুযায়ী অন্য কোনো
-          মাধ্যমে অর্থ পরিশোধ করা হয় তাহলে সংশ্লিষ্ট মাধ্যমের তথ্যাদি প্রদান
-          করিতে হইবে।
+          * যদি জাতীয় রাজস্ব বোর্ডের সুনির্দিষ্ট নির্দেশনা অনুযায়ী অন্য কোনো মাধ্যমে অর্থ
+          পরিশোধ করা হয় তাহলে সংশ্লিষ্ট মাধ্যমের তথ্যাদি প্রদান করিতে হইবে।
         </p>
         <section className="tds-certification">
-          <p>
-            উপরে প্রদত্ত তথ্যাদি সঠিক এবং সম্পূর্ণ, এই মর্মে প্রত্যায়িত করিলাম।
-          </p>
+          <p>উপরে প্রদত্ত তথ্যাদি সঠিক এবং সম্পূর্ণ, এই মর্মে প্রত্যায়িত করিলাম।</p>
           <div className="tds-signature-grid">
             <div>
               <p>সনদপত্র ইস্যুকারী ব্যক্তির নাম: {officer?.name}</p>
@@ -474,9 +470,21 @@ function Certificate() {
             <div className="tds-signature">
               <div className="tds-signature-images">
                 {officer?.signatureUrl && (
-                  <Image src={officer?.signatureUrl} alt="স্বাক্ষর" width={100} height={50} />
+                  <Image
+                    src={officer?.signatureUrl}
+                    alt="স্বাক্ষর"
+                    width={100}
+                    height={50}
+                  />
                 )}
-                {officer?.sealUrl && <Image src={officer?.sealUrl} alt="সিল" width={100} height={50} />}
+                {officer?.sealUrl && (
+                  <Image
+                    src={officer?.sealUrl}
+                    alt="সিল"
+                    width={100}
+                    height={50}
+                  />
+                )}
               </div>
               <p>স্বাক্ষর এবং সিল</p>
               <p>তারিখ: {date(doc.issueDate)}</p>
