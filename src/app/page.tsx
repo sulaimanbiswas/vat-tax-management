@@ -76,11 +76,11 @@ function BrandMark({ inverse = false }: { inverse?: boolean }) {
     <span className="inline-flex items-center gap-3" aria-label="VDS TDS">
       <span
         className={`grid size-9 place-items-center border ${inverse
-            ? "border-white/25 bg-white text-[#0b1512]"
-            : "border-[#16231e] bg-[#16231e] text-[#f3f0e7]"
+          ? "border-white/25 bg-white text-[#0b1512]"
+          : "border-[#16231e] bg-[#16231e] text-[#f3f0e7]"
           }`}
       >
-        <ReceiptText className="size-[18px]" strokeWidth={1.8} />
+        <ReceiptText className="size-4.5" strokeWidth={1.8} />
       </span>
       <span className="flex flex-col leading-none">
         <span className="text-[15px] font-semibold tracking-[-0.02em]">
@@ -104,7 +104,7 @@ export default function Home() {
   return (
     <main className="landing-shell min-h-screen overflow-hidden bg-[#f3f0e7] text-[#122019]">
       <header className="relative z-50 border-b border-[#122019]/12">
-        <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto flex h-19 max-w-360 items-center justify-between px-5 sm:px-8 lg:px-12">
           <Link
             href="/"
             className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#178c63]"
@@ -186,20 +186,20 @@ export default function Home() {
           className="landing-grid absolute inset-0 opacity-55"
           aria-hidden="true"
         />
-        <div className="mx-auto grid max-w-[1440px] lg:grid-cols-[0.86fr_1.14fr]">
-          <div className="relative flex min-h-[680px] flex-col justify-between border-[#122019]/12 px-5 pt-16 pb-10 sm:px-8 sm:pt-20 lg:border-r lg:px-12 lg:pt-24 lg:pb-12">
+        <div className="mx-auto grid max-w-360 lg:grid-cols-[0.86fr_1.14fr]">
+          <div className="relative flex min-h-170 flex-col justify-between border-[#122019]/12 px-5 pt-16 pb-10 sm:px-8 sm:pt-20 lg:border-r lg:px-12 lg:pt-24 lg:pb-12">
             <div>
               <div className="mb-8 flex items-center gap-3 text-[10px] font-semibold tracking-[0.2em] text-[#486056] uppercase">
                 <span className="size-1.5 bg-[#1dc68a]" />
                 Bangladesh compliance operations
               </div>
-              <h1 className="max-w-[680px] text-[clamp(3.25rem,7.2vw,7.4rem)] leading-[0.86] font-semibold tracking-[-0.075em] text-[#102018]">
+              <h1 className="max-w-170 text-[clamp(3.25rem,7.2vw,7.4rem)] leading-[0.86] font-semibold tracking-[-0.075em] text-[#102018]">
                 Compliance,
                 <span className="landing-outline-word block">
                   under control.
                 </span>
               </h1>
-              <p className="mt-8 max-w-[560px] text-[17px] leading-7 text-[#4b5b53] sm:text-[19px] sm:leading-8">
+              <p className="mt-8 max-w-140 text-[17px] leading-7 text-[#4b5b53] sm:text-[19px] sm:leading-8">
                 A focused operating system for VAT, VDS and TDS—connecting
                 suppliers, calculations, documents and approvals in one
                 accountable workflow.
@@ -222,7 +222,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="mt-16 grid grid-cols-3 gap-4 border-t border-[#122019]/15 pt-6 lg:max-w-[580px]">
+            <div className="mt-16 grid grid-cols-3 gap-4 border-t border-[#122019]/15 pt-6 lg:max-w-145">
               {[
                 ["BDT", "Native currency"],
                 ["UTC +6", "Dhaka time"],
@@ -240,7 +240,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="relative min-h-[620px] bg-[#d9dfd6] p-4 sm:p-8 lg:min-h-[680px] lg:p-12">
+          <div className="relative min-h-155 bg-[#d9dfd6] p-4 sm:p-8 lg:min-h-170 lg:p-12">
             <div className="absolute top-6 right-6 hidden items-center gap-2 text-[9px] font-semibold tracking-[0.18em] text-[#516158] uppercase sm:flex">
               <CircleDot className="size-3 text-[#168d62]" />
               Live operational view
@@ -259,7 +259,7 @@ export default function Home() {
                 <div className="size-7 border border-[#14251d]/12 bg-white/50" />
               </div>
 
-              <div className="grid min-h-[480px] sm:grid-cols-[168px_1fr]">
+              <div className="grid min-h-120 sm:grid-cols-[168px_1fr]">
                 <aside className="hidden border-r border-[#14251d]/12 bg-[#13231c] p-4 text-white sm:block">
                   <BrandMark inverse />
                   <div className="mt-10 space-y-1">
@@ -407,7 +407,7 @@ export default function Home() {
         className="border-y border-[#122019]/12 bg-[#e9e7df]"
         aria-label="Platform assurances"
       >
-        <div className="mx-auto grid max-w-[1440px] grid-cols-2 lg:grid-cols-4">
+        <div className="mx-auto grid max-w-360 grid-cols-2 lg:grid-cols-4">
           {assurances.map(({ icon: AssuranceIcon, label }, index) => {
             return (
               <div
@@ -427,7 +427,7 @@ export default function Home() {
       </section>
 
       <section id="platform" className="bg-[#f3f0e7] py-24 sm:py-32">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto max-w-360 px-5 sm:px-8 lg:px-12">
           <div className="grid gap-12 lg:grid-cols-[0.72fr_1.28fr] lg:gap-20">
             <div className="lg:sticky lg:top-12 lg:self-start">
               <div className="landing-eyebrow">The operating layer</div>
@@ -471,7 +471,7 @@ export default function Home() {
         id="control"
         className="bg-[#102019] py-24 text-[#f3f0e7] sm:py-32"
       >
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto max-w-360 px-5 sm:px-8 lg:px-12">
           <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
             <div>
               <div className="flex items-center gap-3 text-[10px] font-semibold tracking-[0.2em] text-[#58d7a7] uppercase">
@@ -502,7 +502,7 @@ export default function Home() {
                   className="size-6 text-[#58d7a7]"
                   strokeWidth={1.5}
                 />
-                <h3 className="mt-12 text-lg font-semibold tracking-[-0.025em]">
+                <h3 className="mt-12 text-lg font-semibold tracking-tight">
                   {control.title}
                 </h3>
                 <p className="mt-4 max-w-sm text-sm leading-6 text-white/48">
@@ -519,7 +519,7 @@ export default function Home() {
           className="landing-grid absolute inset-0 opacity-40"
           aria-hidden="true"
         />
-        <div className="relative mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="relative mx-auto max-w-360 px-5 sm:px-8 lg:px-12">
           <div className="grid gap-12 lg:grid-cols-[0.55fr_1.45fr]">
             <div className="landing-eyebrow">Why VATTax</div>
             <div>
@@ -546,7 +546,7 @@ export default function Home() {
       </section>
 
       <footer className="bg-[#0b1512] text-white">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto max-w-360 px-5 sm:px-8 lg:px-12">
           <div className="grid gap-12 border-b border-white/12 py-14 md:grid-cols-[1fr_auto] md:items-end">
             <div>
               <BrandMark inverse />
