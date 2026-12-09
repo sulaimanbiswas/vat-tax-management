@@ -430,8 +430,8 @@ export default function AutomaticCertificate({
             </table>
             <section className="auto-tds-payment">
               <p className="auto-tds-section">
-                ০৬. সংগৃহীত কর সরকারি কোষাগারে পরিশোধ (প্রয়োজন অনুযায়ী ছক
-                সংযুক্ত করুন)
+                ০৬. সংগৃহীত কর সরকারি কোষাগারে পরিশোধ (প্রয়োজন অনুযায়ী ছক সংযুক্ত
+                করুন)
               </p>
               <table aria-label="সরকারি কোষাগারে পরিশোধ">
                 <colgroup>
@@ -539,23 +539,18 @@ export default function AutomaticCertificate({
                 </tbody>
               </table>
               <p className="auto-tds-note">
-                * যদি জাতীয় রাজস্ব বোর্ডের সুনির্দিষ্ট নির্দেশনা অনুযায়ী অন্য
-                কোনো মাধ্যমে অর্থ পরিশোধ করা হয় তাহলে সংশ্লিষ্ট মাধ্যমের তথ্যাদি
-                প্রদান করিতে হইবে।
+                * যদি জাতীয় রাজস্ব বোর্ডের সুনির্দিষ্ট নির্দেশনা অনুযায়ী অন্য কোনো
+                মাধ্যমে অর্থ পরিশোধ করা হয় তাহলে সংশ্লিষ্ট মাধ্যমের তথ্যাদি প্রদান
+                করিতে হইবে।
               </p>
             </section>
             <section className="auto-tds-certification">
-              <p>
-                উপরে প্রদত্ত তথ্যাদি সঠিক এবং সম্পূর্ণ, এই মর্মে প্রত্যায়িত
-                করিলাম।
-              </p>
+              <p>উপরে প্রদত্ত তথ্যাদি সঠিক এবং সম্পূর্ণ, এই মর্মে প্রত্যায়িত করিলাম।</p>
               <div className="auto-tds-signature-grid">
                 <div>
                   <p>সনদপত্র ইস্যুকারী ব্যক্তির নাম: {officer?.name}</p>
                   <p>পদবী: {officer?.designation}</p>
-                  <p>
-                    উইথহোল্ডার আইডেন্টিফিকেশন নম্বর: {officer?.withholdingId}
-                  </p>
+                  <p>উইথহোল্ডার আইডেন্টিফিকেশন নম্বর: {officer?.withholdingId}</p>
                   <p>
                     ফোন ও ই-মেইল:{" "}
                     {[officer?.phone, officer?.email]

@@ -374,9 +374,7 @@ function Mushak66Document() {
 
         <section className="m66-identity">
           <div className="m66-data-line">
-            <span className="m66-data-label">
-              উৎসে কর কর্তনকারী সত্তার নাম:
-            </span>
+            <span className="m66-data-label">উৎসে কর কর্তনকারী সত্তার নাম:</span>
             <span className="m66-dots">
               {company.nameBangla || company.legalName}
             </span>
@@ -429,12 +427,12 @@ function Mushak66Document() {
         </section>
 
         <p className="m66-declaration">
-          এই মর্মে প্রত্যয়ন করা যাইতেছে যে, আইনের ধারা ৪৯ অনুযায়ী উৎসে কর
-          কর্তনযোগ্য সরবরাহ হইতে প্রযোজ্য মূল্য সংযোজন কর বাবদ উৎসে কর কর্তন করা
-          হইল। কর্তনকৃত মূল্য সংযোজন করের অর্থ
-          <sup className="m66-note-marker">১</sup>[বুক ট্রান্সফার/ট্রেজারি
-          চালানের] মাধ্যমে সরকারি কোষাগারে জমা প্রদান করা হইয়াছে। কপি এতদসঙ্গে
-          সংযুক্ত করা হইল (প্রযোজ্য ক্ষেত্রে)।
+          এই মর্মে প্রত্যয়ন করা যাইতেছে যে, আইনের ধারা ৪৯ অনুযায়ী উৎসে কর কর্তনযোগ্য
+          সরবরাহ হইতে প্রযোজ্য মূল্য সংযোজন কর বাবদ উৎসে কর কর্তন করা হইল। কর্তনকৃত মূল্য
+          সংযোজন করের অর্থ
+          <sup className="m66-note-marker">১</sup>[বুক ট্রান্সফার/ট্রেজারি চালানের]
+          মাধ্যমে সরকারি কোষাগারে জমা প্রদান করা হইয়াছে। কপি এতদসঙ্গে সংযুক্ত করা হইল
+          (প্রযোজ্য ক্ষেত্রে)।
         </p>
 
         <table className="m66-table">
@@ -595,8 +593,8 @@ function Mushak66Document() {
             ০১/০৬/২০২২
           </p>
           <p>
-            <sup className="m66-note-marker">৩</sup> মূসক ও সম্পূরক শুল্ক (যদি
-            থাকে) সহ মূল্য।
+            <sup className="m66-note-marker">৩</sup> মূসক ও সম্পূরক শুল্ক (যদি থাকে)
+            সহ মূল্য।
           </p>
         </footer>
       </article>
