@@ -44,6 +44,7 @@ import { useState } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
+import SupplierPsrFields from "./supplier-psr-fields";
 
 const STEPS = [
   { id: 1, title: "Basic Info", description: "Company details" },
@@ -90,6 +91,8 @@ const SuppliersCreateForm = () => {
       binNumber: "",
       tinNumber: "",
       tradeLicenseNo: "",
+      psrSubmitted: false,
+      psrFinancialYear: "",
       paymentTerms: "",
       currency: "BDT",
       creditLimit: 0,
@@ -170,6 +173,7 @@ const SuppliersCreateForm = () => {
         "binNumber",
         "tinNumber",
         "tradeLicenseNo",
+        "psrFinancialYear",
         "paymentTerms",
         "currency",
         "creditLimit",
@@ -759,6 +763,8 @@ const SuppliersCreateForm = () => {
                 </Field>
               )}
             />
+
+            <SupplierPsrFields form={form} />
 
             <Separator className="col-span-full my-2" />
 

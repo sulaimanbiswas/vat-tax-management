@@ -44,6 +44,7 @@ import React, { useState } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
+import SupplierPsrFields from "./supplier-psr-fields";
 
 const STEPS = [
   { id: 1, title: "Basic Info", description: "Company details" },
@@ -99,6 +100,8 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
     binNumber: "",
     tinNumber: "",
     tradeLicenseNo: "",
+    psrSubmitted: false,
+    psrFinancialYear: "",
     paymentTerms: "",
     currency: "BDT",
     creditLimit: 0,
@@ -125,6 +128,9 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
           ...defaultFormValues,
           ...supplierData,
           status: supplierData.status || "active",
+          psrFinancialYear: supplierData.psrSubmitted
+            ? (supplierData.psrFinancialYear ?? "")
+            : "",
           bankDetails: {
             ...defaultFormValues.bankDetails,
             ...(supplierData.bankDetails || {}),
@@ -164,9 +170,15 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
     },
   });
 
+  const { dirtyFields } = form.formState;
+
   const onSubmit = async (data: z.infer<typeof createSupplierZodSchema>) => {
+    const { psrSubmitted, psrFinancialYear, ...supplierFields } = data;
     const payload = {
-      ...data,
+      ...supplierFields,
+      ...(dirtyFields.psrSubmitted || dirtyFields.psrFinancialYear
+        ? { psrSubmitted, psrFinancialYear }
+        : {}),
       primaryEmail: data.primaryEmail === "" ? undefined : data.primaryEmail,
       website: data.website === "" ? undefined : data.website,
       bankDetails:
@@ -202,6 +214,7 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
         "binNumber",
         "tinNumber",
         "tradeLicenseNo",
+        "psrFinancialYear",
         "paymentTerms",
         "currency",
         "creditLimit",
@@ -817,6 +830,8 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
                 </Field>
               )}
             />
+
+            <SupplierPsrFields form={form} />
 
             <Separator className="col-span-full my-2" />
 

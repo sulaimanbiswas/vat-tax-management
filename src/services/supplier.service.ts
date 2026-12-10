@@ -3,6 +3,7 @@ import { IApiResponse } from "@/interface/response";
 import {
   ICreateSupplierPayload,
   IEditSupplierPayload,
+  IPsrResetResult,
   ISupplier,
 } from "@/modules/supplier/supplier.interface";
 
@@ -64,6 +65,13 @@ export const updateSupplier = async (
   } catch (error) {
     throw error;
   }
+};
+
+export const resetOutdatedSupplierPsr = async () => {
+  const response = await api.post<IApiResponse<IPsrResetResult>>(
+    "/supplier/reset-outdated-psr",
+  );
+  return response.data;
 };
 
 export const softDeleteSupplier = async (id: string) => {

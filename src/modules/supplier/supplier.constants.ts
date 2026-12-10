@@ -29,6 +29,8 @@ export const supplierDefaultSelectFields = [
   "tinNumber",
   "tradeLicenseNo",
   "nidNumber",
+  "psrSubmitted",
+  "psrFinancialYear",
   "supplierType",
   "supplierCategory",
   "supplyType",

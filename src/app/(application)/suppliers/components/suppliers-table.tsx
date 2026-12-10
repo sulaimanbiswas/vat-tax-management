@@ -85,6 +85,11 @@ const SuppliersTable = () => {
   const router = useRouter();
 
   const { hasPermission } = usePermission();
+  const canManageSuppliers = hasPermission([
+    PERMISSIONS.UPDATE_SUPPLIER,
+    PERMISSIONS.SOFT_DELETE_SUPPLIER,
+  ]);
+  const columnCount = canManageSuppliers ? 6 : 5;
   const queryClient = useQueryClient();
 
   const [dialogConfig, setDialogConfig] = useState<{
@@ -221,9 +226,14 @@ const SuppliersTable = () => {
         <TableCell className="text-center">
           <Skeleton className="mx-auto h-6 w-16 rounded-full" />
         </TableCell>
-        <TableCell className="text-right">
-          <Skeleton className="ml-auto h-8 w-8 rounded-md" />
+        <TableCell className="text-center">
+          <Skeleton className="mx-auto h-6 w-16 rounded-full" />
         </TableCell>
+        {canManageSuppliers && (
+          <TableCell className="text-right">
+            <Skeleton className="ml-auto h-8 w-8 rounded-md" />
+          </TableCell>
+        )}
       </TableRow>
     ));
   };
@@ -284,10 +294,10 @@ const SuppliersTable = () => {
                   <TableHead className="text-center font-semibold">
                     Status
                   </TableHead>
-                  {hasPermission([
-                    PERMISSIONS.UPDATE_SUPPLIER,
-                    PERMISSIONS.SOFT_DELETE_SUPPLIER,
-                  ]) && (
+                  <TableHead className="text-center font-semibold">
+                    PSR Submit
+                  </TableHead>
+                  {canManageSuppliers && (
                     <TableHead className="text-right font-semibold">
                       Action
                     </TableHead>
@@ -299,7 +309,7 @@ const SuppliersTable = () => {
                   renderSkeletons()
                 ) : isError ? (
                   <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={5}>
+                    <TableCell colSpan={columnCount}>
                       <Empty>
                         <EmptyHeader>
                           <EmptyMedia
@@ -369,11 +379,22 @@ const SuppliersTable = () => {
                           {supplier.status}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right">
-                        {hasPermission([
-                          PERMISSIONS.UPDATE_SUPPLIER,
-                          PERMISSIONS.SOFT_DELETE_SUPPLIER,
-                        ]) && (
+                      <TableCell className="text-center whitespace-nowrap">
+                        <Badge
+                          variant={
+                            supplier.psrSubmitted ? "default" : "secondary"
+                          }
+                        >
+                          {supplier.psrSubmitted ? "Yes" : "No"}
+                        </Badge>
+                        {supplier.psrSubmitted && supplier.psrFinancialYear && (
+                          <div className="text-muted-foreground mt-1 text-xs tabular-nums">
+                            {supplier.psrFinancialYear}
+                          </div>
+                        )}
+                      </TableCell>
+                      {canManageSuppliers && (
+                        <TableCell className="text-right">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button size="icon-sm" variant="outline">
@@ -450,13 +471,13 @@ const SuppliersTable = () => {
                               )}
                             </DropdownMenuContent>
                           </DropdownMenu>
-                        )}
-                      </TableCell>
+                        </TableCell>
+                      )}
                     </TableRow>
                   ))
                 ) : (
                   <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={5} className="h-96">
+                    <TableCell colSpan={columnCount} className="h-96">
                       <Empty>
                         <EmptyHeader>
                           <EmptyMedia variant="icon">
