@@ -2,6 +2,7 @@ import { IGenericResponse, IPaginationOptions } from "@/interface/response";
 import {
   ICreateSupplierPayload,
   IEditSupplierPayload,
+  IPsrResetResult,
   ISupplier,
   ISupplierFilters,
 } from "./supplier.interface";
@@ -14,6 +15,7 @@ import {
   supplierSearchableFields,
 } from "./supplier.constants";
 import { SortOrder } from "mongoose";
+import { getCurrentPsrFinancialYear } from "./supplier-psr";
 
 const createSupplier = async (
   payload: ICreateSupplierPayload,
@@ -172,6 +174,22 @@ const updateSupplierById = async (
   return {
     data: result,
   };
+};
+
+const resetOutdatedPsr = async (
+  currentUserId: string,
+): Promise<IPsrResetResult> => {
+  const financialYear = getCurrentPsrFinancialYear();
+  const { modifiedCount } = await Supplier.updateMany(
+    {
+      isDeleted: { $ne: true },
+      psrSubmitted: true,
+      psrFinancialYear: { $ne: financialYear },
+    },
+    { $set: { psrSubmitted: false, updatedBy: currentUserId } },
+  );
+
+  return { financialYear, updatedCount: modifiedCount };
 };
 
 const softDelete = async (
@@ -357,6 +375,7 @@ const supplierServices = {
   getTrashedSuppliers,
   getSupplierById,
   updateSupplierById,
+  resetOutdatedPsr,
   softDelete,
   restoreSupplier,
   deleteSupplier,

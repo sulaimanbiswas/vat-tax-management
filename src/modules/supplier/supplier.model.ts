@@ -1,5 +1,6 @@
 import { model, Model, models, Query, Schema } from "mongoose";
 import { ISupplier, SupplierModel } from "./supplier.interface";
+import { isPsrFinancialYear } from "./supplier-psr";
 
 const AddressSchema = new Schema(
   {
@@ -63,6 +64,8 @@ const SupplierSchema: Schema<ISupplier> = new Schema(
     binNumber: { type: String },
     tinNumber: { type: String },
     tradeLicenseNo: { type: String },
+    psrSubmitted: { type: Boolean, default: false },
+    psrFinancialYear: { type: String, validate: isPsrFinancialYear },
     nidNumber: { type: String },
     contractStartDate: { type: Date },
 

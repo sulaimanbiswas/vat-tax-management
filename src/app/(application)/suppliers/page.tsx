@@ -6,6 +6,7 @@ import { PERMISSIONS } from "@/constants/permission";
 import { Home, Plus, Truck } from "lucide-react";
 import Link from "next/link";
 import SuppliersTable from "./components/suppliers-table";
+import ResetOutdatedPsrButton from "./components/reset-outdated-psr-button";
 
 const Page = () => {
   return (
@@ -37,17 +38,20 @@ const Page = () => {
                 Manage suppliers, vendors, and their information here.
               </p>
             </div>
-            <Protect permissions={[PERMISSIONS.CREATE_SUPPLIER]}>
-              <Link href="/suppliers/create">
-                <Button
-                  variant="default"
-                  size="sm"
-                  className="w-full shadow-sm sm:w-auto"
-                >
-                  <Plus className="h-4 w-4" /> Add Supplier
-                </Button>
-              </Link>
-            </Protect>
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+              <ResetOutdatedPsrButton />
+              <Protect permissions={[PERMISSIONS.CREATE_SUPPLIER]}>
+                <Link href="/suppliers/create">
+                  <Button
+                    variant="default"
+                    size="sm"
+                    className="w-full shadow-sm sm:w-auto"
+                  >
+                    <Plus className="h-4 w-4" /> Add Supplier
+                  </Button>
+                </Link>
+              </Protect>
+            </div>
           </div>
         </div>
         <SuppliersTable />

@@ -7,6 +7,7 @@ import {
 } from "./vds-tds.interface";
 import VdsTds from "./vds-tds.model";
 import Challan from "@/modules/challan/challan.model";
+import Supplier from "@/modules/supplier/supplier.model";
 import { ApiError } from "@/errors/api-error";
 import { calculatePagination } from "@/helpers/paginationHelper";
 import {
@@ -17,6 +18,7 @@ import {
 } from "./vds-tds.constants";
 import { SortOrder } from "mongoose";
 import { createDateInTimezone } from "@/helpers/date-time";
+import { getEffectiveTaxRate } from "./vds-tds-calculation";
 
 const calculateVdsTds = (
   payload: ICreateVdsTdsPayload | IEditVdsTdsPayload,
@@ -66,13 +68,25 @@ const calculateVdsTds = (
 const createVdsTds = async (
   payload: ICreateVdsTdsPayload,
 ): Promise<IGenericResponse<IVdsTds>> => {
-  const calculatedAmounts = calculateVdsTds(payload);
+  const supplier = await Supplier.findById(payload.supplierId)
+    .select("psrSubmitted")
+    .lean();
 
-  payload.vdsAmount = calculatedAmounts.vdsAmount;
-  payload.tdsAmount = calculatedAmounts.tdsAmount;
-  payload.netPayableAmount = calculatedAmounts.netPayableAmount;
+  if (!supplier) {
+    throw new ApiError(404, "Supplier not found");
+  }
 
-  const result = await VdsTds.create(payload);
+  const taxRate = getEffectiveTaxRate(
+    payload.taxRate ?? 0,
+    !supplier.psrSubmitted,
+  );
+  const calculatedAmounts = calculateVdsTds({ ...payload, taxRate });
+
+  const result = await VdsTds.create({
+    ...payload,
+    taxRate,
+    ...calculatedAmounts,
+  });
 
   if (!result) {
     throw new ApiError(400, "Failed to create VDS/TDS Assessment");

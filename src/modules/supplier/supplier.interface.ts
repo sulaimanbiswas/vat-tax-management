@@ -26,7 +26,17 @@ export interface IBankDetails {
   swiftCode?: string;
 }
 
-export interface ISupplier extends Document {
+export interface ISupplierPsr {
+  psrSubmitted?: boolean;
+  psrFinancialYear?: string;
+}
+
+export interface IPsrResetResult {
+  financialYear: string;
+  updatedCount: number;
+}
+
+export interface ISupplier extends Document, ISupplierPsr {
   companyName: string;
   displayName?: string;
   website?: string;
@@ -78,7 +88,7 @@ export interface ISupplier extends Document {
 // Model Type
 export type SupplierModel = Model<ISupplier, Record<string, unknown>>;
 
-export interface ICreateSupplierPayload {
+export interface ICreateSupplierPayload extends ISupplierPsr {
   companyName: string;
   displayName?: string;
   website?: string;
@@ -122,7 +132,7 @@ export interface ICreateSupplierPayload {
   CreatedBy?: Types.ObjectId;
 }
 
-export interface IEditSupplierPayload {
+export interface IEditSupplierPayload extends ISupplierPsr {
   companyName?: string;
   displayName?: string;
   website?: string;

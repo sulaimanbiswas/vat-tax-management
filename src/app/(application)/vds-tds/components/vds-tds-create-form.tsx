@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Separator } from "@/components/ui/separator";
+import { getEffectiveTaxRate } from "@/modules/vds-tds/vds-tds-calculation";
 import { vdsTdsCreatePayload } from "@/modules/vds-tds/vds-tds.validation";
 import { createVdsTds } from "@/services/vds-tds.service";
 import { fetchSuppliers } from "@/services/supplier.service";
@@ -44,6 +45,7 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
+import type { ISupplier } from "@/modules/supplier/supplier.interface";
 import { IVdsTds } from "@/modules/vds-tds/vds-tds.interface";
 import { VdsTdsCreatedDialog } from "./vds-tds-created-dialog";
 
@@ -54,6 +56,9 @@ const VdsTdsCreateForm = () => {
   const [supplierSearch, setSupplierSearch] = useState("");
   const [debouncedSupplierSearch, setDebouncedSupplierSearch] = useState("");
   const [isSupplierDropdownOpen, setIsSupplierDropdownOpen] = useState(false);
+  const [selectedSupplier, setSelectedSupplier] = useState<ISupplier | null>(
+    null,
+  );
 
   const [vatSearch, setVatSearch] = useState("");
   const [debouncedVatSearch, setDebouncedVatSearch] = useState("");
@@ -76,7 +81,7 @@ const VdsTdsCreateForm = () => {
   }, [vatSearch]);
 
   const { data: suppliersResponse, isLoading: isSuppliersLoading } = useQuery({
-    queryKey: ["suppliers-search", debouncedSupplierSearch],
+    queryKey: ["suppliers", "vds-tds-search", debouncedSupplierSearch],
     queryFn: () =>
       fetchSuppliers({ searchTerm: debouncedSupplierSearch, limit: 10 }),
   });
@@ -116,8 +121,9 @@ const VdsTdsCreateForm = () => {
     },
   });
 
-  const handleSupplierSelect = (supplier: any) => {
-    form.setValue("supplierId", supplier._id, { shouldValidate: true });
+  const handleSupplierSelect = (supplier: ISupplier) => {
+    setSelectedSupplier(supplier);
+    form.setValue("supplierId", String(supplier._id), { shouldValidate: true });
     form.setValue("supplierName", supplier.companyName, {
       shouldValidate: true,
     });
@@ -150,13 +156,19 @@ const VdsTdsCreateForm = () => {
 
   const invoiceAmount = form.watch("invoiceAmount");
   const vatRate = form.watch("vatRate");
-  const taxRate = form.watch("taxRate");
+  const baseTaxRate = form.watch("taxRate");
   const isIncludedInVat = form.watch("isIncludedInVat");
   const isMfgStd = form.watch("isMfgStd");
+  const applyPsrPenalty =
+    selectedSupplier !== null && !selectedSupplier.psrSubmitted;
+  const effectiveTaxRate = getEffectiveTaxRate(
+    Number(baseTaxRate || 0),
+    applyPsrPenalty,
+  );
 
   useEffect(() => {
     const vRate = Number(vatRate || 0) / 100;
-    const tRate = Number(taxRate || 0) / 100;
+    const tRate = effectiveTaxRate / 100;
     const amount = Number(invoiceAmount || 0);
 
     let vds = 0;
@@ -180,7 +192,14 @@ const VdsTdsCreateForm = () => {
     form.setValue("vdsAmount", vds.toFixed(2) as any);
     form.setValue("tdsAmount", tds.toFixed(2) as any);
     form.setValue("netPayableAmount", payable.toFixed(2) as any);
-  }, [invoiceAmount, vatRate, taxRate, isIncludedInVat, isMfgStd, form]);
+  }, [
+    invoiceAmount,
+    vatRate,
+    effectiveTaxRate,
+    isIncludedInVat,
+    isMfgStd,
+    form,
+  ]);
 
   const { mutate: submitVds, isPending } = useMutation({
     mutationFn: createVdsTds,
@@ -191,6 +210,7 @@ const VdsTdsCreateForm = () => {
       queryClient.invalidateQueries({ queryKey: ["vds-tds"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
       setCreatedAssessment(data.data);
+      setSelectedSupplier(null);
       form.reset();
     },
     onError: (error: any) => {
@@ -270,9 +290,9 @@ const VdsTdsCreateForm = () => {
                       Searching...
                     </div>
                   ) : suppliersList.length > 0 ? (
-                    suppliersList.map((sup: any) => (
+                    suppliersList.map((sup) => (
                       <div
-                        key={sup._id}
+                        key={String(sup._id)}
                         className="hover:bg-muted cursor-pointer border-b p-3 transition-colors last:border-0"
                         onClick={() => handleSupplierSelect(sup)}
                       >
@@ -346,10 +366,7 @@ const VdsTdsCreateForm = () => {
               name="supplierAddress"
               control={form.control}
               render={({ field, fieldState }) => (
-                <Field
-                  data-invalid={fieldState.invalid}
-                  className="col-span-full"
-                >
+                <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="supplierAddress">
                     Supplier Address
                   </FieldLabel>
@@ -364,6 +381,26 @@ const VdsTdsCreateForm = () => {
                 </Field>
               )}
             />
+
+            <Field>
+              <FieldLabel htmlFor="supplierPsr">PSR Submit</FieldLabel>
+              <InputGroup className="bg-muted/20">
+                <InputGroupInput
+                  id="supplierPsr"
+                  placeholder="Select a supplier"
+                  readOnly
+                  value={
+                    selectedSupplier?.psrSubmitted
+                      ? ["Yes", selectedSupplier.psrFinancialYear]
+                          .filter(Boolean)
+                          .join(" · ")
+                      : selectedSupplier
+                        ? "No"
+                        : ""
+                  }
+                />
+              </InputGroup>
+            </Field>
           </FieldGroup>
 
           <FieldGroup className="bg-background grid grid-cols-1 gap-4 rounded-lg border p-5 shadow-sm sm:grid-cols-2">
@@ -693,13 +730,18 @@ const VdsTdsCreateForm = () => {
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="taxRate">
-                    Tax Rate (TDS, Auto-filled){" "}
+                    Base Tax Rate (TDS, Auto-filled){" "}
                     <span className="text-destructive">*</span>
                   </FieldLabel>
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary data-invalid:**:data-[slot=input-group-control]:ring-destructive has-[[data-slot=input-group-control]:focus-visible]:ring-1">
                     <InputGroupInput
+                      id="taxRate"
                       type="number"
+                      step="any"
                       placeholder="0"
+                      aria-describedby={
+                        applyPsrPenalty ? "psrPenalty" : undefined
+                      }
                       {...field}
                       value={field.value ?? ""}
                       onChange={(e) => field.onChange(e.target.value)}
@@ -708,6 +750,14 @@ const VdsTdsCreateForm = () => {
                       <Percent className="size-4" />
                     </InputGroupAddon>
                   </InputGroup>
+                  {applyPsrPenalty && (
+                    <p
+                      id="psrPenalty"
+                      className="text-muted-foreground text-xs"
+                    >
+                      PSR penalty applies at 1.5× the base rate.
+                    </p>
+                  )}
                   {fieldState.error && (
                     <p className="text-destructive mt-1 text-xs">
                       {fieldState.error.message}
@@ -779,7 +829,7 @@ const VdsTdsCreateForm = () => {
 
               <div className="flex items-center justify-between rounded border border-yellow-400/50 bg-yellow-400/20 p-3">
                 <span className="font-semibold text-yellow-800 dark:text-yellow-500">
-                  TDS:
+                  TDS ({effectiveTaxRate}%):
                 </span>
                 <span className="font-bold text-yellow-800 dark:text-yellow-500">
                   ৳ {Number(form.watch("tdsAmount") || 0).toFixed(2)}

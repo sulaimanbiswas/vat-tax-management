@@ -1,4 +1,36 @@
 import z from "zod";
+import type { ISupplierPsr } from "./supplier.interface";
+import { isPsrFinancialYear } from "./supplier-psr";
+
+const psrFields = {
+  psrSubmitted: z.boolean().optional(),
+  psrFinancialYear: z
+    .string()
+    .trim()
+    .transform((value) => value || undefined)
+    .optional(),
+};
+
+const validatePsr = (data: ISupplierPsr, context: z.RefinementCtx) => {
+  const { psrSubmitted, psrFinancialYear } = data;
+  let message: string | undefined;
+
+  if (psrSubmitted && !psrFinancialYear) {
+    message = "Enter the PSR financial year.";
+  } else if (
+    psrSubmitted &&
+    psrFinancialYear &&
+    !isPsrFinancialYear(psrFinancialYear)
+  ) {
+    message = "Enter consecutive years in YYYY-YY format, e.g. 2026-27.";
+  } else if (!psrSubmitted && psrFinancialYear) {
+    message = "Select Yes to enter a PSR financial year.";
+  }
+
+  if (message) {
+    context.addIssue({ code: "custom", path: ["psrFinancialYear"], message });
+  }
+};
 
 const AddressZodSchema = z.object({
   addressLine1: z.string().min(1, "Address Line 1 is required"),
@@ -32,57 +64,60 @@ const DocumentZodSchema = z.object({
   expiryDate: z.coerce.date().optional(),
 });
 
-export const createSupplierZodSchema = z.object({
-  companyName: z.string().min(1, "Company Name is required"),
-  displayName: z.string().optional(),
-  website: z.string().url("Invalid URL format").optional().or(z.literal("")),
+export const createSupplierZodSchema = z
+  .object({
+    companyName: z.string().min(1, "Company Name is required"),
+    displayName: z.string().optional(),
+    website: z.string().url("Invalid URL format").optional().or(z.literal("")),
 
-  primaryPhone: z.string().min(1, "Primary phone number is required"),
-  primaryEmail: z
-    .string()
-    .email("Invalid email format")
-    .optional()
-    .or(z.literal("")),
+    primaryPhone: z.string().min(1, "Primary phone number is required"),
+    primaryEmail: z
+      .string()
+      .email("Invalid email format")
+      .optional()
+      .or(z.literal("")),
 
-  address: z.object({
-    billing: AddressZodSchema,
-    headOffice: AddressZodSchema.optional(),
-  }),
+    address: z.object({
+      billing: AddressZodSchema,
+      headOffice: AddressZodSchema.optional(),
+    }),
 
-  contactPersons: z
-    .array(ContactPersonZodSchema)
-    .min(1, "At least one contact person is required"),
+    contactPersons: z
+      .array(ContactPersonZodSchema)
+      .min(1, "At least one contact person is required"),
 
-  binNumber: z.string().optional(),
-  tinNumber: z.string().optional(),
-  tradeLicenseNo: z.string().optional(),
-  nidNumber: z.string().optional(),
+    binNumber: z.string().optional(),
+    tinNumber: z.string().optional(),
+    tradeLicenseNo: z.string().optional(),
+    ...psrFields,
+    nidNumber: z.string().optional(),
 
-  contractStartDate: z.coerce.date().optional(),
+    contractStartDate: z.coerce.date().optional(),
 
-  supplierType: z.enum(["individual", "company"]),
-  supplierCategory: z.enum(["local", "foreign"]),
-  supplyType: z.enum(["goods", "services", "both"]),
-  industrySector: z.string().optional(),
+    supplierType: z.enum(["individual", "company"]),
+    supplierCategory: z.enum(["local", "foreign"]),
+    supplyType: z.enum(["goods", "services", "both"]),
+    industrySector: z.string().optional(),
 
-  bankDetails: BankDetailsZodSchema.optional(),
-  paymentTerms: z.string().optional(),
-  currency: z.string().optional(),
+    bankDetails: BankDetailsZodSchema.optional(),
+    paymentTerms: z.string().optional(),
+    currency: z.string().optional(),
 
-  creditLimit: z
-    .number()
-    .nonnegative("Credit limit must be a positive number")
-    .optional(),
-  defaultVatRate: z.number().nonnegative().optional(),
-  defaultTaxRate: z.number().nonnegative().optional(),
+    creditLimit: z
+      .number()
+      .nonnegative("Credit limit must be a positive number")
+      .optional(),
+    defaultVatRate: z.number().nonnegative().optional(),
+    defaultTaxRate: z.number().nonnegative().optional(),
 
-  documents: z.array(DocumentZodSchema).optional(),
+    documents: z.array(DocumentZodSchema).optional(),
 
-  status: z
-    .enum(["active", "inactive", "suspended", "blacklisted"])
-    .default("active"),
-  notes: z.string().optional(),
-});
+    status: z
+      .enum(["active", "inactive", "suspended", "blacklisted"])
+      .default("active"),
+    notes: z.string().optional(),
+  })
+  .superRefine(validatePsr);
 
 export const updateSupplierZodSchema = z
   .object({
@@ -112,6 +147,7 @@ export const updateSupplierZodSchema = z
     binNumber: z.string().optional(),
     tinNumber: z.string().optional(),
     tradeLicenseNo: z.string().optional(),
+    ...psrFields,
     nidNumber: z.string().optional(),
 
     contractStartDate: z.coerce.date().optional(),
@@ -136,6 +172,7 @@ export const updateSupplierZodSchema = z
       .optional(),
     notes: z.string().optional(),
   })
+  .superRefine(validatePsr)
   .refine(
     (data: Record<string, unknown>) => Object.keys(data).length > 0,
     "At least one field must be provided for update",
