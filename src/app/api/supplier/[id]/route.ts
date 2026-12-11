@@ -18,6 +18,7 @@ export const GET = catchAsync(
     checkPermission(request, [
       PERMISSIONS.READ_OWN_SUPPLIER,
       PERMISSIONS.READ_ALL_SUPPLIER,
+      PERMISSIONS.UPDATE_SUPPLIER,
     ]);
 
     const { id } = await params;

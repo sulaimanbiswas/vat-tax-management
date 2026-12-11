@@ -14,7 +14,7 @@ export interface IUser {
   profileImage?: string;
   designation?: string;
   status?: string;
-  role: IRole;
+  role: IRole | null;
   type: "admin" | "staff" | "doctor";
 }
 

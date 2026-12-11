@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import PermissionGuard from "@/components/guard/permission-guard";
-import { PERMISSIONS } from "@/constants/permission";
+import { settingsPermissions } from "@/constants/settings-permissions";
 import CompanySettingsForm from "../settings/components/company-settings-form";
 
 export const metadata: Metadata = {
@@ -11,13 +11,7 @@ export const metadata: Metadata = {
 
 export default function CompanySettingsPage() {
   return (
-    <PermissionGuard
-      permissions={[
-        PERMISSIONS.READ_COMPANY_SETTINGS,
-        PERMISSIONS.UPDATE_COMPANY_SETTINGS,
-        PERMISSIONS.READ_ALL_VDS_TDS,
-      ]}
-    >
+    <PermissionGuard permissions={settingsPermissions.company.view}>
       <CompanySettingsForm />
     </PermissionGuard>
   );

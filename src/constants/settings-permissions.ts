@@ -1,0 +1,22 @@
+import { PERMISSIONS } from "./permission";
+
+export const settingsPermissions = {
+  company: {
+    view: [
+      PERMISSIONS.READ_COMPANY_SETTINGS,
+      PERMISSIONS.UPDATE_COMPANY_SETTINGS,
+    ],
+    update: PERMISSIONS.UPDATE_COMPANY_SETTINGS,
+  },
+  document: {
+    view: [
+      PERMISSIONS.READ_DOCUMENT_SETTINGS,
+      PERMISSIONS.UPDATE_DOCUMENT_SETTINGS,
+    ],
+    update: PERMISSIONS.UPDATE_DOCUMENT_SETTINGS,
+  },
+  site: {
+    view: [PERMISSIONS.READ_SITE_SETTINGS, PERMISSIONS.UPDATE_SITE_SETTINGS],
+    update: PERMISSIONS.UPDATE_SITE_SETTINGS,
+  },
+};

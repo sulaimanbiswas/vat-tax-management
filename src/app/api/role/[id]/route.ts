@@ -1,6 +1,9 @@
 import dbConnect from "@/config/dbConnect";
 import { PERMISSIONS } from "@/constants/permission";
-import { checkPermission } from "@/helpers/checkPermission";
+import {
+  checkDelegatedPermissions,
+  checkPermission,
+} from "@/helpers/checkPermission";
 import { withActivityLog } from "@/helpers/withActivityLog";
 import roleServices from "@/modules/role/role.service";
 import RoleValidation from "@/modules/role/role.validation";
@@ -15,11 +18,14 @@ export const GET = catchAsync(
   ) => {
     await dbConnect();
 
-    checkPermission(request, [PERMISSIONS.READ_ROLE]);
+    checkPermission(request, [PERMISSIONS.READ_ROLE, PERMISSIONS.UPDATE_ROLE]);
 
     const { id } = await params;
 
     const result = await roleServices.getRoleById(id);
+    if (!checkPermission(request, [PERMISSIONS.READ_ROLE], false)) {
+      checkDelegatedPermissions(request, result.data?.permissions ?? []);
+    }
 
     return sendResponse({
       statusCode: 200,
@@ -47,6 +53,9 @@ export const PATCH = withActivityLog(
 
       const validatedData =
         await RoleValidation.updateRoleZodSchema.parseAsync(payload);
+      const { data: currentRole } = await roleServices.getRoleById(id);
+      checkDelegatedPermissions(request, currentRole?.permissions ?? []);
+      checkDelegatedPermissions(request, validatedData.permissions ?? []);
 
       const result = await roleServices.updateRoleById(id, validatedData);
 
@@ -69,13 +78,15 @@ export const DELETE = withActivityLog(
     ) => {
       await dbConnect();
 
-      const currentRoleId = request.headers.get("x-role-id") || "";
+      const currentUserId = request.headers.get("x-user-id") || "";
 
       checkPermission(request, [PERMISSIONS.SOFT_DELETE_ROLE]);
 
       const { id } = await params;
 
-      const result = await roleServices.softDelete(id, currentRoleId);
+      const { data: role } = await roleServices.getRoleById(id);
+      checkDelegatedPermissions(request, role?.permissions ?? []);
+      const result = await roleServices.softDelete(id, currentUserId);
 
       return sendResponse({
         statusCode: 200,

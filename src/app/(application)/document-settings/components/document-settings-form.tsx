@@ -1,5 +1,8 @@
 "use client";
 
+import { settingsPermissions } from "@/constants/settings-permissions";
+import { usePermission } from "@/hooks/use-permission";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -130,6 +133,7 @@ function DocumentAssetField({
   hint,
   onChange,
   assetKind,
+  canEdit,
   square = false,
 }: {
   label: string;
@@ -137,12 +141,13 @@ function DocumentAssetField({
   hint: string;
   onChange: (value: string) => void;
   assetKind: DocumentAssetKind;
+  canEdit: boolean;
   square?: boolean;
 }) {
   const [isUploading, setIsUploading] = useState(false);
 
   const readFile = async (file?: File) => {
-    if (!file) return;
+    if (!canEdit || !file) return;
     if (file.size > 2 * 1024 * 1024) {
       toast.error("Image must be 2 MB or smaller");
       return;
@@ -190,52 +195,57 @@ function DocumentAssetField({
         placeholder="Uploaded file path will appear here"
         className="bg-muted/30 text-xs"
       />
-      <div className="flex gap-2">
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          asChild
-          disabled={isUploading}
-        >
-          <label className="cursor-pointer">
-            {isUploading ? (
-              <Loader2 className="mr-2 size-4 animate-spin" />
-            ) : (
-              <Upload className="mr-2 size-4" />
-            )}
-            {isUploading ? "Uploading..." : "Upload"}
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp,image/x-icon"
-              className="hidden"
-              disabled={isUploading}
-              onChange={async (event) => {
-                const input = event.currentTarget;
-                await readFile(input.files?.[0]);
-                input.value = "";
-              }}
-            />
-          </label>
-        </Button>
-        {value && (
+      {canEdit && (
+        <div className="flex gap-2">
           <Button
             type="button"
             size="sm"
-            variant="ghost"
-            onClick={() => onChange("")}
+            variant="outline"
+            asChild
+            disabled={!canEdit || isUploading}
           >
-            <Trash2 className="mr-2 size-4" /> Remove
+            <label className="cursor-pointer">
+              {isUploading ? (
+                <Loader2 className="mr-2 size-4 animate-spin" />
+              ) : (
+                <Upload className="mr-2 size-4" />
+              )}
+              {isUploading ? "Uploading..." : "Upload"}
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/x-icon"
+                className="hidden"
+                disabled={!canEdit || isUploading}
+                onChange={async (event) => {
+                  const input = event.currentTarget;
+                  await readFile(input.files?.[0]);
+                  input.value = "";
+                }}
+              />
+            </label>
           </Button>
-        )}
-      </div>
+          {value && (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => onChange("")}
+            >
+              <Trash2 className="mr-2 size-4" /> Remove
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
 export default function DocumentSettingsForm() {
+  const { hasPermission } = usePermission();
+  const canEdit = hasPermission([settingsPermissions.document.update]);
   const queryClient = useQueryClient();
   const form = useForm<DocumentSettingsPayload>({
+    disabled: !canEdit,
     resolver: zodResolver(documentSettingsSchema) as any,
     defaultValues: defaults,
   });
@@ -285,7 +295,9 @@ export default function DocumentSettingsForm() {
 
   return (
     <form
-      onSubmit={handleSubmit((values) => mutation.mutate(values))}
+      onSubmit={handleSubmit((values) => {
+        if (canEdit) mutation.mutate(values);
+      })}
       className="space-y-6 pb-12"
     >
       <div className="bg-card flex flex-col gap-4 rounded-xl border p-5 shadow-sm md:flex-row md:items-center md:justify-between">
@@ -309,10 +321,12 @@ export default function DocumentSettingsForm() {
               <CheckCircle2 className="size-4" /> All changes saved
             </span>
           )}
-          <Button type="submit" disabled={mutation.isPending}>
-            <Save className="mr-2 size-4" />
-            {mutation.isPending ? "Saving..." : "Save Document Settings"}
-          </Button>
+          {canEdit && (
+            <Button type="submit" disabled={mutation.isPending}>
+              <Save className="mr-2 size-4" />
+              {mutation.isPending ? "Saving..." : "Save Document Settings"}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -365,6 +379,7 @@ export default function DocumentSettingsForm() {
                 </p>
               </div>
               <Switch
+                disabled={!canEdit}
                 id="resetSequenceEachFiscalYear"
                 checked={numbering.resetSequenceEachFiscalYear}
                 onCheckedChange={(value) =>
@@ -419,6 +434,7 @@ export default function DocumentSettingsForm() {
           >
             <DocumentAssetField
               label="Bangladesh Government emblem"
+              canEdit={canEdit}
               assetKind="government-emblem"
               value={assets.governmentLogoUrl}
               hint="Used at the top-left of Mushak 6.6 and other statutory NBR forms."
@@ -431,6 +447,7 @@ export default function DocumentSettingsForm() {
             />
             <DocumentAssetField
               label="Company document logo"
+              canEdit={canEdit}
               assetKind="company-logo"
               value={assets.companyLogoUrl}
               hint="Reserved for company-issued and future non-statutory document headers."
@@ -440,18 +457,20 @@ export default function DocumentSettingsForm() {
             />
             <DocumentAssetField
               label="Authorized signature"
+              canEdit={canEdit}
               assetKind="authorized-signature"
               value={assets.signatureUrl}
-              hint="Printed above the authorized officer name in the signature area."
+              hint="Fallback signature for older documents."
               onChange={(value) =>
                 setValue("assets.signatureUrl", value, { shouldDirty: true })
               }
             />
             <DocumentAssetField
               label="Official seal"
+              canEdit={canEdit}
               assetKind="official-seal"
               value={assets.sealUrl}
-              hint="Printed beside the signature on issued certificates."
+              hint="Fallback seal for older documents."
               square
               onChange={(value) =>
                 setValue("assets.sealUrl", value, { shouldDirty: true })
@@ -487,6 +506,7 @@ export default function DocumentSettingsForm() {
             <div className="space-y-2">
               <Label>Paper size</Label>
               <Select
+                disabled={!canEdit}
                 value={printing.paperSize}
                 onValueChange={(value) =>
                   setValue("printing.paperSize", value as "A4" | "Letter", {
@@ -506,6 +526,7 @@ export default function DocumentSettingsForm() {
             <div className="space-y-2">
               <Label>Orientation</Label>
               <Select
+                disabled={!canEdit}
                 value={printing.orientation}
                 onValueChange={(value) =>
                   setValue(
@@ -538,6 +559,7 @@ export default function DocumentSettingsForm() {
                 </p>
               </div>
               <Switch
+                disabled={!canEdit}
                 id="showCopyLabel"
                 checked={printing.showCopyLabel}
                 onCheckedChange={(value) =>
@@ -574,6 +596,7 @@ export default function DocumentSettingsForm() {
                 </p>
               </div>
               <Switch
+                disabled={!canEdit}
                 id="requireBin"
                 checked={compliance.requireBinForMushak66}
                 onCheckedChange={(value) =>
@@ -589,10 +612,12 @@ export default function DocumentSettingsForm() {
                   Require authorized officer
                 </Label>
                 <p className="text-muted-foreground text-xs">
-                  Blocks issuance if officer name/designation is incomplete.
+                  Requires the issuing user&apos;s name and designation for
+                  Mushak 6.6.
                 </p>
               </div>
               <Switch
+                disabled={!canEdit}
                 id="requireAuthorizedOfficer"
                 checked={compliance.requireAuthorizedOfficer}
                 onCheckedChange={(value) =>
@@ -628,6 +653,7 @@ export default function DocumentSettingsForm() {
                 </p>
               </div>
               <Switch
+                disabled={!canEdit}
                 id="emailOnDocumentIssue"
                 checked={notifications.emailOnDocumentIssue}
                 onCheckedChange={(value) =>

@@ -6,6 +6,7 @@ import ENV from "@/config/env";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import User from "../user/user.model";
 import {
+  activeRolePopulate,
   userDefaultPopulateFields,
   userDefaultSelectFields,
 } from "../user/user.constants";
@@ -116,6 +117,7 @@ const logoutUser = async (refreshToken: string, trackingInfo: any) => {
 const getMe = async (userId: string): Promise<IGenericResponse<IUser>> => {
   const result = await User.findById(userId)
     .populate(userDefaultPopulateFields)
+    .populate(activeRolePopulate)
     .select(userDefaultSelectFields.join(" "));
 
   if (!result) {

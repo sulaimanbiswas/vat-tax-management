@@ -1,7 +1,7 @@
 import { IGenericResponse, IPaginationOptions } from "@/interface/response";
 import { ICreateRolePayload, IRole, IRoleFilters } from "./role.interface";
 import Role from "./role.model";
-import { ApiError } from "next/dist/server/api-utils";
+import { ApiError } from "@/errors/api-error";
 import { calculatePagination } from "@/helpers/paginationHelper";
 import {
   roleDefaultPopulateFields,
@@ -27,6 +27,7 @@ const createRole = async (
 const getAllRoles = async (
   filter?: IRoleFilters,
   pagination?: IPaginationOptions,
+  assignablePermissions?: string[],
 ): Promise<IGenericResponse<IRole[]>> => {
   const { searchTerm, ...filters } = filter || {};
   const { page, skip, limit, sortBy, sortOrder } = calculatePagination(
@@ -34,6 +35,13 @@ const getAllRoles = async (
   );
 
   const andConditions = [];
+
+  if (assignablePermissions) {
+    andConditions.push({
+      status: { $ne: "inactive" as const },
+      permissions: { $not: { $elemMatch: { $nin: assignablePermissions } } },
+    });
+  }
 
   if (searchTerm) {
     andConditions.push({
@@ -62,13 +70,18 @@ const getAllRoles = async (
   const whereConditions =
     andConditions.length > 0 ? { $and: andConditions } : {};
 
-  const result = await Role.find(whereConditions)
-    .populate(roleDefaultPopulateFields)
-    .select(roleDefaultSelectFields.join(" "))
+  const query = Role.find(whereConditions)
     .sort(sortConditions)
     .skip(skip)
-    .limit(limit)
-    .lean();
+    .limit(limit);
+  if (assignablePermissions) {
+    query.select("name");
+  } else {
+    query
+      .populate(roleDefaultPopulateFields)
+      .select(roleDefaultSelectFields.join(" "));
+  }
+  const result = await query.lean();
 
   if (!result) {
     throw new ApiError(404, "Failed to retrieve roles");
@@ -95,8 +108,12 @@ const getAllRoles = async (
   };
 };
 
-const getRoleById = async (id: string): Promise<IGenericResponse<IRole>> => {
+const getRoleById = async (
+  id: string,
+  includeTrashed = false,
+): Promise<IGenericResponse<IRole>> => {
   const result = await Role.findById(id)
+    .setOptions({ skipIsDeleted: includeTrashed })
     .populate(roleDefaultPopulateFields)
     .select(roleDefaultSelectFields.join(" "))
     .lean();

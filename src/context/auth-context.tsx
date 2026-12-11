@@ -1,7 +1,7 @@
 "use client";
 
 import { ILoginPayload, IUser } from "@/interface/auth";
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useRouter } from "nextjs-toploader/app";
 import { usePathname } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -39,9 +39,29 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       return response.data?.data;
     },
     retry: false,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: "always",
+    refetchInterval: 60_000,
     enabled: !isPublicRoute,
   });
+
+  const accessSignature = user
+    ? JSON.stringify([
+        user._id,
+        user.type,
+        [...(user.role?.permissions ?? [])].sort(),
+      ])
+    : undefined;
+  const previousAccess = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const previous = previousAccess.current;
+    previousAccess.current = accessSignature;
+    if (previous === undefined || previous === accessSignature) return;
+
+    void queryClient.resetQueries({
+      predicate: ({ queryKey }) =>
+        queryKey[0] !== "authUser" && queryKey[0] !== "public-site-settings",
+    });
+  }, [accessSignature, queryClient]);
 
   const checkAuth = async () => {
     await refetch();

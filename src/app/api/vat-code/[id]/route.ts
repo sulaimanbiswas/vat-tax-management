@@ -15,7 +15,10 @@ export const GET = catchAsync(
   ) => {
     await dbConnect();
 
-    checkPermission(request, [PERMISSIONS.READ_VAT_CODE]);
+    checkPermission(request, [
+      PERMISSIONS.READ_VAT_CODE,
+      PERMISSIONS.UPDATE_VAT_CODE,
+    ]);
 
     const { id } = await params;
     const currentUserId = request.headers.get("x-user-id") || "";

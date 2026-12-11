@@ -1,6 +1,7 @@
 import dbConnect from "@/config/dbConnect";
 import { PERMISSIONS } from "@/constants/permission";
 import { checkPermission } from "@/helpers/checkPermission";
+import { checkManagedUser } from "@/helpers/checkUserManagementAccess";
 import { withActivityLog } from "@/helpers/withActivityLog";
 import userServices from "@/modules/user/user.service";
 import { catchAsync } from "@/shared/catchAsync";
@@ -20,6 +21,7 @@ export const PUT = withActivityLog(
 
       const { id } = await params;
 
+      await checkManagedUser(request, id, true);
       const result = await userServices.deleteUser(id);
 
       return sendResponse({

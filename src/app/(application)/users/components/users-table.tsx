@@ -73,6 +73,7 @@ import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/partial/confirm-dialog";
 import { useRouter } from "nextjs-toploader/app";
 import { PERMISSIONS } from "@/constants/permission";
+import { useAuth } from "@/context/auth-context";
 import { usePermission } from "@/hooks/use-permission";
 
 type ActionType = "activate" | "deactivate" | "delete" | null;
@@ -83,6 +84,7 @@ const UsersTable = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const router = useRouter();
 
+  const { user: currentUser } = useAuth();
   const { hasPermission } = usePermission();
 
   const queryClient = useQueryClient();
@@ -112,6 +114,7 @@ const UsersTable = () => {
     onSuccess: () => {
       toast.success("User updated successfully");
       queryClient.invalidateQueries({ queryKey: ["users"] });
+      queryClient.invalidateQueries({ queryKey: ["authUser"] });
     },
     onError: (error: any) => {
       toast.error("Failed to update user", {
@@ -130,6 +133,7 @@ const UsersTable = () => {
           "The user has been deleted and will no longer be accessible.",
       });
       queryClient.invalidateQueries({ queryKey: ["users"] });
+      queryClient.invalidateQueries({ queryKey: ["authUser"] });
     },
     onError: (error: any) => {
       toast.error("Failed to delete user", {
@@ -392,95 +396,100 @@ const UsersTable = () => {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        {hasPermission([
-                          PERMISSIONS.UPDATE_USER,
-                          PERMISSIONS.SOFT_DELETE_USER,
-                        ]) && (
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button size="icon-sm" variant="outline">
-                                <EllipsisVertical className="size-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                              className="bg-background min-w-56"
-                              align="end"
-                            >
-                              <DropdownMenuGroup>
-                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                {hasPermission([PERMISSIONS.UPDATE_USER]) && (
-                                  <DropdownMenuItem
-                                    className="cursor-pointer"
-                                    onClick={() =>
-                                      router.push(
-                                        `/users/edit/${(user as any)._id}`,
-                                      )
-                                    }
-                                  >
-                                    <Edit className="size-4" />
-                                    Edit User
-                                  </DropdownMenuItem>
-                                )}
-                                {hasPermission([PERMISSIONS.UPDATE_USER]) && (
-                                  <DropdownMenuItem
-                                    className="cursor-pointer"
-                                    onClick={() =>
-                                      setDialogConfig({
-                                        isOpen: true,
-                                        action:
-                                          user?.status === "active"
-                                            ? "deactivate"
-                                            : "activate",
-                                        userId: (user as any)._id,
-                                      })
-                                    }
-                                  >
-                                    {user?.status === "active" ? (
-                                      <>
-                                        <X className="size-4" />
-                                        Deactivate
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Check className="size-4" />
-                                        Activate
-                                      </>
-                                    )}
-                                  </DropdownMenuItem>
-                                )}
-                              </DropdownMenuGroup>
-                              {hasPermission([
-                                PERMISSIONS.SOFT_DELETE_USER,
-                              ]) && (
-                                <>
-                                  <DropdownMenuSeparator />
-                                  <DropdownMenuGroup>
-                                    {hasPermission([
-                                      PERMISSIONS.SOFT_DELETE_USER,
-                                    ]) && (
-                                      <DropdownMenuItem
-                                        className="cursor-pointer"
-                                        variant="destructive"
-                                        onClick={() =>
-                                          setDialogConfig({
-                                            isOpen: true,
-                                            action: "delete",
-                                            userId: (user as any)._id,
-                                          })
-                                        }
-                                      >
+                        {(user.type !== "admin" ||
+                          currentUser?.type === "admin") &&
+                          (user.role?.permissions ?? []).every((permission) =>
+                            hasPermission([permission]),
+                          ) &&
+                          hasPermission([
+                            PERMISSIONS.UPDATE_USER,
+                            PERMISSIONS.SOFT_DELETE_USER,
+                          ]) && (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button size="icon-sm" variant="outline">
+                                  <EllipsisVertical className="size-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent
+                                className="bg-background min-w-56"
+                                align="end"
+                              >
+                                <DropdownMenuGroup>
+                                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                  {hasPermission([PERMISSIONS.UPDATE_USER]) && (
+                                    <DropdownMenuItem
+                                      className="cursor-pointer"
+                                      onClick={() =>
+                                        router.push(
+                                          `/users/edit/${(user as any)._id}`,
+                                        )
+                                      }
+                                    >
+                                      <Edit className="size-4" />
+                                      Edit User
+                                    </DropdownMenuItem>
+                                  )}
+                                  {hasPermission([PERMISSIONS.UPDATE_USER]) && (
+                                    <DropdownMenuItem
+                                      className="cursor-pointer"
+                                      onClick={() =>
+                                        setDialogConfig({
+                                          isOpen: true,
+                                          action:
+                                            user?.status === "active"
+                                              ? "deactivate"
+                                              : "activate",
+                                          userId: (user as any)._id,
+                                        })
+                                      }
+                                    >
+                                      {user?.status === "active" ? (
                                         <>
-                                          <Trash2 className="size-4" />
-                                          Delete
+                                          <X className="size-4" />
+                                          Deactivate
                                         </>
-                                      </DropdownMenuItem>
-                                    )}
-                                  </DropdownMenuGroup>
-                                </>
-                              )}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        )}
+                                      ) : (
+                                        <>
+                                          <Check className="size-4" />
+                                          Activate
+                                        </>
+                                      )}
+                                    </DropdownMenuItem>
+                                  )}
+                                </DropdownMenuGroup>
+                                {hasPermission([
+                                  PERMISSIONS.SOFT_DELETE_USER,
+                                ]) && (
+                                  <>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuGroup>
+                                      {hasPermission([
+                                        PERMISSIONS.SOFT_DELETE_USER,
+                                      ]) && (
+                                        <DropdownMenuItem
+                                          className="cursor-pointer"
+                                          variant="destructive"
+                                          onClick={() =>
+                                            setDialogConfig({
+                                              isOpen: true,
+                                              action: "delete",
+                                              userId: (user as any)._id,
+                                            })
+                                          }
+                                        >
+                                          <>
+                                            <Trash2 className="size-4" />
+                                            Delete
+                                          </>
+                                        </DropdownMenuItem>
+                                      )}
+                                    </DropdownMenuGroup>
+                                  </>
+                                )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          )}
                       </TableCell>
                     </TableRow>
                   ))

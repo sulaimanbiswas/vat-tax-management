@@ -2,7 +2,7 @@ import { Types } from "mongoose";
 import { NextRequest } from "next/server";
 import dbConnect from "@/config/dbConnect";
 import ENV from "@/config/env";
-import { PERMISSIONS } from "@/constants/permission";
+import { dashboardReadPermissions, PERMISSIONS } from "@/constants/permission";
 import { checkPermission } from "@/helpers/checkPermission";
 import { createDateInTimezone } from "@/helpers/date-time";
 import ActivityLog from "@/modules/activity-log/activity-log.model";
@@ -12,17 +12,6 @@ import User from "@/modules/user/user.model";
 import VdsTds from "@/modules/vds-tds/vds-tds.model";
 import { catchAsync } from "@/shared/catchAsync";
 import sendResponse from "@/shared/sendResponse";
-
-const dashboardPermissions = [
-  PERMISSIONS.READ_ALL_VDS_TDS,
-  PERMISSIONS.READ_OWN_VDS_TDS,
-  PERMISSIONS.READ_ALL_SUPPLIER,
-  PERMISSIONS.READ_OWN_SUPPLIER,
-  PERMISSIONS.READ_ALL_TAX_DOCUMENT,
-  PERMISSIONS.READ_OWN_TAX_DOCUMENT,
-  PERMISSIONS.READ_ALL_ACTIVITY_LOG,
-  PERMISSIONS.READ_OWN_ACTIVITY_LOG,
-];
 
 const roundCurrency = (value: unknown) => Number(Number(value || 0).toFixed(2));
 
@@ -38,7 +27,7 @@ const normalizeTotals = (value: Record<string, unknown> | undefined) => ({
 });
 
 export const GET = catchAsync(async (request: NextRequest) => {
-  checkPermission(request, dashboardPermissions);
+  checkPermission(request, dashboardReadPermissions);
   await dbConnect();
 
   const currentUserId = request.headers.get("x-user-id") || "";
@@ -68,17 +57,12 @@ export const GET = catchAsync(async (request: NextRequest) => {
   );
   const canReadDocuments = checkPermission(
     request,
-    [
-      PERMISSIONS.READ_ALL_TAX_DOCUMENT,
-      PERMISSIONS.READ_OWN_TAX_DOCUMENT,
-      PERMISSIONS.READ_ALL_VDS_TDS,
-      PERMISSIONS.READ_OWN_VDS_TDS,
-    ],
+    [PERMISSIONS.READ_ALL_TAX_DOCUMENT, PERMISSIONS.READ_OWN_TAX_DOCUMENT],
     false,
   );
   const canReadAllDocuments = checkPermission(
     request,
-    [PERMISSIONS.READ_ALL_TAX_DOCUMENT, PERMISSIONS.READ_ALL_VDS_TDS],
+    [PERMISSIONS.READ_ALL_TAX_DOCUMENT],
     false,
   );
   const canReadActivity = checkPermission(

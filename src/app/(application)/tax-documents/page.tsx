@@ -8,8 +8,6 @@ export default function TaxDocumentsPage() {
       permissions={[
         PERMISSIONS.READ_ALL_TAX_DOCUMENT,
         PERMISSIONS.READ_OWN_TAX_DOCUMENT,
-        PERMISSIONS.READ_ALL_VDS_TDS,
-        PERMISSIONS.READ_OWN_VDS_TDS,
       ]}
     >
       <GeneratedDocumentsTable />

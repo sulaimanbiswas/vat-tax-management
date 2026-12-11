@@ -116,6 +116,7 @@ const VdsTdsTable = ({
   const canUpdateVdsTds = hasPermission([PERMISSIONS.UPDATE_VDS_TDS]);
   const canDeleteVdsTds = hasPermission([PERMISSIONS.SOFT_DELETE_VDS_TDS]);
   const canCreateVdsTds = hasPermission([PERMISSIONS.CREATE_VDS_TDS]);
+  const canCreateTaxDocument = hasPermission([PERMISSIONS.CREATE_TAX_DOCUMENT]);
   const tableColumnCount = 9;
 
   const hasActiveFilters = Boolean(
@@ -282,6 +283,7 @@ const VdsTdsTable = ({
   };
 
   const handleGenerateReport = (type: string) => {
+    if (!canCreateTaxDocument) return;
     if (type !== "6.6" && type !== "tds") return;
     generatedDocumentTab.current = window.open("about:blank", "_blank");
     generateDocumentMutation.mutate({
@@ -435,23 +437,27 @@ const VdsTdsTable = ({
             <DropdownMenuContent align="end" className="min-w-56">
               <DropdownMenuLabel>Reports & exports</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={() => handleGenerateReport("6.6")}
-                className="cursor-pointer"
-                disabled={generateDocumentMutation.isPending}
-              >
-                <FileText className="text-muted-foreground mr-2 size-4" />
-                {generateDocumentMutation.isPending
-                  ? "Generating & saving..."
-                  : "Mushak 6.6"}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => handleGenerateReport("tds")}
-                disabled={generateDocumentMutation.isPending}
-                className="cursor-pointer"
-              >
-                <FileText className="mr-2 size-4" /> TDS certificate
-              </DropdownMenuItem>
+              {canCreateTaxDocument && (
+                <>
+                  <DropdownMenuItem
+                    onClick={() => handleGenerateReport("6.6")}
+                    className="cursor-pointer"
+                    disabled={generateDocumentMutation.isPending}
+                  >
+                    <FileText className="text-muted-foreground mr-2 size-4" />
+                    {generateDocumentMutation.isPending
+                      ? "Generating & saving..."
+                      : "Mushak 6.6"}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleGenerateReport("tds")}
+                    disabled={generateDocumentMutation.isPending}
+                    className="cursor-pointer"
+                  >
+                    <FileText className="mr-2 size-4" /> TDS certificate
+                  </DropdownMenuItem>
+                </>
+              )}
               <DropdownMenuItem asChild className="cursor-pointer">
                 <a
                   href="/api/vds-tds/tds-return"

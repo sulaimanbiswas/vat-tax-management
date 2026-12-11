@@ -1,7 +1,10 @@
 import dbConnect from "@/config/dbConnect";
 import { paginationFields } from "@/constants/paginationFields";
 import { PERMISSIONS } from "@/constants/permission";
-import { checkPermission } from "@/helpers/checkPermission";
+import {
+  checkDelegatedPermissions,
+  checkPermission,
+} from "@/helpers/checkPermission";
 import pick from "@/helpers/pick";
 import { roleFilterableFields } from "@/modules/role/role.constants";
 import roleServices from "@/modules/role/role.service";
@@ -19,6 +22,7 @@ export const POST = catchAsync(async (request: NextRequest) => {
 
   const validatedData =
     await RoleValidation.createRoleZodSchema.parseAsync(body);
+  checkDelegatedPermissions(request, validatedData.permissions);
 
   const result = await roleServices.createRole(validatedData);
 
@@ -31,16 +35,27 @@ export const POST = catchAsync(async (request: NextRequest) => {
 });
 
 export const GET = catchAsync(async (request: NextRequest) => {
-  checkPermission(request, [PERMISSIONS.READ_ROLE, PERMISSIONS.CREATE_ROLE]);
-  await dbConnect();
-
   const searchParams = request.nextUrl.searchParams;
+  const assignable = searchParams.get("assignable") === "true";
+  checkPermission(
+    request,
+    assignable
+      ? [PERMISSIONS.CREATE_USER, PERMISSIONS.UPDATE_USER]
+      : [PERMISSIONS.READ_ROLE],
+  );
+  await dbConnect();
 
   const filters = pick(searchParams, roleFilterableFields);
 
   const paginationOptions = pick(searchParams, paginationFields);
 
-  const result = await roleServices.getAllRoles(filters, paginationOptions);
+  const result = await roleServices.getAllRoles(
+    filters,
+    paginationOptions,
+    assignable
+      ? (request.headers.get("x-user-permissions") ?? "").split(",")
+      : undefined,
+  );
 
   return sendResponse({
     statusCode: 200,

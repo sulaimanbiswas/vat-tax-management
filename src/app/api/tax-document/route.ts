@@ -8,9 +8,10 @@ import sendResponse from "@/shared/sendResponse";
 import { NextRequest } from "next/server";
 
 export const POST = catchAsync(async (request: NextRequest) => {
+  checkPermission(request, [PERMISSIONS.CREATE_TAX_DOCUMENT]);
   checkPermission(request, [
-    PERMISSIONS.CREATE_TAX_DOCUMENT,
-    PERMISSIONS.CREATE_VDS_TDS,
+    PERMISSIONS.READ_ALL_VDS_TDS,
+    PERMISSIONS.READ_OWN_VDS_TDS,
   ]);
   await dbConnect();
   const payload = await generateTaxDocumentSchema.parseAsync(
@@ -39,8 +40,6 @@ export const GET = catchAsync(async (request: NextRequest) => {
   checkPermission(request, [
     PERMISSIONS.READ_ALL_TAX_DOCUMENT,
     PERMISSIONS.READ_OWN_TAX_DOCUMENT,
-    PERMISSIONS.READ_ALL_VDS_TDS,
-    PERMISSIONS.READ_OWN_VDS_TDS,
   ]);
   await dbConnect();
   const page = Math.max(
@@ -54,7 +53,7 @@ export const GET = catchAsync(async (request: NextRequest) => {
   const userId = request.headers.get("x-user-id") || "";
   const canReadAll = checkPermission(
     request,
-    [PERMISSIONS.READ_ALL_TAX_DOCUMENT, PERMISSIONS.READ_ALL_VDS_TDS],
+    [PERMISSIONS.READ_ALL_TAX_DOCUMENT],
     false,
   );
   const result = await taxDocumentServices.getTaxDocuments(

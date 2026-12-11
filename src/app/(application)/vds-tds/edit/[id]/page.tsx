@@ -15,7 +15,7 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   const vdsTdsId = resolvedParams.id;
 
   return (
-    <PermissionGuard permissions={[PERMISSIONS.UPDATE_USER]}>
+    <PermissionGuard permissions={[PERMISSIONS.UPDATE_VDS_TDS]}>
       <div className="grid w-full max-w-full grid-cols-1 gap-2">
         <div className="flex w-full flex-col gap-4">
           <Breadcrumb

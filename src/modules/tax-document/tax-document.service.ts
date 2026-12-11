@@ -88,15 +88,18 @@ const createCertificate = async (
       `Complete legal name, ${isTds ? "" : "BIN and "}registered address in Company Settings before issuing ${label}`,
     );
   }
+  const issuerSnapshot = await getIssuerSnapshot(userId);
+  if (!isTds && !issuerSnapshot) {
+    throw new ApiError(400, "The user issuing Mushak 6.6 could not be found.");
+  }
   if (
     !isTds &&
     documentSettings.compliance.requireAuthorizedOfficer &&
-    (!companySettingsObject.authorizedOfficer?.name ||
-      !companySettingsObject.authorizedOfficer?.designation)
+    (!issuerSnapshot?.name?.trim() || !issuerSnapshot.designation?.trim())
   ) {
     throw new ApiError(
       400,
-      `Add the authorized officer name and designation in Company Settings before issuing ${label}`,
+      "Add your name and designation to your user profile before issuing Mushak 6.6.",
     );
   }
 
@@ -282,8 +285,6 @@ const createCertificate = async (
     String(sequence).padStart(documentSettings.numbering.sequencePadding, "0"),
   ].join("/");
 
-  const issuerSnapshot = isTds ? await getIssuerSnapshot(userId) : undefined;
-
   const companySnapshot = {
     legalName: companySettingsObject.company.legalName,
     tradingName: companySettingsObject.company.tradingName,
@@ -293,11 +294,20 @@ const createCertificate = async (
     address: formatSettingsAddress(companySettingsObject.registeredAddress),
     registeredAddress: companySettingsObject.registeredAddress,
     nbrJurisdiction: companySettingsObject.nbrJurisdiction,
-    authorizedOfficer: companySettingsObject.authorizedOfficer,
+    authorizedOfficer: isTds
+      ? companySettingsObject.authorizedOfficer
+      : {
+          name: issuerSnapshot?.name,
+          designation: issuerSnapshot?.designation,
+        },
     governmentLogoUrl: documentSettings.assets.governmentLogoUrl,
     companyLogoUrl: documentSettings.assets.companyLogoUrl,
-    signatureUrl: documentSettings.assets.signatureUrl,
-    sealUrl: documentSettings.assets.sealUrl,
+    signatureUrl: isTds
+      ? documentSettings.assets.signatureUrl
+      : issuerSnapshot?.signatureUrl ?? "",
+    sealUrl: isTds
+      ? documentSettings.assets.sealUrl
+      : issuerSnapshot?.sealUrl ?? "",
     footerNote: documentSettings.printing.footerNote,
     printSettings: documentSettings.printing,
   };
@@ -559,8 +569,11 @@ const getTaxDocuments = async (
   return { data, meta: { page, limit, total } };
 };
 
-const deleteTaxDocument = async (id: string) => {
-  const document = await TaxDocument.findByIdAndDelete(id);
+const deleteTaxDocument = async (id: string, ownerId?: string) => {
+  const document = await TaxDocument.findOneAndDelete({
+    _id: id,
+    ...(ownerId === undefined ? {} : { createdBy: ownerId }),
+  });
   if (!document) throw new ApiError(404, "Generated tax document not found");
 
   return document.toObject();

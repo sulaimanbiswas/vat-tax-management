@@ -2,6 +2,10 @@ import dbConnect from "@/config/dbConnect";
 import { paginationFields } from "@/constants/paginationFields";
 import { PERMISSIONS } from "@/constants/permission";
 import { checkPermission } from "@/helpers/checkPermission";
+import {
+  checkAccountType,
+  checkAssignableRole,
+} from "@/helpers/checkUserManagementAccess";
 import pick from "@/helpers/pick";
 import { withActivityLog } from "@/helpers/withActivityLog";
 import { userFilterableFields } from "@/modules/user/user.constants";
@@ -24,6 +28,8 @@ export const POST = withActivityLog(
 
     const validatedData =
       await UserValidation.createUserZodSchema.parseAsync(body);
+    checkAccountType(request, validatedData.type);
+    await checkAssignableRole(request, validatedData.role);
 
     const result = await userServices.createUser(validatedData);
 
@@ -37,11 +43,7 @@ export const POST = withActivityLog(
 );
 
 export const GET = catchAsync(async (request: NextRequest) => {
-  checkPermission(request, [
-    PERMISSIONS.READ_USER,
-    PERMISSIONS.CREATE_USER,
-    PERMISSIONS.UPDATE_USER,
-  ]);
+  checkPermission(request, [PERMISSIONS.READ_USER]);
   await dbConnect();
 
   const searchParams = request.nextUrl.searchParams;

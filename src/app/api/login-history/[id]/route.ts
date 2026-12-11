@@ -21,7 +21,12 @@ export const GET = catchAsync(
 
     const { id } = await params;
 
-    const result = await loginHistoryServices.getLoginHistoryById(id);
+    const result = await loginHistoryServices.getLoginHistoryById(
+      id,
+      checkPermission(request, [PERMISSIONS.READ_ALL_LOGIN_HISTORY], false)
+        ? undefined
+        : request.headers.get("x-user-id") || "",
+    );
 
     return sendResponse({
       statusCode: 200,

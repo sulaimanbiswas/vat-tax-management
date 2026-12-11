@@ -46,7 +46,6 @@ const RolesEditForm = ({ roleId }: { roleId: string }) => {
       name: "",
       description: "",
       permissions: [],
-      isDefault: false,
       level: 0,
     },
   });
@@ -59,7 +58,6 @@ const RolesEditForm = ({ roleId }: { roleId: string }) => {
         name: roleData.name || "",
         description: roleData.description || "",
         permissions: roleData.permissions || [],
-        isDefault: roleData.isDefault || false,
         level: roleData.level || 0,
       });
     }
@@ -72,6 +70,7 @@ const RolesEditForm = ({ roleId }: { roleId: string }) => {
         description: "Role has been updated successfully.",
       });
       queryClient.invalidateQueries({ queryKey: ["roles"] });
+      queryClient.invalidateQueries({ queryKey: ["authUser"] });
       queryClient.invalidateQueries({ queryKey: ["roleById", roleId] });
 
       router.push("/roles");

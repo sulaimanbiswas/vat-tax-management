@@ -35,7 +35,6 @@ const RolesCreateForm = () => {
       name: "",
       description: "",
       permissions: [],
-      isDefault: false,
       level: 0,
     },
   });

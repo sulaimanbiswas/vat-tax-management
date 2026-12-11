@@ -1,5 +1,7 @@
 "use client";
 
+import { useAuth } from "@/context/auth-context";
+
 import UserCertificateAsset from "./user-certificate-asset";
 
 import { Button } from "@/components/ui/button";
@@ -33,6 +35,7 @@ import z from "zod";
 
 const UsersCreateForm = () => {
   const queryClient = useQueryClient();
+  const { user: currentUser } = useAuth();
   const router = useRouter();
   const [showPassword, setShowPassword] = useState<boolean>(false);
 
@@ -82,8 +85,8 @@ const UsersCreateForm = () => {
   };
 
   const { data: roles, isLoading } = useQuery({
-    queryKey: ["role"],
-    queryFn: () => fetchRoles({ limit: 100, page: 1 }),
+    queryKey: ["roles", "assignable"],
+    queryFn: () => fetchRoles({ limit: 100, page: 1, assignable: true }),
   });
 
   return (
@@ -332,7 +335,9 @@ const UsersCreateForm = () => {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    <SelectItem value={"admin"}>Admin</SelectItem>
+                    {currentUser?.type === "admin" && (
+                      <SelectItem value={"admin"}>Admin</SelectItem>
+                    )}
                     <SelectItem value={"staff"}>Staff</SelectItem>
                   </SelectGroup>
                 </SelectContent>
