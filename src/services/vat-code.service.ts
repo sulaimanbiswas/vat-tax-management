@@ -74,7 +74,7 @@ export const softDeleteVatCode = async (id: string) => {
 export const restoreVatCode = async (id: string) => {
   try {
     const response = await api.put<IApiResponse<null>>(
-      `/vat-code/restore/${id}`,
+      `/vat-code/${id}/restore`,
     );
     return response.data;
   } catch (error) {
@@ -85,7 +85,7 @@ export const restoreVatCode = async (id: string) => {
 export const deleteVatCode = async (id: string) => {
   try {
     const response = await api.delete<IApiResponse<null>>(
-      `/vat-code/delete/${id}`,
+      `/vat-code/${id}/delete`,
     );
     return response.data;
   } catch (error) {
@@ -104,7 +104,7 @@ export const fetchTrashedVatCodes = async (filters: any) => {
 
   try {
     const response = await api.get<IApiResponse<IVatCode[]>>(
-      "/vat-code/trashed",
+      "/vat-code/trash",
       { params },
     );
     return response.data;

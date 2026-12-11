@@ -1,7 +1,15 @@
 "use client";
 
+import { settingsPermissions } from "@/constants/settings-permissions";
+import { usePermission } from "@/hooks/use-permission";
+
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   CheckCircle2,
   FileImage,
@@ -16,7 +24,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -40,6 +48,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  publicSiteSettings,
   SiteSettingsPayload,
   siteSettingsSchema,
 } from "@/modules/site-settings/site-settings.validation";
@@ -89,11 +98,14 @@ const defaults: SiteSettingsPayload = {
   social: { facebookUrl: "", linkedinUrl: "", youtubeUrl: "" },
 };
 
+const assetUploadKey = ["site-settings", "asset-upload"];
+
 function InputField({
   label,
   name,
   register,
   type = "text",
+  step,
   required,
   placeholder,
 }: any) {
@@ -106,8 +118,9 @@ function InputField({
       <Input
         id={name}
         type={type}
+        step={step}
         placeholder={placeholder}
-        {...register(name)}
+        {...register(name, { valueAsNumber: type === "number" })}
       />
     </div>
   );
@@ -140,6 +153,7 @@ function AssetField({
   onChange,
   hint,
   assetKind,
+  canEdit,
   square = false,
 }: {
   label: string;
@@ -147,29 +161,34 @@ function AssetField({
   onChange: (value: string) => void;
   hint: string;
   assetKind: SiteAssetKind;
+  canEdit: boolean;
   square?: boolean;
 }) {
-  const [isUploading, setIsUploading] = useState(false);
+  const { mutate: upload, isPending: isUploading } = useMutation({
+    mutationKey: assetUploadKey,
+    mutationFn: async (file: File) => {
+      const response = await uploadAsset(file, "site-assets", assetKind);
+      if (!response.data?.url) throw new Error("Upload returned no file path");
+      return response.data.url;
+    },
+    onSuccess: (url) => {
+      onChange(url);
+      toast.success("Image uploaded. Save Site Settings to apply it.");
+    },
+    onError: (error: any) => {
+      toast.error(
+        error?.response?.data?.message || error?.message || "Upload failed",
+      );
+    },
+  });
 
-  const handleFile = async (file?: File) => {
-    if (!file) return;
+  const handleFile = (file?: File) => {
+    if (!canEdit || !file) return;
     if (file.size > 2 * 1024 * 1024) {
       toast.error("Image must be 2 MB or smaller");
       return;
     }
-    try {
-      setIsUploading(true);
-      const response = await uploadAsset(file, "site-assets", assetKind);
-      if (!response.data?.url) throw new Error("Upload returned no file path");
-      onChange(response.data.url);
-      toast.success("Image stored in uploads/site-assets");
-    } catch (error: any) {
-      toast.error(
-        error?.response?.data?.message || error?.message || "Upload failed",
-      );
-    } finally {
-      setIsUploading(false);
-    }
+    upload(file);
   };
 
   return (
@@ -198,56 +217,74 @@ function AssetField({
         placeholder="Uploaded file path will appear here"
         className="bg-muted/30 text-xs"
       />
-      <div className="flex gap-2">
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          asChild
-          disabled={isUploading}
-        >
-          <label className="cursor-pointer">
-            {isUploading ? (
-              <Loader2 className="mr-2 size-4 animate-spin" />
-            ) : (
-              <Upload className="mr-2 size-4" />
-            )}
-            {isUploading ? "Uploading..." : "Upload"}
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp,image/x-icon"
-              className="hidden"
-              disabled={isUploading}
-              onChange={async (event) => {
-                const input = event.currentTarget;
-                await handleFile(input.files?.[0]);
-                input.value = "";
-              }}
-            />
-          </label>
-        </Button>
-        {value && (
+      {canEdit && (
+        <div className="flex gap-2">
           <Button
             type="button"
             size="sm"
-            variant="ghost"
-            onClick={() => onChange("")}
+            variant="outline"
+            asChild
+            disabled={!canEdit || isUploading}
           >
-            <Trash2 className="mr-2 size-4" /> Remove
+            <label className="cursor-pointer">
+              {isUploading ? (
+                <Loader2 className="mr-2 size-4 animate-spin" />
+              ) : (
+                <Upload className="mr-2 size-4" />
+              )}
+              {isUploading ? "Uploading..." : "Upload"}
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/x-icon"
+                className="hidden"
+                disabled={!canEdit || isUploading}
+                onChange={(event) => {
+                  const input = event.currentTarget;
+                  handleFile(input.files?.[0]);
+                  input.value = "";
+                }}
+              />
+            </label>
           </Button>
-        )}
-      </div>
+          {value && (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => onChange("")}
+            >
+              <Trash2 className="mr-2 size-4" /> Remove
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
 export default function SiteSettingsForm() {
+  const { hasPermission } = usePermission();
+  const canEdit = hasPermission([settingsPermissions.site.update]);
   const queryClient = useQueryClient();
+  const isUploading = useIsMutating({ mutationKey: assetUploadKey }) > 0;
   const form = useForm<SiteSettingsPayload>({
+    disabled: !canEdit,
     resolver: zodResolver(siteSettingsSchema) as any,
     defaultValues: defaults,
   });
   const { register, control, handleSubmit, reset, setValue, formState } = form;
+  const { dirtyFields, errors, isDirty } = formState;
+  const hasUnsavedChanges = isDirty || Object.keys(dirtyFields).length > 0;
+  const validationErrors = Object.entries(errors).flatMap(([section, fields]) =>
+    Object.entries(fields).map(([field, error]) => ({
+      key: `${section}.${field}`,
+      label: field
+        .replace(/([a-z])([A-Z])/g, "$1 $2")
+        .replace(/\bUrl\b/, "URL")
+        .replace(/^./, (letter) => letter.toUpperCase()),
+      message: error.message,
+    })),
+  );
   const branding = useWatch({ control, name: "branding" });
   const appearance = useWatch({ control, name: "appearance" });
   const localization = useWatch({ control, name: "localization" });
@@ -261,15 +298,24 @@ export default function SiteSettingsForm() {
   });
 
   useEffect(() => {
-    if (data?.data) reset(data.data);
+    if (data?.data) reset(data.data, { keepDirtyValues: true });
   }, [data, reset]);
 
   const mutation = useMutation({
     mutationFn: saveSiteSettings,
-    onSuccess: (response) => {
+    onSuccess: async (response) => {
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: ["site-settings"] }),
+        queryClient.cancelQueries({ queryKey: ["public-site-settings"] }),
+      ]);
+      // Keep registrations for inputs that stay mounted across saves.
+      reset(response.data, { keepFieldsRef: true });
+      queryClient.setQueryData(["site-settings"], response);
+      queryClient.setQueryData(["public-site-settings"], {
+        ...response,
+        data: publicSiteSettings(response.data),
+      });
       toast.success(response.message || "Site settings saved successfully");
-      queryClient.invalidateQueries({ queryKey: ["site-settings"] });
-      queryClient.invalidateQueries({ queryKey: ["public-site-settings"] });
     },
     onError: (error: any) =>
       toast.error(
@@ -284,7 +330,7 @@ export default function SiteSettingsForm() {
       </div>
     );
   }
-  if (isError) {
+  if (isError && !data) {
     return (
       <Card>
         <CardContent className="text-destructive py-12 text-center">
@@ -296,7 +342,11 @@ export default function SiteSettingsForm() {
 
   return (
     <form
-      onSubmit={handleSubmit((values) => mutation.mutate(values))}
+      noValidate
+      onSubmit={handleSubmit((values) => {
+        if (canEdit && !mutation.isPending && !isUploading)
+          mutation.mutate(values);
+      })}
       className="space-y-6 pb-12"
     >
       <div className="bg-card flex flex-col gap-4 rounded-xl border p-5 shadow-sm md:flex-row md:items-center md:justify-between">
@@ -315,25 +365,45 @@ export default function SiteSettingsForm() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          {!formState.isDirty && (
+          {!hasUnsavedChanges && !mutation.isPending && !isUploading && (
             <span className="flex items-center gap-1.5 text-xs text-emerald-600">
               <CheckCircle2 className="size-4" /> All changes saved
             </span>
           )}
-          <Button type="submit" disabled={mutation.isPending}>
-            <Save className="mr-2 size-4" />
-            {mutation.isPending ? "Saving..." : "Save Site Settings"}
-          </Button>
+          {canEdit && (
+            <Button type="submit" disabled={mutation.isPending || isUploading}>
+              <Save className="mr-2 size-4" />
+              {mutation.isPending
+                ? "Saving..."
+                : isUploading
+                  ? "Uploading..."
+                  : "Save Site Settings"}
+            </Button>
+          )}
         </div>
       </div>
 
-      {Object.keys(formState.errors).length > 0 && (
-        <div className="border-destructive/30 bg-destructive/5 text-destructive rounded-lg border px-4 py-3 text-sm">
-          Please review the invalid site-setting fields before saving.
+      {validationErrors.length > 0 && (
+        <div
+          role="alert"
+          className="border-destructive/30 bg-destructive/5 text-destructive rounded-lg border px-4 py-3 text-sm"
+        >
+          <p>Please correct these fields before saving.</p>
+          <ul className="mt-1 list-disc pl-5">
+            {validationErrors.map(({ key, label, message }) => (
+              <li key={key}>
+                {label} — {message}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
-      <Tabs defaultValue="general" className="space-y-5">
+      <Tabs
+        defaultValue="general"
+        className="space-y-5"
+        inert={mutation.isPending}
+      >
         <TabsList className="bg-card h-auto w-full justify-start overflow-x-auto rounded-lg border p-1">
           <TabsTrigger value="general">General</TabsTrigger>
           <TabsTrigger value="branding">Logo & Branding</TabsTrigger>
@@ -395,6 +465,7 @@ export default function SiteSettingsForm() {
             <div className="space-y-2">
               <Label>Default language</Label>
               <Select
+                disabled={!canEdit}
                 value={localization.defaultLanguage}
                 onValueChange={(value) =>
                   setValue(
@@ -439,6 +510,7 @@ export default function SiteSettingsForm() {
           >
             <AssetField
               label="Light logo"
+              canEdit={canEdit}
               assetKind="logo-light"
               value={branding.logoLight}
               hint="Primary logo for light backgrounds and sidebar."
@@ -448,6 +520,7 @@ export default function SiteSettingsForm() {
             />
             <AssetField
               label="Dark logo"
+              canEdit={canEdit}
               assetKind="logo-dark"
               value={branding.logoDark}
               hint="Alternative logo for dark theme."
@@ -457,6 +530,7 @@ export default function SiteSettingsForm() {
             />
             <AssetField
               label="Login logo"
+              canEdit={canEdit}
               assetKind="login-logo"
               value={branding.loginLogo}
               hint="Logo displayed on authentication screens."
@@ -466,6 +540,7 @@ export default function SiteSettingsForm() {
             />
             <AssetField
               label="Favicon"
+              canEdit={canEdit}
               assetKind="favicon"
               value={branding.favicon}
               hint="Square PNG, SVG or ICO shown in the browser tab."
@@ -476,6 +551,7 @@ export default function SiteSettingsForm() {
             />
             <AssetField
               label="Social share image"
+              canEdit={canEdit}
               assetKind="social-share-image"
               value={branding.socialShareImage}
               hint="Recommended 1200×630 image for link previews."
@@ -499,6 +575,7 @@ export default function SiteSettingsForm() {
               <div className="flex gap-2">
                 <Input
                   type="color"
+                  disabled={!canEdit}
                   className="w-14 p-1"
                   value={appearance.primaryColor}
                   onChange={(event) =>
@@ -515,6 +592,7 @@ export default function SiteSettingsForm() {
               <div className="flex gap-2">
                 <Input
                   type="color"
+                  disabled={!canEdit}
                   className="w-14 p-1"
                   value={appearance.primaryForegroundColor}
                   onChange={(event) =>
@@ -531,6 +609,7 @@ export default function SiteSettingsForm() {
             <div className="space-y-2">
               <Label>Default theme</Label>
               <Select
+                disabled={!canEdit}
                 value={appearance.defaultTheme}
                 onValueChange={(value) =>
                   setValue(
@@ -555,6 +634,7 @@ export default function SiteSettingsForm() {
               name="appearance.borderRadius"
               register={register}
               type="number"
+              step="any"
             />
             <div className="flex items-center gap-3 rounded-lg border p-4 sm:col-span-2">
               <div
@@ -602,6 +682,7 @@ export default function SiteSettingsForm() {
                 </p>
               </div>
               <Switch
+                disabled={!canEdit}
                 id="allowSearchIndexing"
                 checked={allowSearchIndexing}
                 onCheckedChange={(value) =>

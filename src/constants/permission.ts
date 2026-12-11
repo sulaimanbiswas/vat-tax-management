@@ -55,6 +55,7 @@ export const PERMISSIONS = {
   READ_ALL_TAX_DOCUMENT: "tax_document:read_all",
   READ_OWN_TAX_DOCUMENT: "tax_document:read_own",
   CREATE_TAX_DOCUMENT: "tax_document:create",
+  DELETE_TAX_DOCUMENT: "tax_document:delete",
 
   // COMPANY & COMPLIANCE SETTINGS PERMISSIONS
   READ_COMPANY_SETTINGS: "company_settings:read",
@@ -73,3 +74,14 @@ export const PERMISSIONS = {
   READ_ALL_ACTIVITY_LOG: "activity_log:read_all",
   READ_OWN_ACTIVITY_LOG: "activity_log:read_own",
 };
+
+export const dashboardReadPermissions = [
+  PERMISSIONS.READ_ALL_VDS_TDS,
+  PERMISSIONS.READ_OWN_VDS_TDS,
+  PERMISSIONS.READ_ALL_SUPPLIER,
+  PERMISSIONS.READ_OWN_SUPPLIER,
+  PERMISSIONS.READ_ALL_TAX_DOCUMENT,
+  PERMISSIONS.READ_OWN_TAX_DOCUMENT,
+  PERMISSIONS.READ_ALL_ACTIVITY_LOG,
+  PERMISSIONS.READ_OWN_ACTIVITY_LOG,
+];

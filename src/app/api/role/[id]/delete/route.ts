@@ -1,6 +1,9 @@
 import dbConnect from "@/config/dbConnect";
 import { PERMISSIONS } from "@/constants/permission";
-import { checkPermission } from "@/helpers/checkPermission";
+import {
+  checkDelegatedPermissions,
+  checkPermission,
+} from "@/helpers/checkPermission";
 import { withActivityLog } from "@/helpers/withActivityLog";
 import roleServices from "@/modules/role/role.service";
 import { catchAsync } from "@/shared/catchAsync";
@@ -20,6 +23,8 @@ export const PUT = withActivityLog(
 
       const { id } = await params;
 
+      const { data: role } = await roleServices.getRoleById(id, true);
+      checkDelegatedPermissions(request, role?.permissions ?? []);
       const result = await roleServices.deleteRole(id);
 
       return sendResponse({

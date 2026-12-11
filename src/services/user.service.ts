@@ -6,6 +6,10 @@ import {
   IUser,
 } from "@/modules/user/user.interface";
 
+type ListedUser = Omit<IUser, "role"> & {
+  role: { name: string; permissions: string[] } | null;
+};
+
 export const createUser = async (payload: ICreateUserPayload) => {
   try {
     const response = await api.post<IApiResponse<IUser>>("/user", payload);
@@ -27,7 +31,7 @@ export const fetchUsers = async (filters: any) => {
   if (filters?.type) params.type = filters.type;
 
   try {
-    const response = await api.get<IApiResponse<IUser[]>>("/user", {
+    const response = await api.get<IApiResponse<ListedUser[]>>("/user", {
       params,
     });
     return response.data;
@@ -68,7 +72,7 @@ export const softDeleteUser = async (id: string) => {
 
 export const restoreUser = async (id: string) => {
   try {
-    const response = await api.put<IApiResponse<null>>(`/user/restore/${id}`);
+    const response = await api.put<IApiResponse<null>>(`/user/${id}/restore`);
     return response.data;
   } catch (error) {
     throw error;
@@ -77,7 +81,7 @@ export const restoreUser = async (id: string) => {
 
 export const deleteUser = async (id: string) => {
   try {
-    const response = await api.delete<IApiResponse<null>>(`/user/delete/${id}`);
+    const response = await api.put<IApiResponse<null>>(`/user/${id}/delete`);
     return response.data;
   } catch (error) {
     throw error;
@@ -96,7 +100,7 @@ export const fetchTrashedUsers = async (filters: any) => {
   if (filters?.type) params.type = filters.type;
 
   try {
-    const response = await api.get<IApiResponse<IUser[]>>("/user/trashed", {
+    const response = await api.get<IApiResponse<IUser[]>>("/user/trash", {
       params,
     });
     return response.data;

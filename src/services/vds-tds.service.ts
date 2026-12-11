@@ -138,7 +138,7 @@ export const softDeleteVdsTds = async (id: string) => {
 export const restoreVdsTds = async (id: string) => {
   try {
     const response = await api.put<IApiResponse<null>>(
-      `/vds-tds/restore/${id}`,
+      `/vds-tds/${id}/restore`,
     );
     return response.data;
   } catch (error) {
@@ -149,7 +149,7 @@ export const restoreVdsTds = async (id: string) => {
 export const deleteVdsTds = async (id: string) => {
   try {
     const response = await api.delete<IApiResponse<null>>(
-      `/vds-tds/delete/${id}`,
+      `/vds-tds/${id}/delete`,
     );
     return response.data;
   } catch (error) {
@@ -170,10 +170,9 @@ export const fetchTrashedVdsTds = async (filters: any) => {
     params.supplierCategory = filters.supplierCategory;
 
   try {
-    const response = await api.get<IApiResponse<IVdsTds[]>>(
-      "/vds-tds/trashed",
-      { params },
-    );
+    const response = await api.get<IApiResponse<IVdsTds[]>>("/vds-tds/trash", {
+      params,
+    });
     return response.data;
   } catch (error) {
     throw error;

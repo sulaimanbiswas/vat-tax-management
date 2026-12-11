@@ -99,10 +99,10 @@ export function SiteSettingsProvider({
       ? `${routeName.replace(/\b\w/g, (letter) => letter.toUpperCase())} | ${baseTitle}`
       : baseTitle;
 
+    let favicon = document.querySelector<HTMLLinkElement>(
+      "link[data-site-favicon]",
+    );
     if (settings.branding.favicon) {
-      let favicon = document.querySelector<HTMLLinkElement>(
-        "link[data-site-favicon]",
-      );
       if (!favicon) {
         favicon = document.createElement("link");
         favicon.rel = "icon";
@@ -110,6 +110,8 @@ export function SiteSettingsProvider({
         document.head.appendChild(favicon);
       }
       favicon.href = settings.branding.favicon;
+    } else {
+      favicon?.remove();
     }
 
     const setManagedMeta = (

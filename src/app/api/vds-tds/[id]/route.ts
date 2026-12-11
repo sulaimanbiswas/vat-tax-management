@@ -18,6 +18,7 @@ export const GET = catchAsync(
     checkPermission(request, [
       PERMISSIONS.READ_OWN_VDS_TDS,
       PERMISSIONS.READ_ALL_VDS_TDS,
+      PERMISSIONS.UPDATE_VDS_TDS,
     ]);
 
     const { id } = await params;

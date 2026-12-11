@@ -1,4 +1,7 @@
 import z from "zod";
+import { PERMISSIONS } from "@/constants/permission";
+
+const knownPermissions = new Set<string>(Object.values(PERMISSIONS));
 
 export const createRoleZodSchema = z.object({
   name: z
@@ -7,13 +10,19 @@ export const createRoleZodSchema = z.object({
     .trim()
     .nonempty("Role name cannot be empty"),
   description: z.string().trim().optional(),
-  permissions: z.array(z.string()),
-  isDefault: z.boolean().default(false).optional(),
+  permissions: z.array(
+    z
+      .string()
+      .refine(
+        (permission) => knownPermissions.has(permission),
+        "Unknown permission",
+      ),
+  ),
   level: z
     .number()
     .nonnegative("Level must be a non-negative number")
     .optional(),
-  status: z.enum(["active", "inactive"]).default("active").optional(),
+  status: z.enum(["active", "inactive"]).optional(),
 });
 
 export const updateRoleZodSchema = createRoleZodSchema

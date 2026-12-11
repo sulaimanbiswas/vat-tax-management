@@ -30,6 +30,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useAuth } from "@/context/auth-context";
+import { dashboardReadPermissions, PERMISSIONS } from "@/constants/permission";
+import { usePermission } from "@/hooks/use-permission";
 import {
   DashboardSummary,
   fetchDashboardSummary,
@@ -68,15 +70,30 @@ const DashboardLoading = () => (
 
 const Dashboard = () => {
   const { user } = useAuth();
+  const { hasPermission } = usePermission();
+  const canReadSummary = hasPermission(dashboardReadPermissions);
+  const canCreateAssessment = hasPermission([PERMISSIONS.CREATE_VDS_TDS]);
   const { data, isLoading, isError, refetch, isFetching } =
     useQuery<DashboardSummary>({
       queryKey: ["dashboard-summary"],
       queryFn: fetchDashboardSummary,
+      enabled: canReadSummary,
       refetchInterval: 60_000,
       staleTime: 30_000,
     });
 
   if (isLoading) return <DashboardLoading />;
+
+  if (!canReadSummary) {
+    return (
+      <section className="border-border/80 bg-card border p-6">
+        <h1 className="text-xl font-semibold">Dashboard</h1>
+        <p className="text-muted-foreground mt-2 text-sm">
+          Your role has no access to dashboard summaries.
+        </p>
+      </section>
+    );
+  }
 
   if (isError || !data) {
     return (
@@ -100,6 +117,23 @@ const Dashboard = () => {
   }
 
   const { totals, period } = data;
+  const quickActions = [
+    [
+      Truck,
+      "Add supplier",
+      "/suppliers/create",
+      hasPermission([PERMISSIONS.CREATE_SUPPLIER]),
+    ],
+    [ReceiptText, "Create deduction", "/vds-tds/create", canCreateAssessment],
+    [FileCheck2, "View documents", "/tax-documents", data.access.documents],
+    [
+      Landmark,
+      "VAT codes",
+      "/vat-codes",
+      hasPermission([PERMISSIONS.READ_VAT_CODE]),
+    ],
+  ] as const;
+  const visibleActions = quickActions.filter(([, , , allowed]) => allowed);
   const hasDrafts = totals.draft > 0;
   const headline = totals.records
     ? hasDrafts
@@ -163,11 +197,13 @@ const Dashboard = () => {
                 </Link>
               </Button>
             )}
-            <Button size="lg" asChild>
-              <Link href="/vds-tds/create">
-                <FilePlus2 className="size-4" /> New VDS / TDS
-              </Link>
-            </Button>
+            {canCreateAssessment && (
+              <Button size="lg" asChild>
+                <Link href="/vds-tds/create">
+                  <FilePlus2 className="size-4" /> New VDS / TDS
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
       </section>
@@ -402,22 +438,16 @@ const Dashboard = () => {
             </p>
           </div>
           <div className="border-border/80 mt-6 grid grid-cols-2 border">
-            {[
-              [Truck, "Add supplier", "/suppliers/create"],
-              [ReceiptText, "Create deduction", "/vds-tds/create"],
-              [FileCheck2, "View documents", "/tax-documents"],
-              [Landmark, "VAT codes", "/vat-codes"],
-            ].map(([Icon, label, href], index) => {
-              const ActionIcon = Icon as typeof Truck;
+            {visibleActions.map(([ActionIcon, label, href], index) => {
               return (
                 <Link
-                  key={String(label)}
-                  href={String(href)}
+                  key={label}
+                  href={href}
                   className={`group hover:bg-primary/6 flex min-h-24 flex-col justify-between p-4 transition-colors ${index % 2 ? "border-l" : ""} ${index > 1 ? "border-t" : ""} border-border/80`}
                 >
                   <ActionIcon className="text-primary size-4" />
                   <span className="flex items-center justify-between gap-2 text-[11px] font-semibold">
-                    {String(label)}
+                    {label}
                     <ArrowUpRight className="text-muted-foreground group-hover:text-primary size-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
                 </Link>

@@ -1,6 +1,11 @@
 import dbConnect from "@/config/dbConnect";
 import { PERMISSIONS } from "@/constants/permission";
 import { checkPermission } from "@/helpers/checkPermission";
+import {
+  checkAccountType,
+  checkAssignableRole,
+  checkManagedUser,
+} from "@/helpers/checkUserManagementAccess";
 import { withActivityLog } from "@/helpers/withActivityLog";
 import userServices from "@/modules/user/user.service";
 import UserValidation from "@/modules/user/user.validation";
@@ -15,10 +20,13 @@ export const GET = catchAsync(
   ) => {
     await dbConnect();
 
-    checkPermission(request, [PERMISSIONS.READ_USER]);
+    checkPermission(request, [PERMISSIONS.READ_USER, PERMISSIONS.UPDATE_USER]);
 
     const { id } = await params;
 
+    if (!checkPermission(request, [PERMISSIONS.READ_USER], false)) {
+      await checkManagedUser(request, id);
+    }
     const result = await userServices.getUserById(id);
 
     return sendResponse({
@@ -47,6 +55,11 @@ export const PATCH = withActivityLog(
 
       const validatedData =
         await UserValidation.updateUserZodSchema.parseAsync(payload);
+      await checkManagedUser(request, id);
+      checkAccountType(request, validatedData.type);
+      if (validatedData.role !== undefined) {
+        await checkAssignableRole(request, validatedData.role);
+      }
 
       const result = await userServices.updateUserById(id, validatedData);
 
@@ -75,6 +88,7 @@ export const DELETE = withActivityLog(
 
       const { id } = await params;
 
+      await checkManagedUser(request, id);
       const result = await userServices.softDelete(id, currentUserId);
 
       return sendResponse({

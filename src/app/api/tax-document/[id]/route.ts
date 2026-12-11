@@ -1,6 +1,5 @@
 import dbConnect from "@/config/dbConnect";
 import { PERMISSIONS } from "@/constants/permission";
-import { ApiError } from "@/errors/api-error";
 import { checkPermission } from "@/helpers/checkPermission";
 import { withActivityLog } from "@/helpers/withActivityLog";
 import taxDocumentServices from "@/modules/tax-document/tax-document.service";
@@ -16,15 +15,13 @@ export const GET = catchAsync(
     checkPermission(request, [
       PERMISSIONS.READ_ALL_TAX_DOCUMENT,
       PERMISSIONS.READ_OWN_TAX_DOCUMENT,
-      PERMISSIONS.READ_ALL_VDS_TDS,
-      PERMISSIONS.READ_OWN_VDS_TDS,
     ]);
     await dbConnect();
     const { id } = await params;
     const userId = request.headers.get("x-user-id") || "";
     const canReadAll = checkPermission(
       request,
-      [PERMISSIONS.READ_ALL_TAX_DOCUMENT, PERMISSIONS.READ_ALL_VDS_TDS],
+      [PERMISSIONS.READ_ALL_TAX_DOCUMENT],
       false,
     );
     const data = await taxDocumentServices.getTaxDocumentById(
@@ -48,19 +45,21 @@ export const DELETE = withActivityLog(
       request: NextRequest,
       { params }: { params: Promise<{ id: string }> },
     ) => {
-      const userType = request.headers.get("x-user-type")?.toLowerCase();
-      const userRole = request.headers.get("x-user-role")?.toLowerCase();
-
-      if (userType !== "admin" && userRole !== "admin") {
-        throw new ApiError(
-          403,
-          "Only an administrator can delete a generated tax document.",
-        );
-      }
+      checkPermission(request, [PERMISSIONS.DELETE_TAX_DOCUMENT]);
+      const canReadAll = checkPermission(
+        request,
+        [PERMISSIONS.READ_ALL_TAX_DOCUMENT],
+        false,
+      );
+      if (!canReadAll)
+        checkPermission(request, [PERMISSIONS.READ_OWN_TAX_DOCUMENT]);
 
       await dbConnect();
       const { id } = await params;
-      const data = await taxDocumentServices.deleteTaxDocument(id);
+      const data = await taxDocumentServices.deleteTaxDocument(
+        id,
+        canReadAll ? undefined : request.headers.get("x-user-id") || "",
+      );
 
       return sendResponse({
         statusCode: 200,

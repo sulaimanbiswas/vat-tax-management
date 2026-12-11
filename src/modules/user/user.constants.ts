@@ -42,3 +42,9 @@ export const userDefaultPopulateFields = [
     select: "name permissions",
   },
 ];
+
+export const activeRolePopulate = {
+  path: "role",
+  select: "name permissions",
+  match: { status: { $ne: "inactive" } },
+};

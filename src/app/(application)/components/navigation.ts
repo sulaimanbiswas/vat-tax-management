@@ -13,6 +13,7 @@ import {
   User,
 } from "lucide-react";
 import { PERMISSIONS } from "@/constants/permission";
+import { settingsPermissions } from "@/constants/settings-permissions";
 
 export interface NavigationItem {
   title: string;
@@ -79,8 +80,6 @@ export const navigationGroups: NavigationGroup[] = [
         permissions: [
           PERMISSIONS.READ_ALL_TAX_DOCUMENT,
           PERMISSIONS.READ_OWN_TAX_DOCUMENT,
-          PERMISSIONS.READ_ALL_VDS_TDS,
-          PERMISSIONS.READ_OWN_VDS_TDS,
         ],
       },
       {
@@ -122,35 +121,21 @@ export const navigationGroups: NavigationGroup[] = [
         url: "/company-settings",
         icon: Building2,
         keywords: ["company", "organization", "business settings"],
-        permissions: [
-          PERMISSIONS.READ_COMPANY_SETTINGS,
-          PERMISSIONS.UPDATE_COMPANY_SETTINGS,
-          PERMISSIONS.READ_ALL_VDS_TDS,
-        ],
+        permissions: settingsPermissions.company.view,
       },
       {
         title: "Document Settings",
         url: "/document-settings",
         icon: Files,
         keywords: ["documents", "template", "certificate settings"],
-        permissions: [
-          PERMISSIONS.READ_DOCUMENT_SETTINGS,
-          PERMISSIONS.UPDATE_DOCUMENT_SETTINGS,
-          PERMISSIONS.READ_COMPANY_SETTINGS,
-          PERMISSIONS.READ_ALL_VDS_TDS,
-        ],
+        permissions: settingsPermissions.document.view,
       },
       {
         title: "Site Settings",
         url: "/site-settings",
         icon: Palette,
         keywords: ["site", "branding", "theme", "appearance"],
-        permissions: [
-          PERMISSIONS.READ_SITE_SETTINGS,
-          PERMISSIONS.UPDATE_SITE_SETTINGS,
-          PERMISSIONS.READ_COMPANY_SETTINGS,
-          PERMISSIONS.READ_ALL_VDS_TDS,
-        ],
+        permissions: settingsPermissions.site.view,
       },
     ],
   },

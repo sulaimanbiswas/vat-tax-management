@@ -121,8 +121,12 @@ const getAllLoginHistories = async (
 
 const getLoginHistoryById = async (
   id: string,
+  userId?: string,
 ): Promise<IGenericResponse<ILoginHistory>> => {
-  const result = await LoginHistory.findById(id)
+  const result = await LoginHistory.findOne({
+    _id: id,
+    ...(userId === undefined ? {} : { userId }),
+  })
     .populate(loginHistoryDefaultPopulateFields)
     .select(loginHistoryDefaultSelectFields.join(" "))
     .lean();

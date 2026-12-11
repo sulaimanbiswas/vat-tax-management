@@ -1,5 +1,8 @@
 "use client";
 
+import { settingsPermissions } from "@/constants/settings-permissions";
+import { usePermission } from "@/hooks/use-permission";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -143,8 +146,11 @@ const SectionCard = ({ icon: Icon, title, description, children }: any) => (
 );
 
 export default function CompanySettingsForm() {
+  const { hasPermission } = usePermission();
+  const canEdit = hasPermission([settingsPermissions.company.update]);
   const queryClient = useQueryClient();
   const form = useForm<any>({
+    disabled: !canEdit,
     resolver: zodResolver(companySettingsSchema) as any,
     defaultValues: defaults,
   });
@@ -207,7 +213,9 @@ export default function CompanySettingsForm() {
 
   return (
     <form
-      onSubmit={handleSubmit((values) => mutation.mutate(values))}
+      onSubmit={handleSubmit((values) => {
+        if (canEdit) mutation.mutate(values);
+      })}
       className="space-y-6 pb-12"
     >
       <div className="bg-card flex flex-col gap-4 rounded-xl border p-5 shadow-sm md:flex-row md:items-center md:justify-between">
@@ -231,10 +239,12 @@ export default function CompanySettingsForm() {
               <CheckCircle2 className="size-4" /> All changes saved
             </span>
           )}
-          <Button type="submit" disabled={mutation.isPending}>
-            <Save className="mr-2 size-4" />
-            {mutation.isPending ? "Saving..." : "Save Settings"}
-          </Button>
+          {canEdit && (
+            <Button type="submit" disabled={mutation.isPending}>
+              <Save className="mr-2 size-4" />
+              {mutation.isPending ? "Saving..." : "Save Settings"}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -295,6 +305,7 @@ export default function CompanySettingsForm() {
               render={({ field, fieldState }) => (
                 <DatePicker
                   id={field.name}
+                  disabled={!canEdit}
                   label="Incorporation date"
                   value={field.value}
                   onChange={field.onChange}
@@ -313,6 +324,7 @@ export default function CompanySettingsForm() {
               render={({ field, fieldState }) => (
                 <DatePicker
                   id={field.name}
+                  disabled={!canEdit}
                   label="Trade license expiry"
                   value={field.value}
                   onChange={field.onChange}
@@ -356,6 +368,7 @@ export default function CompanySettingsForm() {
               render={({ field, fieldState }) => (
                 <DatePicker
                   id={field.name}
+                  disabled={!canEdit}
                   label="VAT registration date"
                   value={field.value}
                   onChange={field.onChange}
@@ -366,6 +379,7 @@ export default function CompanySettingsForm() {
             <div className="space-y-2">
               <Label>VAT registration type</Label>
               <Select
+                disabled={!canEdit}
                 value={registrationType}
                 onValueChange={(v) =>
                   setValue("tax.vatRegistrationType", v, { shouldDirty: true })

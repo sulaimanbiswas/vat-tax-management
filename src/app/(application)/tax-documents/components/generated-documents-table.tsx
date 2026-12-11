@@ -34,17 +34,16 @@ import {
   fetchTaxDocuments,
 } from "@/services/tax-document.service";
 import { ConfirmDialog } from "@/components/partial/confirm-dialog";
-import { useAuth } from "@/context/auth-context";
+import { PERMISSIONS } from "@/constants/permission";
+import { usePermission } from "@/hooks/use-permission";
 import { toast } from "sonner";
 
 export default function GeneratedDocumentsTable() {
   const [page, setPage] = useState(1);
   const [selectedDocument, setSelectedDocument] = useState<any | null>(null);
   const queryClient = useQueryClient();
-  const { user } = useAuth();
-  const isAdmin =
-    user?.type?.toLowerCase() === "admin" ||
-    user?.role?.name?.toLowerCase() === "admin";
+  const { hasPermission } = usePermission();
+  const canDelete = hasPermission([PERMISSIONS.DELETE_TAX_DOCUMENT]);
   const limit = 10;
   const { data, isLoading, isError } = useQuery({
     queryKey: ["tax-documents", page],
@@ -189,7 +188,7 @@ export default function GeneratedDocumentsTable() {
                             <ExternalLink className="size-4" /> Open
                           </Link>
                         </Button>
-                        {isAdmin && (
+                        {canDelete && (
                           <Button
                             size="sm"
                             variant="destructive"

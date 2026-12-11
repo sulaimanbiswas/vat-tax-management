@@ -1,5 +1,8 @@
 "use client";
 
+import { PERMISSIONS } from "@/constants/permission";
+import { usePermission } from "@/hooks/use-permission";
+
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Card } from "@/components/ui/card";
@@ -92,7 +95,12 @@ const ActivityLogsFilter = ({
     return () => clearTimeout(timer);
   }, [userSearchTerm]);
 
+  const { hasPermission } = usePermission();
+  const canFilterUsers =
+    hasPermission([PERMISSIONS.READ_ALL_LOGIN_HISTORY]) &&
+    hasPermission([PERMISSIONS.READ_USER]);
   const { data: usersData, isLoading: isUsersLoading } = useQuery({
+    enabled: canFilterUsers,
     queryKey: ["users", "filter", debouncedUserSearch],
     queryFn: () =>
       fetchUsers({
@@ -233,55 +241,56 @@ const ActivityLogsFilter = ({
                   </PopoverContent>
                 </Popover>
               </Field>
-
-              <Field className="max-w-full md:col-span-2 lg:col-span-2">
-                <FieldLabel htmlFor="employee-select">Select User</FieldLabel>
-                <div className="relative">
-                  <Combobox
-                    items={
-                      usersData?.data.map((user) => ({
-                        label: user.name,
-                        value: (user as any)._id,
-                      })) || []
-                    }
-                    value={userId || ""}
-                    onValueChange={setUserId}
-                  >
-                    <ComboboxInput
-                      id="employee-select"
-                      placeholder="Type to search..."
-                      value={
-                        userId && userMap[userId]
-                          ? userMap[userId]
-                          : userSearchTerm
+              {canFilterUsers && (
+                <Field className="max-w-full md:col-span-2 lg:col-span-2">
+                  <FieldLabel htmlFor="employee-select">Select User</FieldLabel>
+                  <div className="relative">
+                    <Combobox
+                      items={
+                        usersData?.data.map((user) => ({
+                          label: user.name,
+                          value: (user as any)._id,
+                        })) || []
                       }
-                      onChange={(e: any) => {
-                        setUserSearchTerm(e.target.value);
-                        if (userId) setUserId(null);
-                      }}
-                    />
-                    <ComboboxContent>
-                      <ComboboxEmpty>
-                        {isUsersLoading ? "Searching..." : "No users found."}
-                      </ComboboxEmpty>
-                      <ComboboxList>
-                        {(item: { label: string; value: string }) => (
-                          <ComboboxItem
-                            key={item.value}
-                            value={item.value}
-                            onSelect={() => {
-                              setUserId(item.value);
-                              setUserSearchTerm("");
-                            }}
-                          >
-                            {item.label}
-                          </ComboboxItem>
-                        )}
-                      </ComboboxList>
-                    </ComboboxContent>
-                  </Combobox>
-                </div>
-              </Field>
+                      value={userId || ""}
+                      onValueChange={setUserId}
+                    >
+                      <ComboboxInput
+                        id="employee-select"
+                        placeholder="Type to search..."
+                        value={
+                          userId && userMap[userId]
+                            ? userMap[userId]
+                            : userSearchTerm
+                        }
+                        onChange={(e: any) => {
+                          setUserSearchTerm(e.target.value);
+                          if (userId) setUserId(null);
+                        }}
+                      />
+                      <ComboboxContent>
+                        <ComboboxEmpty>
+                          {isUsersLoading ? "Searching..." : "No users found."}
+                        </ComboboxEmpty>
+                        <ComboboxList>
+                          {(item: { label: string; value: string }) => (
+                            <ComboboxItem
+                              key={item.value}
+                              value={item.value}
+                              onSelect={() => {
+                                setUserId(item.value);
+                                setUserSearchTerm("");
+                              }}
+                            >
+                              {item.label}
+                            </ComboboxItem>
+                          )}
+                        </ComboboxList>
+                      </ComboboxContent>
+                    </Combobox>
+                  </div>
+                </Field>
+              )}
 
               <Field className="max-w-full md:col-span-2 lg:col-span-2">
                 <FieldLabel htmlFor="action-select">Select Action</FieldLabel>

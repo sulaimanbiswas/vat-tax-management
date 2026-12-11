@@ -86,7 +86,7 @@ export const softDeleteSupplier = async (id: string) => {
 export const restoreSupplier = async (id: string) => {
   try {
     const response = await api.put<IApiResponse<null>>(
-      `/supplier/restore/${id}`,
+      `/supplier/${id}/restore`,
     );
     return response.data;
   } catch (error) {
@@ -97,7 +97,7 @@ export const restoreSupplier = async (id: string) => {
 export const deleteSupplier = async (id: string) => {
   try {
     const response = await api.delete<IApiResponse<null>>(
-      `/supplier/delete/${id}`,
+      `/supplier/${id}/delete`,
     );
     return response.data;
   } catch (error) {
@@ -119,7 +119,7 @@ export const fetchTrashedSuppliers = async (filters: any) => {
 
   try {
     const response = await api.get<IApiResponse<ISupplier[]>>(
-      "/supplier/trashed",
+      "/supplier/trash",
       { params },
     );
     return response.data;

@@ -1,5 +1,7 @@
 "use client";
 
+import { useAuth } from "@/context/auth-context";
+
 import UserCertificateAsset from "./user-certificate-asset";
 
 import { Button } from "@/components/ui/button";
@@ -37,6 +39,7 @@ import z from "zod";
 
 const UsersEditForm = ({ userId }: { userId: string }) => {
   const queryClient = useQueryClient();
+  const { user: currentUser } = useAuth();
   const router = useRouter();
 
   const { data: user, isLoading } = useQuery({
@@ -94,6 +97,7 @@ const UsersEditForm = ({ userId }: { userId: string }) => {
         description: "User has been updated successfully.",
       });
       queryClient.invalidateQueries({ queryKey: ["users"] });
+      queryClient.invalidateQueries({ queryKey: ["authUser"] });
 
       router.push("/users");
       form.reset();
@@ -110,8 +114,8 @@ const UsersEditForm = ({ userId }: { userId: string }) => {
   };
 
   const { data: roles, isLoading: isRolesLoading } = useQuery({
-    queryKey: ["role"],
-    queryFn: () => fetchRoles({ limit: 100, page: 1 }),
+    queryKey: ["roles", "assignable"],
+    queryFn: () => fetchRoles({ limit: 100, page: 1, assignable: true }),
   });
 
   return (
@@ -360,7 +364,9 @@ const UsersEditForm = ({ userId }: { userId: string }) => {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    <SelectItem value={"admin"}>Admin</SelectItem>
+                    {currentUser?.type === "admin" && (
+                      <SelectItem value={"admin"}>Admin</SelectItem>
+                    )}
                     <SelectItem value={"staff"}>Staff</SelectItem>
                   </SelectGroup>
                 </SelectContent>

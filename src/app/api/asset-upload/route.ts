@@ -1,5 +1,5 @@
-import dbConnect from "@/config/dbConnect";
 import { PERMISSIONS } from "@/constants/permission";
+import { settingsPermissions } from "@/constants/settings-permissions";
 import { ApiError } from "@/errors/api-error";
 import { checkPermission } from "@/helpers/checkPermission";
 import {
@@ -12,7 +12,6 @@ import sendResponse from "@/shared/sendResponse";
 import { NextRequest } from "next/server";
 
 export const POST = catchAsync(async (request: NextRequest) => {
-  await dbConnect();
   const formData = await request.formData();
   const file = formData.get("file");
   const scopeValue = String(formData.get("scope") || "");
@@ -30,15 +29,8 @@ export const POST = catchAsync(async (request: NextRequest) => {
     scopeValue === "user-assets"
       ? [PERMISSIONS.CREATE_USER, PERMISSIONS.UPDATE_USER]
       : scopeValue === "document-assets"
-        ? [
-            PERMISSIONS.UPDATE_DOCUMENT_SETTINGS,
-            PERMISSIONS.UPDATE_COMPANY_SETTINGS,
-            PERMISSIONS.UPDATE_VDS_TDS,
-          ]
-        : [
-            PERMISSIONS.UPDATE_SITE_SETTINGS,
-            PERMISSIONS.UPDATE_COMPANY_SETTINGS,
-          ],
+        ? [settingsPermissions.document.update]
+        : [settingsPermissions.site.update],
   );
 
   const data = await storeUploadedAsset(file, scopeValue, kindValue);

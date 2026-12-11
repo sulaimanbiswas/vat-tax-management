@@ -33,3 +33,19 @@ export const checkPermission = (
 
   return hasPermission;
 };
+
+export const checkDelegatedPermissions = (
+  request: NextRequest,
+  permissions: string[],
+) => {
+  if (
+    permissions.some(
+      (permission) => !checkPermission(request, [permission], false),
+    )
+  ) {
+    throw new ApiError(
+      403,
+      "You can only manage permissions granted to your role.",
+    );
+  }
+};

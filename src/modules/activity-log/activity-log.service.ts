@@ -128,8 +128,12 @@ const getAllActivityLogs = async (
 
 const getActivityLogById = async (
   id: string,
+  userId?: string,
 ): Promise<IGenericResponse<IActivityLog>> => {
-  const result = await ActivityLog.findById(id)
+  const result = await ActivityLog.findOne({
+    _id: id,
+    ...(userId === undefined ? {} : { userId }),
+  })
     .populate(activityLogDefaultPopulateFields)
     .select(activityLogDefaultSelectFields.join(" "))
     .lean();

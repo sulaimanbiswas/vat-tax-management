@@ -25,6 +25,7 @@ export const fetchRoles = async (filters: any) => {
   if (filters?.role) params.role = filters.role;
   if (filters?.status) params.status = filters.status;
   if (filters?.type) params.type = filters.type;
+  if (filters?.assignable) params.assignable = "true";
 
   try {
     const response = await api.get<IApiResponse<IRole[]>>("/role", {
@@ -68,7 +69,7 @@ export const softDeleteRole = async (id: string) => {
 
 export const restoreRole = async (id: string) => {
   try {
-    const response = await api.put<IApiResponse<null>>(`/role/restore/${id}`);
+    const response = await api.put<IApiResponse<null>>(`/role/${id}/restore`);
     return response.data;
   } catch (error) {
     throw error;
@@ -77,7 +78,7 @@ export const restoreRole = async (id: string) => {
 
 export const deleteRole = async (id: string) => {
   try {
-    const response = await api.delete<IApiResponse<null>>(`/role/delete/${id}`);
+    const response = await api.put<IApiResponse<null>>(`/role/${id}/delete`);
     return response.data;
   } catch (error) {
     throw error;
@@ -96,7 +97,7 @@ export const fetchTrashedRoles = async (filters: any) => {
   if (filters?.type) params.type = filters.type;
 
   try {
-    const response = await api.get<IApiResponse<IRole[]>>("/role/trashed", {
+    const response = await api.get<IApiResponse<IRole[]>>("/role/trash", {
       params,
     });
     return response.data;

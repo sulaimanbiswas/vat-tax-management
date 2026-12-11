@@ -1,97 +1,69 @@
+import dbConnect from "@/config/dbConnect";
 import ENV from "@/config/env";
-import { NextRequest, NextResponse } from "next/server";
+import { PERMISSIONS } from "@/constants/permission";
+import { activeRolePopulate } from "@/modules/user/user.constants";
+import User from "@/modules/user/user.model";
+import { globalErrorHandler } from "@/shared/globalErrorHandler";
 import { jwtVerify } from "jose";
+import { isValidObjectId } from "mongoose";
+import { NextRequest, NextResponse } from "next/server";
+
+const knownPermissions = new Set<string>(Object.values(PERMISSIONS));
+
+const unauthorized = () =>
+  NextResponse.json(
+    {
+      statusCode: 401,
+      success: false,
+      message: "Invalid or expired session. Please log in.",
+    },
+    { status: 401 },
+  );
 
 export const authProxy = async (request: NextRequest, baseHeaders: Headers) => {
+  const impersonateToken = request.headers.get("x-impersonate-token");
+  const token = impersonateToken ?? request.cookies.get("accessToken")?.value;
+  const secret = impersonateToken
+    ? ENV.JWT_IMPERSONATE_TOKEN_SECRET
+    : ENV.JWT_ACCESS_TOKEN_SECRET;
+  if (!token || !secret) return unauthorized();
+
+  let userId: string;
   try {
-    const secret = new TextEncoder().encode(ENV.JWT_ACCESS_TOKEN_SECRET!);
-
-    const impersonateToken = request.headers.get("x-impersonate-token");
-
-    if (impersonateToken) {
-      try {
-        const verifySecret = new TextEncoder().encode(
-          ENV.JWT_IMPERSONATE_TOKEN_SECRET || ENV.JWT_ACCESS_TOKEN_SECRET!,
-        );
-        const { payload } = await jwtVerify(impersonateToken, verifySecret);
-
-        const userRole = payload.role as any;
-        let allPermissions: string[] = [];
-
-        if (
-          userRole &&
-          typeof userRole === "object" &&
-          userRole.permissions &&
-          Array.isArray(userRole.permissions)
-        ) {
-          allPermissions = [...userRole.permissions];
-        }
-
-        const requestHeaders = new Headers(baseHeaders);
-        requestHeaders.set("x-user-id", payload.userId as string);
-        requestHeaders.set("x-user-email", payload.email as string);
-        requestHeaders.set("x-user-type", payload.type as string);
-        requestHeaders.set("x-user-role", userRole?.name || "");
-        requestHeaders.set("x-user-permissions", allPermissions.join(","));
-
-        return NextResponse.next({
-          request: {
-            headers: requestHeaders,
-          },
-        });
-      } catch (impError) {
-        console.error("Impersonate token failed in proxy:", impError);
-      }
-    }
-
-    const token = request.cookies.get("accessToken")?.value;
-
-    if (!token) {
-      return NextResponse.json(
-        {
-          statusCode: 401,
-          success: false,
-          message: "Unauthorized Access. Please login first.",
-        },
-        { status: 401 },
-      );
-    }
-
-    const { payload } = await jwtVerify(token, secret);
-
-    const userRole = payload.role as any;
-    let allPermissions: string[] = [];
-
+    const { payload } = await jwtVerify(
+      token,
+      new TextEncoder().encode(secret),
+    );
     if (
-      userRole &&
-      typeof userRole === "object" &&
-      userRole.permissions &&
-      Array.isArray(userRole.permissions)
+      typeof payload.userId !== "string" ||
+      !isValidObjectId(payload.userId)
     ) {
-      allPermissions = [...userRole.permissions];
+      return unauthorized();
     }
+    userId = payload.userId;
+  } catch {
+    return unauthorized();
+  }
+
+  try {
+    await dbConnect();
+    const user = await User.findOne({ _id: userId, status: "active" })
+      .select("email type role")
+      .populate<{ role: { permissions: string[] } | null }>(activeRolePopulate)
+      .lean();
+    if (!user) return unauthorized();
 
     const requestHeaders = new Headers(baseHeaders);
-    requestHeaders.set("x-user-id", payload.userId as string);
-    requestHeaders.set("x-user-email", payload.email as string);
-    requestHeaders.set("x-user-type", payload.type as string);
-    requestHeaders.set("x-user-role", userRole?.name || "");
-    requestHeaders.set("x-user-permissions", allPermissions.join(","));
-
-    return NextResponse.next({
-      request: {
-        headers: requestHeaders,
-      },
-    });
-  } catch (error) {
-    return NextResponse.json(
-      {
-        statusCode: 401,
-        success: false,
-        message: "Invalid or expired token. Please login again.",
-        error: error as Error,
-      },
-      { status: 401 },
+    requestHeaders.set("x-user-id", userId);
+    requestHeaders.set("x-user-email", user.email);
+    requestHeaders.set("x-user-type", user.type);
+    const permissions = (user.role?.permissions ?? []).filter((permission) =>
+      knownPermissions.has(permission),
     );
+    requestHeaders.set("x-user-permissions", permissions.join(","));
+
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  } catch (error) {
+    return globalErrorHandler(error);
   }
 };

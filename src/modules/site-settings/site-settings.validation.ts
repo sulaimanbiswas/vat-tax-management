@@ -82,3 +82,27 @@ export const siteSettingsSchema = z.object({
 });
 
 export type SiteSettingsPayload = z.infer<typeof siteSettingsSchema>;
+
+export const publicSiteSettings = ({
+  general,
+  branding,
+  appearance,
+  localization,
+  seo,
+  footer,
+  social,
+}: SiteSettingsPayload): SiteSettingsPayload => ({
+  general: {
+    siteName: general.siteName,
+    shortName: general.shortName,
+    tagline: general.tagline,
+    description: general.description,
+    siteUrl: general.siteUrl,
+  },
+  branding,
+  appearance,
+  localization,
+  seo,
+  footer,
+  social,
+});

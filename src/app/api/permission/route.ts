@@ -14,7 +14,9 @@ export const GET = catchAsync(async (request: NextRequest) => {
   ]);
   await dbConnect();
 
-  const result = await PermissionService.getAllPermissions();
+  const result = PermissionService.getAllPermissions().filter((permission) =>
+    checkPermission(request, [permission], false),
+  );
 
   return sendResponse({
     statusCode: 200,

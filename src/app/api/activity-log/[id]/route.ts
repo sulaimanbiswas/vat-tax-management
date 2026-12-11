@@ -20,7 +20,12 @@ export const GET = catchAsync(
 
     const { id } = await params;
 
-    const result = await activityLogServices.getActivityLogById(id);
+    const result = await activityLogServices.getActivityLogById(
+      id,
+      checkPermission(request, [PERMISSIONS.READ_ALL_ACTIVITY_LOG], false)
+        ? undefined
+        : request.headers.get("x-user-id") || "",
+    );
 
     return sendResponse({
       statusCode: 200,
