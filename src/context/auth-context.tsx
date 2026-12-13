@@ -14,7 +14,7 @@ interface IAuthContext {
   appLoading: boolean;
   loading: boolean;
   checkAuth: () => Promise<void>;
-  login: (payload: ILoginPayload) => Promise<void>;
+  login: (payload: ILoginPayload) => Promise<boolean>;
   logout: () => Promise<void>;
 }
 
@@ -71,6 +71,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setLoading(true);
     try {
       const response = await api.post("/auth/login", payload);
+      if (response.status === 202) {
+        toast.info(response.data.message);
+        return true;
+      }
 
       if (response.status === 200) {
         toast.success("Login successful", {
@@ -88,12 +92,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     } finally {
       setLoading(false);
     }
+    return false;
   };
 
   const logout = async () => {
     setLoading(true);
     try {
-      await api.post("/auth/logout");
+      const logoutRequest = () => api.post("/auth/logout");
+      if (navigator.locks) await navigator.locks.request("vds-tds-session-refresh", logoutRequest);
+      else await logoutRequest();
       toast.success("Logout successful", {
         description: "You have successfully logged out.",
       });

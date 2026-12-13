@@ -2,13 +2,14 @@ import { IGenericResponse, IPaginationOptions } from "@/interface/response";
 import {
   ICreateSupplierPayload,
   IEditSupplierPayload,
+  IPsrResetBatch,
   IPsrResetResult,
   ISupplier,
   ISupplierFilters,
 } from "./supplier.interface";
 import Supplier from "./supplier.model";
 import { ApiError } from "@/errors/api-error";
-import { calculatePagination } from "@/helpers/paginationHelper";
+import { calculatePagination, literalSearch } from "@/helpers/paginationHelper";
 import {
   supplierDefaultPopulateFields,
   supplierDefaultSelectFields,
@@ -16,6 +17,9 @@ import {
 } from "./supplier.constants";
 import { SortOrder } from "mongoose";
 import { getCurrentPsrFinancialYear } from "./supplier-psr";
+import { randomUUID } from "node:crypto";
+import { addMonths } from "date-fns";
+import { TZDate } from "react-day-picker";
 
 const createSupplier = async (
   payload: ICreateSupplierPayload,
@@ -48,7 +52,7 @@ const getAllSuppliers = async (
   if (searchTerm) {
     andConditions.push({
       $or: supplierSearchableFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
+        [field]: { $regex: literalSearch(searchTerm), $options: "i" },
       })),
     });
   }
@@ -160,10 +164,20 @@ const updateSupplierById = async (
     }
   }
 
-  const result = await Supplier.findByIdAndUpdate(id, payload, {
-    returnDocument: "after",
-    runValidators: true,
-  })
+  const changesPsr =
+    Object.hasOwn(payload, "psrSubmitted") ||
+    Object.hasOwn(payload, "psrFinancialYear");
+  const result = await Supplier.findByIdAndUpdate(
+    id,
+    {
+      $set: payload,
+      ...(changesPsr ? { $unset: { psrReset: 1 } } : {}),
+    },
+    {
+      returnDocument: "after",
+      runValidators: true,
+    },
+  )
     .populate(supplierDefaultPopulateFields)
     .select(supplierDefaultSelectFields.join(" "));
 
@@ -179,17 +193,64 @@ const updateSupplierById = async (
 const resetOutdatedPsr = async (
   currentUserId: string,
 ): Promise<IPsrResetResult> => {
-  const financialYear = getCurrentPsrFinancialYear();
+  const resetAt = new Date();
+  const financialYear = getCurrentPsrFinancialYear(resetAt);
+  const expiresAt = addMonths(new TZDate(resetAt, "Asia/Dhaka"), 1);
   const { modifiedCount } = await Supplier.updateMany(
     {
       isDeleted: { $ne: true },
       psrSubmitted: true,
       psrFinancialYear: { $ne: financialYear },
     },
-    { $set: { psrSubmitted: false, updatedBy: currentUserId } },
+    {
+      $set: {
+        psrSubmitted: false,
+        updatedBy: currentUserId,
+        psrReset: { batchId: randomUUID(), resetAt, expiresAt, financialYear },
+      },
+    },
   );
 
   return { financialYear, updatedCount: modifiedCount };
+};
+
+const undoablePsr = () => ({
+  isDeleted: { $ne: true },
+  psrSubmitted: false,
+  "psrReset.expiresAt": { $gt: new Date() },
+});
+
+const getUndoablePsrResets = () =>
+  Supplier.aggregate<IPsrResetBatch>([
+    { $match: undoablePsr() },
+    {
+      $group: {
+        _id: "$psrReset.batchId",
+        batchId: { $first: "$psrReset.batchId" },
+        resetAt: { $first: "$psrReset.resetAt" },
+        expiresAt: { $first: "$psrReset.expiresAt" },
+        financialYear: { $first: "$psrReset.financialYear" },
+        supplierCount: { $sum: 1 },
+      },
+    },
+    { $sort: { resetAt: -1, _id: -1 } },
+    { $project: { _id: 0 } },
+  ]);
+
+const undoPsrReset = async (batchId: string, currentUserId: string) => {
+  const { modifiedCount } = await Supplier.updateMany(
+    { ...undoablePsr(), "psrReset.batchId": batchId },
+    {
+      $set: { psrSubmitted: true, updatedBy: currentUserId },
+      $unset: { psrReset: 1 },
+    },
+  );
+  if (!modifiedCount)
+    throw new ApiError(
+      409,
+      "No suppliers from this reset can still be restored.",
+    );
+  return { restoredCount: modifiedCount };
 };
 
 const softDelete = async (
@@ -285,7 +346,7 @@ const getTrashedSuppliers = async (
   if (searchTerm) {
     andConditions.push({
       $or: supplierSearchableFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
+        [field]: { $regex: literalSearch(searchTerm), $options: "i" },
       })),
     });
   }
@@ -376,6 +437,8 @@ const supplierServices = {
   getSupplierById,
   updateSupplierById,
   resetOutdatedPsr,
+  getUndoablePsrResets,
+  undoPsrReset,
   softDelete,
   restoreSupplier,
   deleteSupplier,

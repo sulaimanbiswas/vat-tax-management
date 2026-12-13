@@ -32,8 +32,17 @@ import {
 import {
   deleteTaxDocument,
   fetchTaxDocuments,
+  updateTaxDocumentShare,
 } from "@/services/tax-document.service";
 import { ConfirmDialog } from "@/components/partial/confirm-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { PERMISSIONS } from "@/constants/permission";
 import { usePermission } from "@/hooks/use-permission";
 import { toast } from "sonner";
@@ -41,9 +50,12 @@ import { toast } from "sonner";
 export default function GeneratedDocumentsTable() {
   const [page, setPage] = useState(1);
   const [selectedDocument, setSelectedDocument] = useState<any | null>(null);
+  const [shareLink, setShareLink] = useState("");
+  const [documentToRevoke, setDocumentToRevoke] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const { hasPermission } = usePermission();
   const canDelete = hasPermission([PERMISSIONS.DELETE_TAX_DOCUMENT]);
+  const canShare = hasPermission([PERMISSIONS.CREATE_TAX_DOCUMENT]);
   const limit = 10;
   const { data, isLoading, isError } = useQuery({
     queryKey: ["tax-documents", page],
@@ -51,6 +63,31 @@ export default function GeneratedDocumentsTable() {
   });
   const documents: any[] = data?.data || [];
   const totalPages = Math.ceil((data?.meta?.total || 0) / limit);
+
+  const shareMutation = useMutation({
+    mutationFn: ({ id, action }: { id: string; action: "issue" | "revoke" }) =>
+      updateTaxDocumentShare(id, action),
+    onSuccess: async ({ data, message }, { id }) => {
+      if (data) {
+        const path =
+          data.documentType === "tds-certificate"
+            ? "/share/tds-certificate"
+            : "/share/mushak/6.6";
+        const url = new URL(path, window.location.origin);
+        url.searchParams.set("id", id);
+        url.hash = new URLSearchParams({ share: data.token }).toString();
+        setShareLink(url.toString());
+      } else {
+        setDocumentToRevoke(null);
+        toast.success(message);
+      }
+      await queryClient.invalidateQueries({ queryKey: ["tax-documents"] });
+    },
+    onError: (error: any) =>
+      toast.error(
+        error.response?.data?.message || "Could not update document sharing.",
+      ),
+  });
 
   const deleteMutation = useMutation({
     mutationFn: deleteTaxDocument,
@@ -188,6 +225,36 @@ export default function GeneratedDocumentsTable() {
                             <ExternalLink className="size-4" /> Open
                           </Link>
                         </Button>
+                        {canShare && doc.status === "issued" && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={shareMutation.isPending}
+                            onClick={() =>
+                              shareMutation.mutate({
+                                id: doc._id,
+                                action: "issue",
+                              })
+                            }
+                          >
+                            {doc.shareExpiresAt &&
+                            new Date(doc.shareExpiresAt) > new Date()
+                              ? "Replace link"
+                              : "Share"}
+                          </Button>
+                        )}
+                        {canShare &&
+                          doc.shareExpiresAt &&
+                          new Date(doc.shareExpiresAt) > new Date() && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={shareMutation.isPending}
+                              onClick={() => setDocumentToRevoke(doc._id)}
+                            >
+                              Revoke link
+                            </Button>
+                          )}
                         {canDelete && (
                           <Button
                             size="sm"
@@ -226,6 +293,52 @@ export default function GeneratedDocumentsTable() {
         )}
       </Card>
 
+      <Dialog
+        open={Boolean(shareLink)}
+        onOpenChange={(open) => {
+          if (!open) setShareLink("");
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Share certificate</DialogTitle>
+            <DialogDescription>
+              The link expires after 24 hours and replaces any previous link.
+            </DialogDescription>
+          </DialogHeader>
+          <Input
+            aria-label="Certificate share link"
+            readOnly
+            value={shareLink}
+            onFocus={(event) => event.currentTarget.select()}
+          />
+          <Button
+            onClick={() =>
+              void navigator.clipboard
+                .writeText(shareLink)
+                .then(() => toast.success("Link copied"))
+                .catch(() =>
+                  toast.error("Select the link to copy it manually."),
+                )
+            }
+          >
+            Copy link
+          </Button>
+        </DialogContent>
+      </Dialog>
+      <ConfirmDialog
+        isOpen={Boolean(documentToRevoke)}
+        onClose={() => setDocumentToRevoke(null)}
+        onConfirm={() => {
+          if (documentToRevoke)
+            shareMutation.mutate({ id: documentToRevoke, action: "revoke" });
+        }}
+        title="Revoke certificate link?"
+        description="Recipients will need a new link to open this certificate."
+        confirmText="Revoke link"
+        cancelText="Keep link"
+        variant="destructive"
+      />
       <ConfirmDialog
         isOpen={Boolean(selectedDocument)}
         onClose={() => setSelectedDocument(null)}

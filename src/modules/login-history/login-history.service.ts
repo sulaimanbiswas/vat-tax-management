@@ -5,8 +5,8 @@ import {
   ILoginHistoryFilters,
 } from "./login-history.interface";
 import LoginHistory from "./login-history.model";
-import { ApiError } from "next/dist/server/api-utils";
-import { calculatePagination } from "@/helpers/paginationHelper";
+import { ApiError } from "@/errors/api-error";
+import { calculatePagination, literalSearch } from "@/helpers/paginationHelper";
 import {
   loginHistoryDefaultPopulateFields,
   loginHistoryDefaultSelectFields,
@@ -42,7 +42,7 @@ const getAllLoginHistories = async (
   if (searchTerm) {
     andConditions.push({
       $or: loginHistorySearchableFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
+        [field]: { $regex: literalSearch(searchTerm), $options: "i" },
       })),
     });
   }
@@ -140,31 +140,10 @@ const getLoginHistoryById = async (
   };
 };
 
-const updateLoginHistoryById = async (
-  id: string,
-  payload: Partial<ILoginHistory>,
-): Promise<IGenericResponse<ILoginHistory>> => {
-  const result = await LoginHistory.findByIdAndUpdate(id, payload, {
-    returnDocument: "after",
-    runValidators: true,
-  })
-    .populate(loginHistoryDefaultPopulateFields)
-    .select(loginHistoryDefaultSelectFields.join(" "));
-
-  if (!result) {
-    throw new ApiError(404, "LoginHistory not found");
-  }
-
-  return {
-    data: result,
-  };
-};
-
 const loginHistoryServices = {
   createLoginHistory,
   getAllLoginHistories,
   getLoginHistoryById,
-  updateLoginHistoryById,
 };
 
 export default loginHistoryServices;

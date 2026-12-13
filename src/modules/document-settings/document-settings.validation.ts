@@ -1,4 +1,5 @@
 import z from "zod";
+import { localDocumentAssetPath } from "../upload/upload.constants";
 
 const optionalText = z.string().trim().max(5000).optional().or(z.literal(""));
 const optionalEmail = z.string().email().optional().or(z.literal(""));
@@ -8,10 +9,9 @@ const optionalAsset = z
   .refine(
     (value) =>
       !value ||
-      (value.startsWith("/") && !value.startsWith("//")) ||
-      value.startsWith("data:image/") ||
-      /^https?:\/\//i.test(value),
-    "Use an absolute http(s) URL, a /public path, or upload an image",
+      localDocumentAssetPath.test(value) ||
+      value.startsWith("data:image/"),
+    "Upload an image or enter the path to a local PNG, JPEG, WebP or ICO image",
   )
   .refine((value) => value.length <= 2_800_000, "Image must be under 2 MB")
   .optional()

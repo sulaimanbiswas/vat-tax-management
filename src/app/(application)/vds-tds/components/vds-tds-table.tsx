@@ -460,7 +460,7 @@ const VdsTdsTable = ({
               )}
               <DropdownMenuItem asChild className="cursor-pointer">
                 <a
-                  href="/api/vds-tds/tds-return"
+                  href="/vds-tds/tds-return"
                   target="_blank"
                   rel="noopener noreferrer"
                 >

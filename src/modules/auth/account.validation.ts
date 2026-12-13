@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { newPasswordSchema, verificationCodeSchema } from "./auth.validation";
 
 export const profileSchema = z
   .object({
@@ -16,20 +17,16 @@ export const profileSchema = z
       .max(30)
       .regex(/^[+\d\s().-]+$/, "Enter a valid phone number"),
     address: z.string().trim().max(500),
+    currentPassword: z.string().min(1).max(128).optional(),
+    verificationCode: verificationCodeSchema.optional(),
+    currentEmailCode: verificationCodeSchema.optional(),
   })
   .strict();
 
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, "Enter your current password").max(128),
-    newPassword: z
-      .string()
-      .min(8, "Use at least 8 characters")
-      .max(72, "Use at most 72 characters")
-      .refine(
-        (value) => new TextEncoder().encode(value).length <= 72,
-        "Password must be at most 72 bytes",
-      ),
+    newPassword: newPasswordSchema,
     confirmPassword: z.string().min(1, "Confirm your new password"),
   })
   .strict()

@@ -1,21 +1,33 @@
 import dbConnect from "@/config/dbConnect";
 import taxDocumentServices from "@/modules/tax-document/tax-document.service";
-import { catchAsync } from "@/shared/catchAsync";
-import sendResponse from "@/shared/sendResponse";
+import { catchPublicAsync } from "@/shared/catchAsync";
+import { NextRequest, NextResponse } from "next/server";
 
-export const GET = catchAsync(
+export const GET = catchPublicAsync(
   async (
-    _request: Request,
+    request: NextRequest,
     { params }: { params: Promise<{ id: string }> },
   ) => {
     await dbConnect();
     const { id } = await params;
-    const data = await taxDocumentServices.getPublicTaxDocumentById(id);
-    return sendResponse({
-      statusCode: 200,
-      success: true,
-      message: "Shared Tax document retrieved successfully",
-      data,
-    });
+    const data = await taxDocumentServices.getPublicTaxDocumentById(
+      id,
+      request,
+    );
+    return NextResponse.json(
+      {
+        statusCode: 200,
+        success: true,
+        message: "Tax document retrieved successfully",
+        data,
+      },
+      {
+        headers: {
+          "Cache-Control": "private, no-store",
+          "Referrer-Policy": "no-referrer",
+          "X-Content-Type-Options": "nosniff",
+        },
+      },
+    );
   },
 );

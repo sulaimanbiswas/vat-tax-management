@@ -18,7 +18,4 @@ export interface IUser {
   type: "admin" | "staff" | "doctor";
 }
 
-export interface ILoginPayload {
-  identifier: string;
-  password: string;
-}
+export type { ILoginPayload } from "@/modules/auth/auth.interface";

@@ -2,7 +2,7 @@ import { IGenericResponse, IPaginationOptions } from "@/interface/response";
 import { ICreateRolePayload, IRole, IRoleFilters } from "./role.interface";
 import Role from "./role.model";
 import { ApiError } from "@/errors/api-error";
-import { calculatePagination } from "@/helpers/paginationHelper";
+import { calculatePagination, literalSearch } from "@/helpers/paginationHelper";
 import {
   roleDefaultPopulateFields,
   roleDefaultSelectFields,
@@ -46,7 +46,7 @@ const getAllRoles = async (
   if (searchTerm) {
     andConditions.push({
       $or: roleSearchableFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
+        [field]: { $regex: literalSearch(searchTerm), $options: "i" },
       })),
     });
   }
@@ -209,7 +209,7 @@ const getTrashedRoles = async (
   if (searchTerm) {
     andConditions.push({
       $or: roleSearchableFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
+        [field]: { $regex: literalSearch(searchTerm), $options: "i" },
       })),
     });
   }

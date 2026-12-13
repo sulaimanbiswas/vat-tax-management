@@ -20,9 +20,11 @@ import { useState } from "react";
 import { useAuth } from "@/context/auth-context";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Input } from "@/components/ui/input";
 
 const LoginForm = () => {
   const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [verificationRequired, setVerificationRequired] = useState(false);
   const { login, loading } = useAuth();
 
   const form = useForm<z.infer<typeof loginZodSchema>>({
@@ -35,7 +37,7 @@ const LoginForm = () => {
   });
 
   const onSubmit = async (payload: z.infer<typeof loginZodSchema>) => {
-    await login(payload);
+    if (await login(payload)) setVerificationRequired(true);
   };
 
   return (
@@ -135,6 +137,18 @@ const LoginForm = () => {
           )}
         />
 
+        {verificationRequired && (
+          <Field>
+            <FieldLabel htmlFor="login-code">Administrator sign-in code</FieldLabel>
+            <Input id="login-code" inputMode="numeric" autoComplete="one-time-code"
+              maxLength={6} autoFocus required {...form.register("code")} />
+            <FieldError errors={[form.formState.errors.code]} />
+            <Button variant="ghost" type="button" disabled={loading} onClick={() => {
+              form.unregister("code");
+              setVerificationRequired(false);
+            }}>Start over</Button>
+          </Field>
+        )}
         <Field orientation="horizontal" className="pt-1">
           <Button
             type="submit"

@@ -1,6 +1,7 @@
 import { PERMISSIONS } from "./permission";
 
 export const settingsPermissions = {
+  supplierPsr: [PERMISSIONS.READ_ALL_SUPPLIER, PERMISSIONS.UPDATE_SUPPLIER],
   company: {
     view: [
       PERMISSIONS.READ_COMPANY_SETTINGS,

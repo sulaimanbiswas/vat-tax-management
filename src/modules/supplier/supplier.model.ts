@@ -37,6 +37,19 @@ const BankDetailsSchema = new Schema(
   { _id: false },
 );
 
+const psrResetField = {
+  type: new Schema(
+    {
+      batchId: { type: String, required: true },
+      resetAt: { type: Date, required: true },
+      expiresAt: { type: Date, required: true },
+      financialYear: { type: String, required: true },
+    },
+    { _id: false },
+  ),
+  select: false,
+};
+
 const SupplierSchema: Schema<ISupplier> = new Schema(
   {
     companyName: {
@@ -66,6 +79,7 @@ const SupplierSchema: Schema<ISupplier> = new Schema(
     tradeLicenseNo: { type: String },
     psrSubmitted: { type: Boolean, default: false },
     psrFinancialYear: { type: String, validate: isPsrFinancialYear },
+    psrReset: psrResetField,
     nidNumber: { type: String },
     contractStartDate: { type: Date },
 
@@ -142,6 +156,10 @@ const SupplierSchema: Schema<ISupplier> = new Schema(
 
 SupplierSchema.index({ isDeleted: 1, status: 1 });
 SupplierSchema.index({ isDeleted: 1, supplierCategory: 1 });
+SupplierSchema.index(
+  { "psrReset.expiresAt": 1, "psrReset.batchId": 1 },
+  { sparse: true },
+);
 
 SupplierSchema.index({
   companyName: "text",
@@ -159,5 +177,10 @@ SupplierSchema.pre(/^find/, function (this: Query<ISupplier, ISupplier>) {
 const Supplier =
   (models.Supplier as Model<ISupplier, SupplierModel>) ||
   model<ISupplier, SupplierModel>("Supplier", SupplierSchema);
+
+if (!Supplier.schema.path("psrReset")) {
+  Supplier.schema.add({ psrReset: psrResetField });
+  Supplier.recompileSchema();
+}
 
 export default Supplier;

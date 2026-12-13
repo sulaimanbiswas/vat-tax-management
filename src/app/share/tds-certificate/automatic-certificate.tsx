@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { banglaMoneyWords } from "@/lib/bangla-money-words";
-import type { ITaxDocument } from "@/modules/tax-document/tax-document.interface";
+import type { TaxDocumentCertificate } from "@/modules/tax-document/tax-document.service";
+import { downloadCertificatePdf } from "@/modules/pdf/browser-pdf";
 import {
   formatCertificateNumber as bn,
   formatCertificateMoney as money,
@@ -23,12 +24,11 @@ const date = (value?: Date | string) =>
 
 export default function AutomaticCertificate({
   doc,
-  id,
 }: {
-  doc: ITaxDocument;
-  id: string;
+  doc: TaxDocumentCertificate;
 }) {
   const [notice, setNotice] = useState("");
+  const [downloading, setDownloading] = useState(false);
   const recipients = (doc.tdsRecipients || [])
     .map((recipient) => {
       const items = recipient.items.filter(
@@ -265,10 +265,19 @@ export default function AutomaticCertificate({
         >
           Print
         </Button>
-        <Button asChild variant="outline">
-          <a href={`/api/public/tax-document/${id}/pdf`} download>
-            Download PDF
-          </a>
+        <Button variant="outline" disabled={downloading} onClick={async () => {
+          setDownloading(true);
+          setNotice("Preparing PDF…");
+          try {
+            await downloadCertificatePdf("TDS", doc.documentNumber);
+            setNotice("");
+          } catch {
+            setNotice("Could not download the PDF.");
+          } finally {
+            setDownloading(false);
+          }
+        }}>
+          Download PDF
         </Button>
         <Button
           variant="outline"
@@ -290,7 +299,7 @@ export default function AutomaticCertificate({
       <div id="mushak-document">
         {recipients.map((recipient, index) => (
           <article
-            key={recipient.supplierId}
+            key={`${recipient.name}-${index}`}
             className="auto-tds-paper"
             lang="bn"
           >
@@ -382,7 +391,7 @@ export default function AutomaticCertificate({
               </thead>
               <tbody>
                 {recipient.items.map((item, i) => (
-                  <tr key={item.sourceRecordId}>
+                  <tr key={`${item.invoiceNo}-${i}`}>
                     <td>{bn(i + 1)}।</td>
                     <td>{date(item.deductionDate)}</td>
                     <td>
@@ -461,7 +470,7 @@ export default function AutomaticCertificate({
                 </thead>
                 <tbody>
                   {(recipient.challans || []).map((challan, i) => (
-                    <tr key={challan.challanId}>
+                    <tr key={`${challan.number}-${i}`}>
                       <td>{bn(i + 1)}।</td>
                       <td>
                         <span className="auto-tds-challan-number">

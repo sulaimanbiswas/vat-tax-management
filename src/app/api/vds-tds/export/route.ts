@@ -12,6 +12,7 @@ import {
   createExportWorkbook,
 } from "@/modules/vds-tds/vds-tds-export";
 import { catchAsync } from "@/shared/catchAsync";
+import { enforceRateLimit } from "@/modules/auth/auth.service";
 
 export const runtime = "nodejs";
 
@@ -34,6 +35,8 @@ export const GET = catchAsync(async (request: NextRequest) => {
     canReadAll ? undefined : userId,
   );
   await dbConnect();
+  await enforceRateLimit(`assessment-export:${userId}`, 5, 60_000);
+  const maxExportRows = 5_000;
   const records = await VdsTds.find(query)
     .select("+isDeleted")
     .populate({
@@ -58,7 +61,12 @@ export const GET = catchAsync(async (request: NextRequest) => {
       options: { skipIsDeleted: true },
     })
     .sort({ invoiceDate: 1, createdAt: 1, _id: 1 })
+    .limit(maxExportRows + 1)
+    .maxTimeMS(5_000)
     .lean<Record<string, unknown>[]>();
+  if (records.length > maxExportRows) {
+    throw new ApiError(400, "Use a narrower filter to export at most 5,000 assessments.");
+  }
   const buffer = await createExportWorkbook(
     records,
     Object.keys(VdsTds.schema.paths),

@@ -1,12 +1,14 @@
 import dbConnect from "@/config/dbConnect";
 import { getTrackingInfo } from "@/helpers/getTrackingInfo";
 import authServices from "@/modules/auth/auth.service";
-import { catchAsync } from "@/shared/catchAsync";
+import { catchPublicAsync } from "@/shared/catchAsync";
 import sendResponse from "@/shared/sendResponse";
 import { cookies } from "next/headers";
 import { NextRequest } from "next/server";
+import { authenticateRequest } from "@/proxy/auth.proxy";
+import { ApiError } from "@/errors/api-error";
 
-export const POST = catchAsync(async (request: NextRequest) => {
+export const POST = catchPublicAsync(async (request: NextRequest) => {
   await dbConnect();
 
   const cookieStore = await cookies();
@@ -14,9 +16,10 @@ export const POST = catchAsync(async (request: NextRequest) => {
 
   const trackingInfo = getTrackingInfo(request);
 
-  if (refreshToken) {
-    await authServices.logoutUser(refreshToken, trackingInfo);
-  }
+  const session = await authenticateRequest(request).catch((error: unknown) => {
+    if (!(error instanceof ApiError) || error.statusCode !== 401) throw error;
+  });
+  await authServices.logoutUser(refreshToken, session?.sessionId, trackingInfo);
 
   cookieStore.delete("accessToken");
   cookieStore.delete("refreshToken");

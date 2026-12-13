@@ -9,7 +9,7 @@ import VdsTds from "./vds-tds.model";
 import Challan from "@/modules/challan/challan.model";
 import Supplier from "@/modules/supplier/supplier.model";
 import { ApiError } from "@/errors/api-error";
-import { calculatePagination } from "@/helpers/paginationHelper";
+import { calculatePagination, literalSearch } from "@/helpers/paginationHelper";
 import {
   mushakReportDefaultSelectFields,
   vdsTdsDefaultPopulateFields,
@@ -114,7 +114,7 @@ const getAllVdsTds = async (
   if (searchTerm) {
     andConditions.push({
       $or: vdsTdsSearchableFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
+        [field]: { $regex: literalSearch(searchTerm), $options: "i" },
       })),
     });
   }
@@ -400,7 +400,7 @@ const getTrashedVdsTds = async (
   if (searchTerm) {
     andConditions.push({
       $or: vdsTdsSearchableFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
+        [field]: { $regex: literalSearch(searchTerm), $options: "i" },
       })),
     });
   }
@@ -516,7 +516,7 @@ const getMushakReport = async (
   if (searchTerm) {
     andConditions.push({
       $or: vdsTdsSearchableFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
+        [field]: { $regex: literalSearch(searchTerm), $options: "i" },
       })),
     });
   }

@@ -71,13 +71,23 @@ const UserSchema: Schema<IUser> = new Schema(
     },
     refreshToken: {
       type: String,
+      select: false,
+      index: { sparse: true },
     },
+    sessionId: { type: String, select: false },
+    refreshTokenExpiry: { type: Date, select: false },
     resetPasswordOtp: {
       type: String,
+      select: false,
     },
     resetPasswordOtpExpiry: {
       type: Date,
+      select: false,
     },
+    loginOtpDigest: { type: String, select: false },
+    loginOtpExpiry: { type: Date, select: false },
+    emailChangeOtpDigest: { type: String, select: false },
+    emailChangeOtpExpiry: { type: Date, select: false },
     status: {
       type: String,
       enum: [

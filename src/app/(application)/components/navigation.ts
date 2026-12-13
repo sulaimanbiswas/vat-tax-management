@@ -9,6 +9,7 @@ import {
   LucideIcon,
   Palette,
   ShieldCog,
+  RotateCcw,
   Truck,
   User,
 } from "lucide-react";
@@ -21,6 +22,7 @@ export interface NavigationItem {
   icon?: LucideIcon;
   className?: string;
   permissions?: string[];
+  allPermissions?: string[];
   keywords?: string[];
   items?: NavigationItem[];
 }
@@ -131,6 +133,13 @@ export const navigationGroups: NavigationGroup[] = [
         permissions: settingsPermissions.document.view,
       },
       {
+        title: "Supplier PSR",
+        url: "/settings/psr",
+        icon: RotateCcw,
+        keywords: ["supplier", "psr", "tax return", "reset", "undo"],
+        allPermissions: settingsPermissions.supplierPsr,
+      },
+      {
         title: "Site Settings",
         url: "/site-settings",
         icon: Palette,
@@ -169,26 +178,24 @@ export const navigationGroups: NavigationGroup[] = [
 export function getVisibleNavigationGroups(
   hasPermission: (permissions: string[]) => boolean,
 ) {
+  const canView = (item: NavigationItem) =>
+    (!item.permissions || hasPermission(item.permissions)) &&
+    (!item.allPermissions ||
+      item.allPermissions.every((permission) => hasPermission([permission])));
+
   return navigationGroups
     .map((group) => {
       const items = group.items
         .map((item) => {
           if (!item.items) return item;
 
-          const items = item.items.filter(
-            (subItem) =>
-              !subItem.permissions || hasPermission(subItem.permissions),
-          );
+          const items = item.items.filter(canView);
 
           return { ...item, items };
         })
-        .filter((item) => {
-          if (item.permissions && !hasPermission(item.permissions)) {
-            return false;
-          }
-
-          return !item.items || item.items.length > 0;
-        });
+        .filter(
+          (item) => canView(item) && (!item.items || item.items.length > 0),
+        );
 
       return { ...group, items };
     })

@@ -12,6 +12,7 @@ import UserValidation from "@/modules/user/user.validation";
 import { catchAsync } from "@/shared/catchAsync";
 import sendResponse from "@/shared/sendResponse";
 import { NextRequest } from "next/server";
+import { ApiError } from "@/errors/api-error";
 
 export const GET = catchAsync(
   async (
@@ -55,7 +56,14 @@ export const PATCH = withActivityLog(
 
       const validatedData =
         await UserValidation.updateUserZodSchema.parseAsync(payload);
-      await checkManagedUser(request, id);
+      const managedUser = await checkManagedUser(request, id);
+      if (validatedData.email !== undefined && validatedData.email !== managedUser.email) {
+        throw new ApiError(400, "Use the account's verified email change flow.");
+      }
+      delete validatedData.email;
+      if (validatedData.type === managedUser.type) delete validatedData.type;
+      if (validatedData.status === managedUser.status) delete validatedData.status;
+      if (validatedData.role === String(managedUser.role?._id)) delete validatedData.role;
       checkAccountType(request, validatedData.type);
       if (validatedData.role !== undefined) {
         await checkAssignableRole(request, validatedData.role);

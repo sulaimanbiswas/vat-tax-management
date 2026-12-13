@@ -24,6 +24,8 @@ export type DocumentAssetKind = (typeof DOCUMENT_ASSET_KINDS)[number];
 export type SiteAssetKind = (typeof SITE_ASSET_KINDS)[number];
 export type UploadKind = DocumentAssetKind | SiteAssetKind;
 
+export const localDocumentAssetPath = /^\/(?:[a-z0-9_-]+\/)*[a-z0-9_.-]+\.(?:png|jpe?g|webp|ico)$/i;
+
 export const isUploadScope = (value: string): value is UploadScope =>
   UPLOAD_SCOPES.includes(value as UploadScope);
 
