@@ -218,7 +218,7 @@ export default function SupplierPsrSettings() {
           >
             <div className="space-y-2">
               <Label htmlFor="psr-reset-confirmation">
-                Type confirm to continue
+                Type &ldquo;<strong>confirm</strong>&ldquo; to continue
               </Label>
               <Input
                 id="psr-reset-confirmation"
