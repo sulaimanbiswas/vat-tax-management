@@ -21,8 +21,14 @@ export interface IUser extends Document {
 
   passwordChangedAt?: Date;
   refreshToken?: string;
+  sessionId?: string;
+  refreshTokenExpiry?: Date;
   resetPasswordOtp?: string;
   resetPasswordOtpExpiry?: Date;
+  loginOtpDigest?: string;
+  loginOtpExpiry?: Date;
+  emailChangeOtpDigest?: string;
+  emailChangeOtpExpiry?: Date;
 
   status:
     | "active"
@@ -62,6 +68,7 @@ export interface ICreateUserPayload {
 }
 
 export interface IEditUserPayload {
+  type?: "admin" | "staff";
   name?: string;
   username?: string;
   email?: string;

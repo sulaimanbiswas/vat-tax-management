@@ -3,6 +3,7 @@ import ENV from "./env";
 import "@/modules/models";
 
 const MONGODB_URI = ENV.MONGODB_URI;
+mongoose.set("maxTimeMS", 8_000);
 
 if (!MONGODB_URI) {
   throw new Error(

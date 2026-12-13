@@ -6,7 +6,7 @@ import {
 } from "./activity-log.interface";
 import ActivityLog from "./activity-log.model";
 import { ApiError } from "next/dist/server/api-utils";
-import { calculatePagination } from "@/helpers/paginationHelper";
+import { calculatePagination, literalSearch } from "@/helpers/paginationHelper";
 import {
   activityLogDefaultPopulateFields,
   activityLogDefaultSelectFields,
@@ -42,7 +42,7 @@ const getAllActivityLogs = async (
   if (searchTerm) {
     andConditions.push({
       $or: activityLogSearchableFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
+        [field]: { $regex: literalSearch(searchTerm), $options: "i" },
       })),
     });
   }

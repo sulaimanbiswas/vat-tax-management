@@ -2,6 +2,14 @@ import z from "zod";
 import type { ISupplierPsr } from "./supplier.interface";
 import { isPsrFinancialYear } from "./supplier-psr";
 
+export const confirmPsrResetSchema = z.object({
+  confirmation: z.literal("confirm", {
+    error: 'Type "confirm" to reset supplier PSR.',
+  }),
+});
+
+export const undoPsrResetSchema = z.object({ batchId: z.uuid() });
+
 const psrFields = {
   psrSubmitted: z.boolean().optional(),
   psrFinancialYear: z

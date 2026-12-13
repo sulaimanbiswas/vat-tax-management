@@ -824,7 +824,7 @@ export function renderTdsReturn(preview: boolean) {
           ? `<header class="toolbar">
         <a href="/vds-tds">Back to VDS TDS</a>
         <strong>TDS Return</strong>
-        <a class="download" href="?pdf=1" download>Download PDF</a>
+        <a class="download" href="/vds-tds/tds-return">Download PDF</a>
       </header>`
           : ""
       }

@@ -1,3 +1,4 @@
+import { boundedInteger, literalSearch } from "@/helpers/paginationHelper";
 import { NextRequest } from "next/server";
 import dbConnect from "@/config/dbConnect";
 import { PERMISSIONS } from "@/constants/permission";
@@ -51,7 +52,7 @@ export const GET = catchAsync(async (request: NextRequest) => {
     ? {}
     : { createdBy: request.headers.get("x-user-id") || "" };
   const params = request.nextUrl.searchParams;
-  const page = Math.max(1, Math.floor(Number(params.get("page")) || 1));
+  const page = boundedInteger(params.get("page"), 1, 10_000);
   const limit = 25;
   const taxType = params.get("taxType") === "vds" ? "vds" : "tds";
   const search = (params.get("search") || "")
@@ -76,7 +77,7 @@ export const GET = catchAsync(async (request: NextRequest) => {
       ...(search
         ? {
             $or: ["supplierName", "invoiceNo"].map((field) => ({
-              [field]: { $regex: search, $options: "i" },
+              [field]: { $regex: literalSearch(search), $options: "i" },
             })),
           }
         : {}),
@@ -100,7 +101,7 @@ export const GET = catchAsync(async (request: NextRequest) => {
   }
   const query = {
     ...owner,
-    ...(search ? { number: { $regex: search, $options: "i" } } : {}),
+    ...(search ? { number: { $regex: literalSearch(search), $options: "i" } } : {}),
   };
   const [data, total] = await Promise.all([
     Challan.find(query)

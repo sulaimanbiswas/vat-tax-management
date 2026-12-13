@@ -50,6 +50,8 @@ const TaxDocumentSchema = new Schema<ITaxDocument>(
     },
     voidedBy: { type: Schema.Types.ObjectId, ref: "User" },
     voidedAt: Date,
+    shareTokenDigest: { type: String, select: false },
+    shareExpiresAt: Date,
   },
   { timestamps: true, versionKey: false },
 );

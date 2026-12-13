@@ -7,11 +7,13 @@ import {
 } from "./user.interface";
 import User from "./user.model";
 import { ApiError } from "@/errors/api-error";
-import { calculatePagination } from "@/helpers/paginationHelper";
+import { calculatePagination, literalSearch } from "@/helpers/paginationHelper";
 import {
   userDefaultPopulateFields,
   userDefaultSelectFields,
   userSearchableFields,
+  userSessionFields,
+  userVerificationFields,
 } from "./user.constants";
 import { SortOrder } from "mongoose";
 
@@ -24,11 +26,7 @@ const createUser = async (
     throw new ApiError(400, "Failed to create user");
   }
 
-  const userObject = result.toObject();
-
-  return {
-    data: userObject,
-  };
+  return getUserById(String(result._id));
 };
 
 const getAllUsers = async (
@@ -45,7 +43,7 @@ const getAllUsers = async (
   if (searchTerm) {
     andConditions.push({
       $or: userSearchableFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
+        [field]: { $regex: literalSearch(searchTerm), $options: "i" },
       })),
     });
   }
@@ -102,11 +100,11 @@ const getAllUsers = async (
   };
 };
 
-const getUserByIdentifier = async (identifier: string): Promise<IUser> => {
+const getUserByIdentifier = async (identifier: string) => {
   const result = await User.findOne({
     $or: [
-      { email: identifier },
-      { username: identifier },
+      { email: identifier.toLowerCase() },
+      { username: identifier.toLowerCase() },
       { phone: identifier },
     ],
   })
@@ -177,7 +175,12 @@ const updateUserById = async (
   id: string,
   payload: IEditUserPayload,
 ): Promise<IGenericResponse<IUser>> => {
-  const result = await User.findByIdAndUpdate(id, payload, {
+  const result = await User.findByIdAndUpdate(id, {
+    $set: payload,
+    ...(payload.status && payload.status !== "active" || payload.type || payload.role ? {
+      $unset: { ...userSessionFields, ...userVerificationFields },
+    } : {}),
+  }, {
     returnDocument: "after",
     runValidators: true,
   })
@@ -209,7 +212,10 @@ const softDelete = async (
 
   const result = await User.findByIdAndUpdate(
     id,
-    { isDeleted: true, deletedBy: updatedBy || null },
+    {
+      $set: { isDeleted: true, deletedBy: updatedBy || null },
+      $unset: { ...userSessionFields, ...userVerificationFields },
+    },
     { returnDocument: "after", runValidators: true },
   )
     .populate(userDefaultPopulateFields)
@@ -238,7 +244,7 @@ const getTrashedUsers = async (
   if (searchTerm) {
     andConditions.push({
       $or: userSearchableFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
+        [field]: { $regex: literalSearch(searchTerm), $options: "i" },
       })),
     });
   }

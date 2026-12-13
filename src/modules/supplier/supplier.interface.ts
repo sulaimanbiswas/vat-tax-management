@@ -36,7 +36,16 @@ export interface IPsrResetResult {
   updatedCount: number;
 }
 
+export interface IPsrResetBatch {
+  batchId: string;
+  resetAt: Date;
+  expiresAt: Date;
+  financialYear: string;
+  supplierCount: number;
+}
+
 export interface ISupplier extends Document, ISupplierPsr {
+  psrReset?: Omit<IPsrResetBatch, "supplierCount">;
   companyName: string;
   displayName?: string;
   website?: string;

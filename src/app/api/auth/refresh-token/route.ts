@@ -1,11 +1,12 @@
 import dbConnect from "@/config/dbConnect";
+import { accessTokenLifetime } from "@/config/env";
 import { ApiError } from "@/errors/api-error";
 import authServices from "@/modules/auth/auth.service";
-import { catchAsync } from "@/shared/catchAsync";
+import { catchPublicAsync } from "@/shared/catchAsync";
 import sendResponse from "@/shared/sendResponse";
 import { cookies } from "next/headers";
 
-export const POST = catchAsync(async () => {
+export const POST = catchPublicAsync(async () => {
   await dbConnect();
 
   const cookieStore = await cookies();
@@ -18,14 +19,18 @@ export const POST = catchAsync(async () => {
 
   const result = await authServices.refreshToken(refreshToken);
 
-  const accessExpiresIn =
-    Number(process.env.JWT_ACCESS_TOKEN_EXPIRES_IN) || 900;
-
   cookieStore.set("accessToken", result.accessToken, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
-    maxAge: accessExpiresIn,
+    maxAge: Math.min(accessTokenLifetime, result.refreshMaxAge),
+    path: "/",
+  });
+  cookieStore.set("refreshToken", result.refreshToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    maxAge: result.refreshMaxAge,
     path: "/",
   });
 

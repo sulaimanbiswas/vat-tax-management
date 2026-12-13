@@ -157,6 +157,7 @@ const UsersEditForm = ({ userId }: { userId: string }) => {
                 <InputGroupInput
                   id="email"
                   placeholder="Enter email"
+                  readOnly
                   {...field}
                   aria-invalid={fieldState.invalid}
                 />

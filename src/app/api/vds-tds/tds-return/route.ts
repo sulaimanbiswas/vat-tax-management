@@ -1,6 +1,7 @@
 import { PERMISSIONS } from "@/constants/permission";
 import { checkPermission } from "@/helpers/checkPermission";
 import { generateSelectablePdf } from "@/modules/pdf/pdf.service";
+import { enforceRateLimit } from "@/modules/auth/auth.service";
 import { renderTdsReturn } from "@/modules/tax-document/tds-return";
 import { catchAsync } from "@/shared/catchAsync";
 import { NextRequest, NextResponse } from "next/server";
@@ -14,7 +15,8 @@ export const GET = catchAsync(async (request: NextRequest) => {
   ]);
 
   const download = request.nextUrl.searchParams.get("pdf") === "1";
-  const html = renderTdsReturn(!download);
+  const preview = request.nextUrl.searchParams.get("preview") !== "embedded";
+  const html = renderTdsReturn(!download && preview);
   const headers = {
     "Cache-Control": "private, no-store",
     "X-Content-Type-Options": "nosniff",
@@ -31,6 +33,7 @@ export const GET = catchAsync(async (request: NextRequest) => {
     });
   }
 
+  await enforceRateLimit(`tds-return:${request.headers.get("x-user-id")}`, 6, 60_000);
   const pdf = await generateSelectablePdf({ html });
   return new NextResponse(new Uint8Array(pdf), {
     headers: {

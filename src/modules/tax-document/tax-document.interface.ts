@@ -41,6 +41,8 @@ export interface ITaxDocument extends Document {
   createdBy: Types.ObjectId;
   voidedBy?: Types.ObjectId;
   voidedAt?: Date;
+  shareTokenDigest?: string;
+  shareExpiresAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }

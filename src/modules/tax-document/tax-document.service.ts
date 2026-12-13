@@ -1,6 +1,12 @@
+import { literalSearch } from "@/helpers/paginationHelper";
 import { buildTdsRecipients, recoverTdsRecipients } from "./tds-snapshot";
+import { createHash, randomBytes } from "node:crypto";
+import { isObjectIdOrHexString } from "mongoose";
 import Challan from "@/modules/challan/challan.model";
-import { snapshotChallans } from "@/modules/challan/challan-snapshot";
+import {
+  snapshotChallans,
+  type ChallanSnapshot,
+} from "@/modules/challan/challan-snapshot";
 import User from "@/modules/user/user.model";
 import Supplier from "@/modules/supplier/supplier.model";
 import VatCode from "@/modules/vat-code/vat-code.model";
@@ -10,11 +16,18 @@ import companySettingsServices, {
   formatSettingsAddress,
 } from "@/modules/company-settings/company-settings.service";
 import documentSettingsServices from "@/modules/document-settings/document-settings.service";
-import { migrateDataUrlAsset } from "@/modules/upload/upload.service";
+import {
+  embedDocumentAsset,
+  migrateDataUrlAsset,
+} from "@/modules/upload/upload.service";
 import VdsTds from "@/modules/vds-tds/vds-tds.model";
 import TaxDocumentCounter from "./tax-document-counter.model";
 import { IGenerateTaxDocumentPayload } from "./tax-document.interface";
 import TaxDocument from "./tax-document.model";
+import { authenticateRequest } from "@/proxy/auth.proxy";
+import { checkPermission } from "@/helpers/checkPermission";
+import { PERMISSIONS } from "@/constants/permission";
+import type { NextRequest } from "next/server";
 
 const getIssuerSnapshot = async (userId: string) => {
   const user = await User.findById(userId)
@@ -155,7 +168,10 @@ const createCertificate = async (
       "mushakNo",
       ...(isTds ? ["supplierAddress", "vatServiceCode"] : []),
     ].map((field) => ({
-      [field]: { $regex: effectiveFilters.searchTerm, $options: "i" },
+      [field]: {
+        $regex: literalSearch(effectiveFilters.searchTerm),
+        $options: "i",
+      },
     }));
   }
   if (effectiveFilters.startFrom || effectiveFilters.endTo) {
@@ -184,11 +200,16 @@ const createCertificate = async (
     .lean();
 
   if (!records.length) {
+    const period =
+      selectionMode === "previous-month"
+        ? "for the previous calendar month"
+        : "for the selected filters";
+    const eligibility = isTds
+      ? "Use finalized assessments with a positive TDS amount."
+      : "Use finalized assessments with VAT included, a positive VAT rate and VDS amount, and Manufacturer / Standard set to No.";
     throw new ApiError(
       404,
-      selectionMode === "previous-month"
-        ? "No VDS/TDS records were found for the previous calendar month"
-        : "No VDS/TDS records match the selected filters",
+      `No eligible assessments ${period} for ${label}. ${eligibility}`,
     );
   }
 
@@ -304,10 +325,10 @@ const createCertificate = async (
     companyLogoUrl: documentSettings.assets.companyLogoUrl,
     signatureUrl: isTds
       ? documentSettings.assets.signatureUrl
-      : issuerSnapshot?.signatureUrl ?? "",
+      : (issuerSnapshot?.signatureUrl ?? ""),
     sealUrl: isTds
       ? documentSettings.assets.sealUrl
-      : issuerSnapshot?.sealUrl ?? "",
+      : (issuerSnapshot?.sealUrl ?? ""),
     footerNote: documentSettings.printing.footerNote,
     printSettings: documentSettings.printing,
   };
@@ -421,8 +442,9 @@ const getTaxDocumentById = async (
   id: string,
   userId: string,
   canReadAll: boolean,
+  extraScope: Record<string, unknown> = {},
 ) => {
-  const query: Record<string, unknown> = { _id: id };
+  const query: Record<string, unknown> = { _id: id, ...extraScope };
   if (!canReadAll) query.createdBy = userId;
   const result = await TaxDocument.findOne(query);
   if (!result) throw new ApiError(404, "Tax document not found");
@@ -436,6 +458,7 @@ const getTaxDocumentById = async (
     result.tdsRecipients = recoverTdsRecipients(result.items);
     result.markModified("tdsRecipients");
   }
+  if (extraScope.shareTokenDigest) return result.toObject();
 
   const snapshot = (result.companySnapshot || {}) as Record<string, any>;
   const isLegacySnapshot = !Object.prototype.hasOwnProperty.call(
@@ -579,28 +602,192 @@ const deleteTaxDocument = async (id: string, ownerId?: string) => {
   return document.toObject();
 };
 
-const getPublicTaxDocumentById = async (id: string) => {
-  const document = (await getTaxDocumentById(id, "", true)) as Record<
-    string,
-    any
-  >;
-  if (
-    document.status !== "issued" ||
-    !["mushak-6.6", "tds-certificate"].includes(document.documentType)
-  ) {
+const shareDigest = (token: string) =>
+  createHash("sha256").update(token).digest("hex");
+const issuedDocumentScope = {
+  status: "issued" as const,
+  documentType: { $in: ["mushak-6.6", "tds-certificate"] },
+};
+
+const updateDocumentShare = async (
+  id: string,
+  ownerId: string | undefined,
+  action: "issue" | "revoke",
+) => {
+  if (!isObjectIdOrHexString(id))
     throw new ApiError(404, "Issued tax document not found");
+  const scope = {
+    _id: id,
+    ...issuedDocumentScope,
+    ...(ownerId ? { createdBy: ownerId } : {}),
+  };
+  if (action === "revoke") {
+    const result = await TaxDocument.updateOne(scope, {
+      $unset: { shareTokenDigest: 1, shareExpiresAt: 1 },
+    });
+    if (!result.matchedCount)
+      throw new ApiError(404, "Issued tax document not found");
+    return null;
   }
+
+  const document = await TaxDocument.findOne(scope)
+    .select("documentType items.supplierId tdsRecipients.supplierId tdsDetails")
+    .lean();
+  if (!document) throw new ApiError(404, "Issued tax document not found");
+  const recipients = document.tdsRecipients?.length
+    ? document.tdsRecipients
+    : document.items;
+  const supplierId = recipients[0]?.supplierId;
+  if (
+    (!supplierId ||
+      !recipients.every(
+        (recipient) => String(recipient.supplierId) === String(supplierId),
+      )) &&
+    !(
+      document.tdsDetails &&
+      !document.tdsRecipients?.length &&
+      !document.items.length
+    )
+  ) {
+    throw new ApiError(
+      409,
+      "External sharing requires an issued document for one supplier.",
+    );
+  }
+
+  const token = randomBytes(32).toString("base64url");
+  const shareExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  const result = await TaxDocument.updateOne(scope, {
+    $set: { shareTokenDigest: shareDigest(token), shareExpiresAt },
+  });
+  if (!result.matchedCount)
+    throw new ApiError(404, "Issued tax document not found");
+  return {
+    token,
+    expiresAt: shareExpiresAt,
+    documentType: document.documentType,
+  };
+};
+
+const certificateChallans = (challans?: ChallanSnapshot[]) =>
+  challans?.map(
+    ({
+      number,
+      date,
+      bank,
+      branch,
+      economicCode,
+      paymentReference,
+      totalAmount,
+      certificateAmount,
+      remarks,
+    }) => ({
+      number,
+      date,
+      bank,
+      branch,
+      economicCode,
+      paymentReference,
+      totalAmount,
+      certificateAmount,
+      remarks,
+    }),
+  );
+
+const getPublicTaxDocumentById = async (id: string, request: NextRequest) => {
+  if (!isObjectIdOrHexString(id))
+    throw new ApiError(404, "Issued tax document not found");
+  const token = request.headers.get("x-document-share");
+  let canReadAll = true;
+  let userId = "";
+  let scope: Record<string, unknown> = issuedDocumentScope;
+  if (token !== null) {
+    if (!/^[A-Za-z0-9_-]{43}$/.test(token))
+      throw new ApiError(404, "Issued tax document not found");
+    scope = {
+      ...issuedDocumentScope,
+      shareTokenDigest: shareDigest(token),
+      shareExpiresAt: { $gt: new Date() },
+    };
+  } else {
+    await authenticateRequest(request);
+    canReadAll = checkPermission(
+      request,
+      [PERMISSIONS.READ_ALL_TAX_DOCUMENT],
+      false,
+    );
+    if (!canReadAll)
+      checkPermission(request, [PERMISSIONS.READ_OWN_TAX_DOCUMENT]);
+    userId = request.headers.get("x-user-id")!;
+  }
+  const document = await getTaxDocumentById(id, userId, canReadAll, scope);
   const snapshot = document.companySnapshot || {};
+  const officer = snapshot.authorizedOfficer as
+    | { name?: string; designation?: string; mobile?: string; email?: string }
+    | undefined;
+  const issuer = document.issuerSnapshot;
+  const [
+    governmentLogoUrl,
+    logoUrl,
+    signatureUrl,
+    sealUrl,
+    issuerSignature,
+    issuerSeal,
+  ] = await Promise.all([
+    embedDocumentAsset(snapshot.governmentLogoUrl),
+    embedDocumentAsset(snapshot.logoUrl),
+    embedDocumentAsset(snapshot.signatureUrl),
+    embedDocumentAsset(snapshot.sealUrl),
+    embedDocumentAsset(issuer?.signatureUrl),
+    embedDocumentAsset(issuer?.sealUrl),
+  ]);
 
   return {
     _id: document._id,
     documentType: document.documentType,
     documentNumber: document.documentNumber,
     issueDate: document.issueDate,
-    issuerSnapshot: document.issuerSnapshot,
+    issuerSnapshot: issuer && {
+      name: issuer.name,
+      designation: issuer.designation,
+      phone: issuer.phone,
+      email: issuer.email,
+      withholdingId: issuer.withholdingId,
+      signatureUrl: issuerSignature,
+      sealUrl: issuerSeal,
+    },
     tdsDetails: document.tdsDetails,
-    tdsRecipients: document.tdsRecipients,
-    challanSnapshots: document.challanSnapshots,
+    tdsRecipients: document.tdsRecipients?.map((recipient) => ({
+      name: recipient.name,
+      address: recipient.address,
+      tin: recipient.tin,
+      total: recipient.total,
+      challans: certificateChallans(recipient.challans),
+      items: recipient.items.map(
+        ({
+          deductionDate,
+          invoiceNo,
+          invoiceDate,
+          description,
+          serviceCode,
+          section,
+          taxRate,
+          amount,
+          sourceStatus,
+        }) => ({
+          deductionDate,
+          invoiceNo,
+          invoiceDate,
+          description,
+          serviceCode,
+          section,
+          taxRate,
+          amount,
+          sourceStatus,
+        }),
+      ),
+    })),
+    challanSnapshots: certificateChallans(document.challanSnapshots),
     companySnapshot: {
       legalName: snapshot.legalName,
       tradingName: snapshot.tradingName,
@@ -608,19 +795,19 @@ const getPublicTaxDocumentById = async (id: string) => {
       bin: snapshot.bin,
       address: snapshot.address,
       authorizedOfficer: {
-        name: snapshot.authorizedOfficer?.name,
-        designation: snapshot.authorizedOfficer?.designation,
+        name: officer?.name,
+        designation: officer?.designation,
         ...(document.documentType === "tds-certificate"
           ? {
-              mobile: snapshot.authorizedOfficer?.mobile,
-              email: snapshot.authorizedOfficer?.email,
+              mobile: officer?.mobile,
+              email: officer?.email,
             }
           : {}),
       },
-      governmentLogoUrl: snapshot.governmentLogoUrl,
-      logoUrl: snapshot.logoUrl,
-      signatureUrl: snapshot.signatureUrl,
-      sealUrl: snapshot.sealUrl,
+      governmentLogoUrl,
+      logoUrl,
+      signatureUrl,
+      sealUrl,
       footerNote: snapshot.footerNote,
       printSettings: snapshot.printSettings,
     },
@@ -644,10 +831,15 @@ const getPublicTaxDocumentById = async (id: string) => {
   };
 };
 
+export type TaxDocumentCertificate = Awaited<
+  ReturnType<typeof getPublicTaxDocumentById>
+>;
+
 const taxDocumentServices = {
   generateTaxDocument,
   getTaxDocumentById,
   getPublicTaxDocumentById,
+  updateDocumentShare,
   getTaxDocuments,
   deleteTaxDocument,
 };

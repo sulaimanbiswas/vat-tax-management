@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { fetchPublicTaxDocumentById } from "@/services/tax-document.service";
+import { downloadCertificatePdf } from "@/modules/pdf/browser-pdf";
 import type { ITdsCertificateDetails } from "@/modules/tax-document/tax-document.interface";
 import AutomaticCertificate from "./automatic-certificate";
 import Image from "next/image";
@@ -29,6 +30,7 @@ function Certificate() {
   const params = useSearchParams();
   const id = params.get("id") || "";
   const [notice, setNotice] = useState("");
+  const [downloading, setDownloading] = useState(false);
   const result = useQuery({
     queryKey: ["tax-document", id],
     queryFn: () => fetchPublicTaxDocumentById(id),
@@ -50,7 +52,7 @@ function Certificate() {
       </div>
     );
   if (doc.tdsRecipients?.length)
-    return <AutomaticCertificate doc={doc} id={id} />;
+    return <AutomaticCertificate doc={doc} />;
   const details: ITdsCertificateDetails = doc.tdsDetails!;
   const company = doc.companySnapshot as {
     nameBangla?: string;
@@ -275,10 +277,19 @@ function Certificate() {
           <Link href="/tax-documents">Documents</Link>
         </Button>
         <Button onClick={print}>Print</Button>
-        <Button asChild variant="outline">
-          <a href={`/api/public/tax-document/${id}/pdf`} download>
-            Download PDF
-          </a>
+        <Button variant="outline" disabled={downloading} onClick={async () => {
+          setDownloading(true);
+          setNotice("Preparing PDF…");
+          try {
+            await downloadCertificatePdf("TDS", doc.documentNumber);
+            setNotice("");
+          } catch {
+            setNotice("Could not download the PDF.");
+          } finally {
+            setDownloading(false);
+          }
+        }}>
+          Download PDF
         </Button>
         <Button
           variant="outline"
@@ -472,6 +483,7 @@ function Certificate() {
                 {officer?.signatureUrl && (
                   <Image
                     src={officer?.signatureUrl}
+                    loading="eager"
                     alt="স্বাক্ষর"
                     width={100}
                     height={50}
@@ -480,6 +492,7 @@ function Certificate() {
                 {officer?.sealUrl && (
                   <Image
                     src={officer?.sealUrl}
+                    loading="eager"
                     alt="সিল"
                     width={100}
                     height={50}

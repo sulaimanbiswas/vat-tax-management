@@ -1,3 +1,4 @@
+import { literalSearch } from "@/helpers/paginationHelper";
 import ExcelJS from "exceljs";
 import { z } from "zod";
 import { ApiError } from "@/errors/api-error";
@@ -56,9 +57,10 @@ export function buildExportQuery(
   ] as const) {
     if (filters[field]) query[field] = filters[field];
   }
-  if (filters.searchTerm) {
+  const { searchTerm } = filters;
+  if (searchTerm) {
     query.$or = vdsTdsSearchableFields.map((field) => ({
-      [field]: { $regex: filters.searchTerm, $options: "i" },
+      [field]: { $regex: literalSearch(searchTerm), $options: "i" },
     }));
   }
   if (filters.startFrom || filters.endTo) {

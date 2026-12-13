@@ -1,18 +1,19 @@
 import "server-only";
 
 import { randomUUID } from "crypto";
-import { mkdir, readFile, writeFile } from "fs/promises";
+import { mkdir, readFile, stat, statfs, writeFile } from "fs/promises";
 import { tmpdir } from "os";
 import path from "path";
 import { ApiError } from "@/errors/api-error";
 import {
   isAllowedUploadKind,
   isUploadScope,
+  localDocumentAssetPath,
   UploadKind,
   UploadScope,
 } from "./upload.constants";
 
-const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
 const isReadOnlyServerlessRuntime =
   Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) ||
@@ -85,6 +86,10 @@ export const storeAssetBuffer = async (
   const directory = getScopeDirectory(scope);
   await mkdir(uploadsRoot, { recursive: true });
   await mkdir(directory, { recursive: true });
+  const disk = await statfs(directory);
+  if (disk.bavail * disk.bsize < 64 * 1024 * 1024 + buffer.length) {
+    throw new ApiError(503, "Image storage is temporarily full");
+  }
   const filename = `${kind}-${randomUUID()}.${detected.extension}`;
   await writeFile(path.join(directory, filename), buffer, { flag: "wx" });
 
@@ -100,7 +105,11 @@ export const storeUploadedAsset = async (
   file: File,
   scope: UploadScope,
   kind: UploadKind,
-) => storeAssetBuffer(Buffer.from(await file.arrayBuffer()), scope, kind);
+) => {
+  if (file.size > MAX_IMAGE_BYTES)
+    throw new ApiError(400, "Image must be 2 MB or smaller");
+  return storeAssetBuffer(Buffer.from(await file.arrayBuffer()), scope, kind);
+};
 
 export const migrateDataUrlAsset = async (
   value: string | undefined,
@@ -132,10 +141,47 @@ export const readStoredAsset = async (scopeValue: string, filename: string) => {
   }
 
   try {
+    if ((await stat(filePath)).size > MAX_IMAGE_BYTES)
+      throw new ApiError(404, "Asset not found");
     const buffer = await readFile(filePath);
     return { buffer, ...identifyImage(buffer) };
   } catch (error) {
     if (error instanceof ApiError) throw error;
     throw new ApiError(404, "Asset not found");
+  }
+};
+
+export const embedDocumentAsset = async (value: unknown) => {
+  if (typeof value !== "string") return undefined;
+  const uploaded = value.match(
+    /^\/api\/uploads\/(document-assets|user-assets|site-assets)\/([a-z0-9.-]+)$/i,
+  );
+  try {
+    if (uploaded) {
+      const asset = await readStoredAsset(uploaded[1], uploaded[2]);
+      return `data:${asset.contentType};base64,${asset.buffer.toString("base64")}`;
+    }
+    const embedded =
+      value.length <= 2_800_000 &&
+      value.match(/^data:image\/[a-z0-9.+-]+;base64,([a-z0-9+/=\s]+)$/i);
+    if (embedded) {
+      const buffer = Buffer.from(embedded[1], "base64");
+      if (buffer.length > MAX_IMAGE_BYTES) return undefined;
+      return `data:${identifyImage(buffer).contentType};base64,${buffer.toString("base64")}`;
+    }
+    if (!localDocumentAssetPath.test(value)) return undefined;
+    const file = path.join(process.cwd(), "public", value);
+    if ((await stat(file)).size > MAX_IMAGE_BYTES) return undefined;
+    const buffer = await readFile(file);
+    return `data:${identifyImage(buffer).contentType};base64,${buffer.toString("base64")}`;
+  } catch (error) {
+    if (
+      error instanceof ApiError ||
+      ["ENOENT", "ENOTDIR"].includes(
+        (error as NodeJS.ErrnoException).code ?? "",
+      )
+    )
+      return undefined;
+    throw error;
   }
 };

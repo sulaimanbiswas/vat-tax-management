@@ -7,7 +7,7 @@ import {
 } from "./vat-code.interface";
 import VatCode from "./vat-code.model";
 import { ApiError } from "@/errors/api-error";
-import { calculatePagination } from "@/helpers/paginationHelper";
+import { calculatePagination, literalSearch } from "@/helpers/paginationHelper";
 import {
   vatCodeDefaultPopulateFields,
   vatCodeDefaultSelectFields,
@@ -46,7 +46,7 @@ const getAllVatCodes = async (
   if (searchTerm) {
     andConditions.push({
       $or: vatCodeSearchableFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
+        [field]: { $regex: literalSearch(searchTerm), $options: "i" },
       })),
     });
   }
@@ -267,7 +267,7 @@ const getTrashedVatCodes = async (
   if (searchTerm) {
     andConditions.push({
       $or: vatCodeSearchableFields.map((field) => ({
-        [field]: { $regex: searchTerm, $options: "i" },
+        [field]: { $regex: literalSearch(searchTerm), $options: "i" },
       })),
     });
   }

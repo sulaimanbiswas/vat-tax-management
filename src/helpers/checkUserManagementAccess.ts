@@ -1,7 +1,7 @@
 import { ApiError } from "@/errors/api-error";
 import Role from "@/modules/role/role.model";
 import User from "@/modules/user/user.model";
-import { isValidObjectId } from "mongoose";
+import { isValidObjectId, type Types } from "mongoose";
 import { NextRequest } from "next/server";
 import { checkDelegatedPermissions } from "./checkPermission";
 
@@ -33,8 +33,8 @@ export const checkManagedUser = async (
 ) => {
   const user = await User.findById(id)
     .setOptions({ skipIsDeleted: includeTrashed })
-    .select("type role")
-    .populate<{ role: { permissions: string[] } | null }>({
+    .select("type role email status")
+    .populate<{ role: { _id: Types.ObjectId; permissions: string[] } | null }>({
       path: "role",
       select: "permissions",
       options: { skipIsDeleted: true },
@@ -43,4 +43,5 @@ export const checkManagedUser = async (
   if (!user) throw new ApiError(404, "User not found");
   checkAccountType(request, user.type);
   checkDelegatedPermissions(request, user.role?.permissions ?? []);
+  return user;
 };

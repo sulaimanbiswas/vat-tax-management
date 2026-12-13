@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { isAxiosError } from "axios";
@@ -55,8 +55,10 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 function ProfileForm({ user }: { user: IUser }) {
   const queryClient = useQueryClient();
   const [error, setError] = useState("");
+  const [pendingEmail, setPendingEmail] = useState("");
   const form = useForm<z.infer<typeof profileSchema>>({
     resolver: zodResolver(profileSchema),
+    shouldUnregister: true,
     defaultValues: {
       name: user.name,
       email: user.email,
@@ -65,10 +67,46 @@ function ProfileForm({ user }: { user: IUser }) {
     },
   });
   const { errors, isSubmitting, isDirty } = form.formState;
+  const requestedEmail = useWatch({
+    control: form.control,
+    name: "email",
+    defaultValue: user.email,
+  })
+    .trim()
+    .toLowerCase();
+  const changingEmail = requestedEmail !== user.email.toLowerCase();
   const save = form.handleSubmit(async (values) => {
     setError("");
     try {
-      const response = await api.patch("/auth/me", values);
+      const response = await api.patch("/auth/me", {
+        name: values.name,
+        email: values.email,
+        phone: values.phone,
+        address: values.address,
+        ...(changingEmail
+          ? {
+              currentPassword: values.currentPassword,
+              verificationCode:
+                pendingEmail === values.email
+                  ? values.verificationCode
+                  : undefined,
+              currentEmailCode:
+                pendingEmail === values.email
+                  ? values.currentEmailCode
+                  : undefined,
+            }
+          : {}),
+      });
+      if (response.status === 202) {
+        setPendingEmail(values.email);
+        toast.info(response.data.message);
+        return;
+      }
+      if (changingEmail) {
+        queryClient.clear();
+        window.location.assign("/login");
+        return;
+      }
       queryClient.setQueryData(["authUser"], response.data.data);
       form.reset(values);
       toast.success("Profile updated successfully");
@@ -121,6 +159,70 @@ function ProfileForm({ user }: { user: IUser }) {
                 />
               </div>
             ))}
+            {changingEmail && (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="email-current-password">
+                    Current password
+                  </Label>
+                  <Input
+                    id="email-current-password"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                    {...form.register("currentPassword", {
+                      setValueAs: (value) => value || undefined,
+                    })}
+                  />
+                  <FieldError
+                    id="email-current-password-error"
+                    message={errors.currentPassword?.message}
+                  />
+                </div>
+                {pendingEmail === requestedEmail && (
+                  <div className="space-y-2">
+                    <Label htmlFor="email-verification-code">
+                      Code sent to the new email address
+                    </Label>
+                    <Input
+                      id="email-verification-code"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      required
+                      {...form.register("verificationCode", {
+                        setValueAs: (value) => value || undefined,
+                      })}
+                    />
+                    <FieldError
+                      id="email-verification-code-error"
+                      message={errors.verificationCode?.message}
+                    />
+                  </div>
+                )}
+                {user.type === "admin" && pendingEmail === requestedEmail && (
+                  <div className="space-y-2">
+                    <Label htmlFor="current-email-code">
+                      Code sent to the current email address
+                    </Label>
+                    <Input
+                      id="current-email-code"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      required
+                      {...form.register("currentEmailCode", {
+                        setValueAs: (value) => value || undefined,
+                      })}
+                    />
+                    <FieldError
+                      id="current-email-code-error"
+                      message={errors.currentEmailCode?.message}
+                    />
+                  </div>
+                )}
+              </>
+            )}
             <div className="space-y-2">
               <Label htmlFor="username">Username</Label>
               <Input
@@ -173,6 +275,7 @@ function ProfileForm({ user }: { user: IUser }) {
               disabled={!isDirty || isSubmitting}
               onClick={() => {
                 form.reset();
+                setPendingEmail("");
                 setError("");
               }}
             >
@@ -212,6 +315,7 @@ function PasswordForm() {
       form.reset();
       setVisible({});
       toast.success("Password changed successfully");
+      window.location.assign("/login");
     } catch (error) {
       setError(errorMessage(error));
     }
@@ -232,7 +336,7 @@ function PasswordForm() {
           <div className="border-primary/20 bg-primary/5 flex gap-3 border p-4">
             <ShieldCheck className="text-primary mt-0.5 size-5 shrink-0" />
             <p className="text-muted-foreground text-sm">
-              Use at least 8 characters. A mix of letters, numbers and symbols
+              Use at least 15 characters. A mix of letters, numbers and symbols
               makes your password stronger.
             </p>
           </div>

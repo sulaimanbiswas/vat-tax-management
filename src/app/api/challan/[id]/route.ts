@@ -5,6 +5,8 @@ import { checkPermission } from "@/helpers/checkPermission";
 import { withActivityLog } from "@/helpers/withActivityLog";
 import { catchAsync } from "@/shared/catchAsync";
 import sendResponse from "@/shared/sendResponse";
+import { ApiError } from "@/errors/api-error";
+import Challan from "@/modules/challan/challan.model";
 import {
   createChallan,
   deleteChallan,
@@ -26,6 +28,29 @@ const scope = (request: NextRequest, permission: string) => {
     canReadAll: checkPermission(request, [PERMISSIONS.READ_ALL_VDS_TDS], false),
   };
 };
+
+export const GET = catchAsync(
+  async (
+    request: NextRequest,
+    context: { params: Promise<{ id: string }> },
+  ) => {
+    const { userId, canReadAll } = scope(request, PERMISSIONS.UPDATE_CHALLAN);
+    const id = challanIdSchema.parse((await context.params).id);
+    await dbConnect();
+    const data = await Challan.findOne({
+      _id: id,
+      ...(canReadAll ? {} : { createdBy: userId }),
+    }).lean();
+    if (!data) throw new ApiError(404, "Challan not found");
+
+    return sendResponse({
+      statusCode: 200,
+      success: true,
+      message: "Challan retrieved",
+      data,
+    });
+  },
+);
 
 export const PATCH = withActivityLog(
   "UPDATE_CHALLAN",

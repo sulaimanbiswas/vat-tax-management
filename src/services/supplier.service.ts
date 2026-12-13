@@ -3,6 +3,7 @@ import { IApiResponse } from "@/interface/response";
 import {
   ICreateSupplierPayload,
   IEditSupplierPayload,
+  IPsrResetBatch,
   IPsrResetResult,
   ISupplier,
 } from "@/modules/supplier/supplier.interface";
@@ -67,9 +68,30 @@ export const updateSupplier = async (
   }
 };
 
-export const resetOutdatedSupplierPsr = async () => {
-  const response = await api.post<IApiResponse<IPsrResetResult>>(
-    "/supplier/reset-outdated-psr",
+const psrResetPath = "/supplier/reset-outdated-psr";
+
+export const resetOutdatedSupplierPsr = async (confirmation: string) => {
+  const response = await api.post<IApiResponse<IPsrResetResult>>(psrResetPath, {
+    confirmation,
+  });
+  return response.data;
+};
+
+export const fetchUndoableSupplierPsrResets = async (signal?: AbortSignal) => {
+  type Batch = Omit<IPsrResetBatch, "resetAt" | "expiresAt"> & {
+    resetAt: string;
+    expiresAt: string;
+  };
+  const response = await api.get<IApiResponse<Batch[]>>(psrResetPath, {
+    signal,
+  });
+  return response.data;
+};
+
+export const undoSupplierPsrReset = async (batchId: string) => {
+  const response = await api.patch<IApiResponse<{ restoredCount: number }>>(
+    psrResetPath,
+    { batchId },
   );
   return response.data;
 };

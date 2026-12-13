@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ArrowLeft, Copy, Download, Loader2, Printer } from "lucide-react";
@@ -9,6 +9,7 @@ import { useRouter } from "nextjs-toploader/app";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { fetchPublicTaxDocumentById } from "@/services/tax-document.service";
+import { downloadCertificatePdf } from "@/modules/pdf/browser-pdf";
 import type { ChallanSnapshot } from "@/modules/challan/challan-snapshot";
 
 const money = (value: unknown) =>
@@ -30,6 +31,7 @@ function Mushak66Document() {
   const params = useSearchParams();
   const router = useRouter();
   const id = params.get("id") || "";
+  const [downloading, setDownloading] = useState(false);
   const {
     data: response,
     isLoading,
@@ -333,10 +335,17 @@ function Mushak66Document() {
           <Button onClick={printDocument}>
             <Printer className="mr-2 size-4" /> Print
           </Button>
-          <Button variant="secondary" asChild>
-            <a href={`/api/public/tax-document/${id}/pdf`} download>
-              <Download className="mr-2 size-4" /> Download PDF
-            </a>
+          <Button variant="secondary" disabled={downloading} onClick={async () => {
+            setDownloading(true);
+            try {
+              await downloadCertificatePdf("Mushak-6.6", taxDocument.documentNumber);
+            } catch {
+              toast.error("Could not download the PDF.");
+            } finally {
+              setDownloading(false);
+            }
+          }}>
+            <Download className="mr-2 size-4" /> {downloading ? "Preparing PDF…" : "Download PDF"}
           </Button>
         </div>
       </div>
@@ -531,7 +540,7 @@ function Mushak66Document() {
               <tbody>
                 {taxDocument.challanSnapshots.map(
                   (challan: ChallanSnapshot) => (
-                    <tr key={challan.challanId}>
+                    <tr key={`${challan.number}-${challan.date}`}>
                       <td>{challan.number}</td>
                       <td>{challan.date}</td>
                       <td>

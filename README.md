@@ -2,7 +2,7 @@
 
 VDS TDS Management is a web application for managing VAT deducted at source (VDS) and tax deducted at source (TDS) in Bangladesh. It brings supplier invoices, withholding assessments, treasury challans, and issued tax documents into one workspace.
 
-[Features](#features) · [Stack and tools](#stack-and-tools) · [Local development](#local-development) · [Project structure](#project-structure) · [Deployment](#deployment) · [CI and pull requests](#ci-and-pull-requests)
+[Features](#features) · [Stack and tools](#stack-and-tools) · [Local development](#local-development) · [Seed the first administrator](#seed-the-first-administrator) · [Project structure](#project-structure) · [Deployment](#deployment) · [CI and pull requests](#ci-and-pull-requests)
 
 ## Features
 
@@ -25,7 +25,7 @@ VDS TDS Management is a web application for managing VAT deducted at source (VDS
 | Client data and forms    | TanStack Query, Axios, React Hook Form, Zod                  | Request caching, HTTP calls, form state, and validation.              |
 | Persistence              | MongoDB, Mongoose                                            | Domain models and database queries.                                   |
 | Authentication           | jose, jsonwebtoken, bcryptjs                                 | JWT verification and signing, with password hashing.                  |
-| PDF and Excel            | Puppeteer Core, Chrome or Chromium, ExcelJS                  | Server-side PDF rendering and `.xlsx` exports.                        |
+| PDF and Excel            | html2canvas-pro, jsPDF, ExcelJS                              | PDF downloads generated in the user's browser and `.xlsx` exports.    |
 | Email                    | Nodemailer and SMTP                                          | Password reset email delivery.                                        |
 | Code quality and CI      | ESLint, Prettier, GitHub Actions                             | Linting, formatting, and pull request verification.                   |
 
@@ -41,14 +41,14 @@ flowchart LR
     Client --> API["Next.js API routes"]
     API --> Domain["Domain services"]
     Domain --> DB[("MongoDB via Mongoose")]
-    Domain --> PDF["Chrome or Chromium"]
+    UI --> PDF["Browser PDF download"]
     Domain --> Files["Uploaded assets"]
     Domain --> Mail["SMTP"]
 ```
 
 ## Local development
 
-Use Node.js 24 and npm to match CI. Have a MongoDB connection URI for a development database. Install Chrome or Chromium if you need to generate PDFs and configure an SMTP relay if you need to test password reset emails.
+Use Node.js 24 and npm to match CI. Have a MongoDB connection URI for a development database. Challan changes use transactions and require a replica set or sharded MongoDB deployment. Configure an SMTP relay if you need to test password reset emails.
 
 From the repository root, install the locked dependencies and copy the environment template. Run the copy command once on a fresh checkout.
 
@@ -59,13 +59,13 @@ cp .env.example .env
 
 In PowerShell, use `Copy-Item .env.example .env` for the copy step.
 
-Set `MONGODB_URI` and replace the JWT placeholders in `.env` with unique secrets. The example uses port `3000` and the `Asia/Dhaka` timezone.
+Set `MONGODB_URI` and generate a new `JWT_ACCESS_TOKEN_SECRET` for each environment with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Set `SMTP_*` if you use password recovery, account email verification, or optional administrator sign-in codes. The example uses port `3000` and the `Asia/Dhaka` timezone.
 
 ```bash
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000) and sign in with a development account provisioned in the configured database.
+Open [localhost:3000](http://localhost:3000) and sign in with an existing development account. On a fresh database, [seed the first administrator](#seed-the-first-administrator).
 
 ### Environment variables
 
@@ -77,13 +77,65 @@ Use [.env.example](.env.example) for the sample values and [src/config/env.ts](s
 | `APP_NAME`, `TIMEZONE`                                                                                                     | Default site name and application timezone.                                                                                         |
 | `APP_URL`, `API_BASE_URL`                                                                                                  | Application origin and API URL. Use the public HTTPS origin for `APP_URL` and the same URL with `/api` appended for `API_BASE_URL`. |
 | `COMPANY_NAME`, `COMPANY_ADDRESS`, `COMPANY_BIN`                                                                           | Default legal company name, address, and BIN used by Company Settings.                                                              |
-| `JWT_SECRET_KEY`, `JWT_ACCESS_TOKEN_SECRET`, `JWT_REFRESH_TOKEN_SECRET`, `JWT_IMPERSONATE_TOKEN_SECRET`                    | JWT secret settings.                                                                                                                |
-| `JWT_SECRET_EXPIRES_IN`, `JWT_ACCESS_TOKEN_EXPIRES_IN`, `JWT_REFRESH_TOKEN_EXPIRES_IN`, `JWT_IMPERSONATE_TOKEN_EXPIRES_IN` | Token lifetime settings. The sample supplies values in seconds.                                                                     |
+| `JWT_ACCESS_TOKEN_SECRET` | Access-token signing secret. Generate it from at least 32 random bytes. |
+| `JWT_ACCESS_TOKEN_EXPIRES_IN`, `JWT_REFRESH_TOKEN_EXPIRES_IN` | Access and refresh lifetimes in seconds, up to 900 and 604800 respectively. |
+| `TRUSTED_CLIENT_IP_HEADER` | Optional canonical client IP header. Set it only when trusted ingress overwrites it with one validated IP and prevents direct access to the app server. Otherwise requests share the fallback network rate limit. |
+| `SEED_TOKEN`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Optional first-admin setup settings. Use a random setup token, a reachable mailbox, and a password with at least 8 characters, including uppercase, lowercase, a number, and a special character. Clear the setup variables after first use. |
 | `BCRYPT_SALT_ROUNDS`                                                                                                       | Password hashing cost.                                                                                                              |
+| `ADMIN_LOGIN_OTP_ENABLED` | Defaults to `false`. Set to `true` and configure SMTP to require email verification codes on new administrator sign-ins. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`                                                          | SMTP relay and optional credentials. Use `SMTP_USER` exactly as shown here.                                                         |
 | `EMAIL_FROM_NAME`, `EMAIL_FROM_ADDRESS`                                                                                    | Sender identity for outgoing email.                                                                                                 |
-| `CHROME_EXECUTABLE_PATH`                                                                                                   | Absolute browser executable path when the app cannot detect a supported installation.                                               |
+| `CHROME_EXECUTABLE_PATH`                                                                                                   | Optional executable path for server-side PDF API consumers. The in-app Download PDF buttons work without it.                          |
 | `UPLOADS_DIR`                                                                                                              | Writable directory for uploaded assets. On a standard local Node.js run it defaults to `uploads/`.                                  |
+
+### Seed the first administrator
+
+Use the seed endpoint once on a database that has no administrator. Check that `MONGODB_URI` points to the intended database.
+
+1. Generate a random setup token.
+
+   ```powershell
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+   ```
+
+2. Set these values in your local `.env`, then start or restart the app with `npm run dev`.
+
+   | Variable | Value |
+   | --- | --- |
+   | `SEED_TOKEN` | The generated token. |
+   | `SEED_ADMIN_EMAIL` | A valid email address you can access. |
+   | `SEED_ADMIN_PASSWORD` | A password with at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a special character. The bcrypt limit is 72 bytes. |
+
+3. In Postman, send a `POST` request to `http://localhost:3000/api/seed`. Add the `x-seed-token` header with the exact `SEED_TOKEN` value from `.env` and leave the body empty. To send the same request from PowerShell, replace `YOUR_SEED_TOKEN` with your token.
+
+   ```powershell
+   curl.exe --request POST "http://localhost:3000/api/seed" --header "x-seed-token: YOUR_SEED_TOKEN"
+   ```
+
+4. A `200 OK` response confirms that the Super Admin role and account are ready. Sign in at `/login` with `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`. If email OTP is enabled, enter the code sent to the administrator's inbox. Clear the three seed variables and restart the app to disable the endpoint.
+
+| Response | What to check |
+| --- | --- |
+| `404 Account setup is disabled` | Check all three seed variables and restart the server after editing `.env`. A missing or invalid token, email, or password disables setup. |
+| `403 Invalid account setup credentials` | Check that the `x-seed-token` header is enabled and matches the full token in `.env`. |
+| `400 Account setup has already been completed or the email is in use` | The database already has an administrator, or another account uses that email. For an existing administrator, sign in with that account. |
+
+### Local MongoDB for challans
+
+Challan creation, editing, and deletion use a transaction to keep the challan and its assessment links in sync. For an existing Windows development service bound to `127.0.0.1:27017`, back up `mongod.cfg` and add the following top-level setting. Keep the existing data directory and network settings.
+
+```yaml
+replication:
+  replSetName: rs0
+```
+
+Restart the MongoDB service from an Administrator PowerShell using `Restart-Service MongoDB`. Connect with `mongosh "mongodb://127.0.0.1:27017/admin?directConnection=true"` and initialize the single-member replica set once.
+
+```js
+rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "localhost:27017" }] })
+```
+
+Once the member is primary, use the same database name in `MONGODB_URI` with `?replicaSet=rs0` and restart the app. [MongoDB standalone conversion guide](https://www.mongodb.com/docs/manual/tutorial/convert-standalone-to-replica-set/)
 
 ### npm commands
 
@@ -159,7 +211,7 @@ The repository uses the standard Next.js Node.js server. The API routes, MongoDB
 ### Build and start
 
 1. Choose the release commit and configure the deployment environment, including the MongoDB URI, JWT secrets, public HTTPS URL, and SMTP settings.
-2. Install Chrome or Chromium with its system dependencies on the runtime host. Set `CHROME_EXECUTABLE_PATH` if the browser is outside a supported default location.
+2. The **Download PDF** buttons for Mushak 6.6, TDS certificates, and the TDS Return generate image-based PDFs in the user's browser. For selectable text, use the certificate's print button or open the standalone TDS Return preview at `/api/vds-tds/tds-return` and use the browser's **Print → Save as PDF** option.
 3. Point `UPLOADS_DIR` to a persistent writable volume. The app process needs read and write access, and all instances that serve uploads need access to the same files.
 4. From the repository root, install dependencies, build, and start the application.
 
@@ -171,6 +223,10 @@ npm run start
 
 The build downloads Geist fonts through `next/font`, so allow outbound access to Google Fonts during the build. On a self-hosted server, run the app under a process supervisor and route HTTPS traffic through a reverse proxy. The app listens on port `3000` by default. [Next.js self-hosting guide](https://nextjs.org/docs/app/guides/self-hosting)
 
+Before enabling `ADMIN_LOGIN_OTP_ENABLED`, verify that every administrator has a reachable email address and that SMTP delivery works. Administrators with a legacy placeholder address need their record corrected by an authorized database operator first. Account holders change their own recovery address through the verification flow in Account Settings.
+
+Generate external links from the issued document register. Links expire after 24 hours, and replacing or revoking a link invalidates the previous one. Issue a document for one supplier to share it externally. For older certificates with remote image URLs, re-upload the assets locally before issuing a replacement certificate.
+
 ### Deployment files and runtime data
 
 | Path or resource                                      | Deployment role                                                                                                            |
@@ -181,7 +237,7 @@ The build downloads Geist fonts through `next/font`, so allow outbound access to
 | Host environment or local `.env`                      | Configuration and secrets supplied to the build and runtime.                                                               |
 | MongoDB database                                      | Stores application records, roles, settings, and issued-document snapshots.                                                |
 | `UPLOADS_DIR`                                         | Stores runtime-uploaded site and document assets. Include it alongside MongoDB in the backup plan.                         |
-| Chrome or Chromium                                    | Runtime dependency for server-generated PDFs. The browser must be able to reach `APP_URL` when rendering shared documents. |
+| Chrome or Chromium                                    | Optional for integrations that call the server-side PDF API directly. For those integrations, install a sandboxed browser in the app runtime and give it access to the fixed HTTPS `APP_URL`. |
 | `.github/workflows/check.yml`                         | Verifies pull requests. Deployment is configured on the host.                                                              |
 
 On Vercel, the current upload code falls back to temporary storage unless `UPLOADS_DIR` is provided. A production deployment that uses uploads needs persistent storage, and PDF generation still requires a compatible browser executable. [Vercel Functions runtime and filesystem](https://vercel.com/docs/functions/runtimes#file-system-support)

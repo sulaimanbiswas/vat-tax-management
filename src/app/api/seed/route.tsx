@@ -3,14 +3,17 @@ import dbConnect from "@/config/dbConnect";
 import { PERMISSIONS } from "@/constants/permission";
 import Role from "@/modules/role/role.model";
 import User from "@/modules/user/user.model";
-import { catchAsync } from "@/shared/catchAsync";
+import { seedPasswordSchema } from "@/modules/auth/auth.validation";
+import { z } from "zod";
+import { catchPublicAsync } from "@/shared/catchAsync";
 import sendResponse, { sendErrorResponse } from "@/shared/sendResponse";
 import { NextRequest } from "next/server";
 
-export const POST = catchAsync(async (request: NextRequest) => {
+export const POST = catchPublicAsync(async (request: NextRequest) => {
   const seedToken = process.env.SEED_TOKEN;
-  const seedPassword = process.env.SEED_ADMIN_PASSWORD;
-  if (!seedToken || !seedPassword) {
+  const seedPassword = seedPasswordSchema.safeParse(process.env.SEED_ADMIN_PASSWORD);
+  const seedEmail = z.string().trim().toLowerCase().email().max(254).safeParse(process.env.SEED_ADMIN_EMAIL);
+  if (!seedToken || Buffer.byteLength(seedToken) < 32 || new Set(seedToken).size < 12 || !seedPassword.success || !seedEmail.success) {
     return sendErrorResponse({
       statusCode: 404,
       success: false,
@@ -32,20 +35,14 @@ export const POST = catchAsync(async (request: NextRequest) => {
   }
   await dbConnect();
 
-  const searchParams = request.nextUrl.searchParams;
-  const reseed = searchParams.get("reseed");
-
-  const superAdminEmail = "superadmin@example.com";
-  const superAdminPassword = seedPassword;
-
-  const isSuperAdminRoleExists = await Role.exists({ slug: "super-admin" });
-  const isSuperAdminUserExists = await User.exists({ email: superAdminEmail });
-
-  if (isSuperAdminRoleExists && isSuperAdminUserExists && reseed !== "true") {
+  const existingUser = await User.exists({
+    $or: [{ type: "admin" }, { email: seedEmail.data }],
+  }).setOptions({ skipIsDeleted: true });
+  if (existingUser) {
     return sendErrorResponse({
       statusCode: 400,
       success: false,
-      message: "Super admin role and user already exist",
+      message: "Account setup has already been completed or the email is in use",
     });
   }
 
@@ -68,27 +65,16 @@ export const POST = catchAsync(async (request: NextRequest) => {
     await superAdminRole.save();
   }
 
-  let superAdminUser = await User.findOne({ email: superAdminEmail }).select(
-    "-password -refreshToken",
-  );
-
-  if (!superAdminUser) {
-    superAdminUser = await User.create({
-      name: "Super Admin",
-      email: superAdminEmail,
-      phone: "1234567890",
-      password: superAdminPassword,
-      role: superAdminRole._id,
-      gender: "other",
-      type: "admin",
-      status: "active",
-    });
-  } else {
-    superAdminUser.role = superAdminRole._id;
-    superAdminUser.type = "admin";
-    superAdminUser.status = "active";
-    await superAdminUser.save();
-  }
+  const superAdminUser = await User.create({
+    name: "Super Admin",
+    email: seedEmail.data,
+    phone: "1234567890",
+    password: seedPassword.data,
+    role: superAdminRole._id,
+    gender: "other",
+    type: "admin",
+    status: "active",
+  });
 
   return sendResponse({
     statusCode: 200,

@@ -14,17 +14,13 @@ const ENV = {
   CHROME_EXECUTABLE_PATH: process.env.CHROME_EXECUTABLE_PATH!,
   // Authentication Configuration
   BCRYPT_SALT_ROUNDS: process.env.BCRYPT_SALT_ROUNDS!,
+  ADMIN_LOGIN_OTP_ENABLED: process.env.ADMIN_LOGIN_OTP_ENABLED === "true",
   // JWT Configuration
-  JWT_SECRET_KEY: process.env.JWT_SECRET_KEY!,
   JWT_ACCESS_TOKEN_SECRET: process.env.JWT_ACCESS_TOKEN_SECRET!,
-  JWT_REFRESH_TOKEN_SECRET: process.env.JWT_REFRESH_TOKEN_SECRET!,
-  JWT_IMPERSONATE_TOKEN_SECRET: process.env.JWT_IMPERSONATE_TOKEN_SECRET!,
   // Token Expiration Configuration
-  JWT_SECRET_EXPIRES_IN: process.env.JWT_SECRET_EXPIRES_IN!,
   JWT_ACCESS_TOKEN_EXPIRES_IN: process.env.JWT_ACCESS_TOKEN_EXPIRES_IN!,
   JWT_REFRESH_TOKEN_EXPIRES_IN: process.env.JWT_REFRESH_TOKEN_EXPIRES_IN!,
-  JWT_IMPERSONATE_TOKEN_EXPIRES_IN:
-    process.env.JWT_IMPERSONATE_TOKEN_EXPIRES_IN!,
+  TRUSTED_CLIENT_IP_HEADER: process.env.TRUSTED_CLIENT_IP_HEADER,
   // SMTP Configuration
   SMTP_HOST: process.env.SMTP_HOST!,
   SMTP_PORT: process.env.SMTP_PORT!,
@@ -34,5 +30,36 @@ const ENV = {
   EMAIL_FROM_NAME: process.env.EMAIL_FROM_NAME!,
   EMAIL_FROM_ADDRESS: process.env.EMAIL_FROM_ADDRESS!,
 };
+
+export const getAccessTokenSecret = () => {
+  const secret = ENV.JWT_ACCESS_TOKEN_SECRET;
+  if (
+    !secret ||
+    Buffer.byteLength(secret) < 32 ||
+    new Set(secret).size < 12 ||
+    /^your[_-]/i.test(secret)
+  ) {
+    throw new Error(
+      "Configure a unique, randomly generated access token secret",
+    );
+  }
+  return secret;
+};
+
+const tokenLifetime = (value: string | undefined, fallback: number) => {
+  const seconds = Number(value);
+  return Number.isSafeInteger(seconds) && seconds > 0
+    ? Math.min(seconds, fallback)
+    : fallback;
+};
+
+export const accessTokenLifetime = tokenLifetime(
+  ENV.JWT_ACCESS_TOKEN_EXPIRES_IN,
+  900,
+);
+export const refreshTokenLifetime = tokenLifetime(
+  ENV.JWT_REFRESH_TOKEN_EXPIRES_IN,
+  604800,
+);
 
 export default ENV;

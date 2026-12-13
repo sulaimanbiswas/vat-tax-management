@@ -1,13 +1,37 @@
 import ENV from "@/config/env";
 import nodemailer from "nodemailer";
-import SMTPTransport from "nodemailer/lib/smtp-transport";
+import type SMTPTransport from "nodemailer/lib/smtp-transport";
+
+export class MailDeliveryError extends Error {
+  constructor() {
+    super("Email delivery is unavailable.");
+    this.name = "MailDeliveryError";
+  }
+}
 
 export const sendEmail = async (to: string, subject: string, html: string) => {
+  const host = ENV.SMTP_HOST?.trim();
+  const port = Number(ENV.SMTP_PORT);
+  if (
+    !host ||
+    /(^|\.)example\.(com|org|net)$/i.test(host) ||
+    !Number.isInteger(port) ||
+    port < 1 ||
+    port > 65535
+  ) {
+    console.error("Mail delivery failed: SMTP host or port is not configured");
+    throw new MailDeliveryError();
+  }
+
   try {
     const transportOptions: SMTPTransport.Options = {
-      host: ENV.SMTP_HOST,
-      port: Number(ENV.SMTP_PORT),
+      host,
+      port,
       secure: ENV.SMTP_SECURE === "true",
+      requireTLS: ENV.NODE_ENV === "production" && ENV.SMTP_SECURE !== "true",
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 20_000,
       tls: {
         rejectUnauthorized: ENV.NODE_ENV === "production",
       },
@@ -31,9 +55,8 @@ export const sendEmail = async (to: string, subject: string, html: string) => {
       subject,
       html,
     });
-  } catch (error) {
-    console.error("❌ Email Sending Error:", error);
-
-    throw new Error("Failed to send email. Please try again later.");
+  } catch {
+    console.error("Mail delivery failed");
+    throw new MailDeliveryError();
   }
 };
