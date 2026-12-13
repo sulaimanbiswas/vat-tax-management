@@ -80,7 +80,7 @@ function receipt() {
     row(
       48,
       cell(
-        `<div style="margin:0 4px 12px">Return for the Financial Year</div>${fiscalYear()}`,
+        `<div style="margin:0 4px 12px">Return for the Assessment Year</div>${fiscalYear()}`,
       ) +
         cell(
           `Applicable for the month <strong style="margin-left:35px">${period}</strong>`,
@@ -142,7 +142,7 @@ function basicInformation() {
       41,
       cell("01") +
         cell(
-          `Return for the Financial Year<br>${fiscalYear()}`,
+          `Return for the Assessment Year<br>${fiscalYear()}`,
           'colspan="2" style="padding-left:13px;--digit-height:17px"',
         ) +
         cell("02") +

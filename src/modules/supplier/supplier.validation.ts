@@ -24,7 +24,7 @@ const validatePsr = (data: ISupplierPsr, context: z.RefinementCtx) => {
   let message: string | undefined;
 
   if (psrSubmitted && !psrFinancialYear) {
-    message = "Enter the PSR financial year.";
+    message = "Enter the PSR assessment year.";
   } else if (
     psrSubmitted &&
     psrFinancialYear &&
@@ -32,11 +32,11 @@ const validatePsr = (data: ISupplierPsr, context: z.RefinementCtx) => {
   ) {
     message = "Enter consecutive years in YYYY-YY format, e.g. 2026-27.";
   } else if (!psrSubmitted && psrFinancialYear) {
-    message = "Select Yes to enter a PSR financial year.";
+    message = "Select Yes to enter a PSR assessment year.";
   }
 
   if (message) {
-    context.addIssue({ code: "custom", path: ["psrFinancialYear"], message });
+    context.addIssue({ code: "custom", path: ["psrAssessmentYear"], message });
   }
 };
 
