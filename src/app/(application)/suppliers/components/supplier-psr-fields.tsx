@@ -65,7 +65,7 @@ export default function SupplierPsrFields({
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="psrFinancialYear">
-                PSR Financial Year <span className="text-destructive">*</span>
+                PSR Assessment Year <span className="text-destructive">*</span>
               </FieldLabel>
               <Input
                 {...field}

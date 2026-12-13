@@ -110,7 +110,7 @@ export default function SupplierPsrSettings() {
           <CardTitle>Reset outdated PSR</CardTitle>
           <CardDescription>
             Set PSR Submit to No for suppliers whose saved PSR is outside the
-            current financial year.
+            current assessment year.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -218,7 +218,7 @@ export default function SupplierPsrSettings() {
           >
             <div className="space-y-2">
               <Label htmlFor="psr-reset-confirmation">
-                Type &ldquo;<strong>confirm</strong>&ldquo; to continue
+                Type <strong>&ldquo;confirm&ldquo;</strong> to continue
               </Label>
               <Input
                 id="psr-reset-confirmation"
