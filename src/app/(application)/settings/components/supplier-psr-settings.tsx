@@ -73,7 +73,7 @@ export default function SupplierPsrSettings() {
           ? `PSR reset for ${supplierLabel(updatedCount)}.`
           : "No outdated supplier PSR to reset.",
         {
-          description: `Current financial year is ${financialYear}.`,
+          description: `Current assessment year is ${financialYear}.`,
         },
       );
       await refreshSuppliers();
