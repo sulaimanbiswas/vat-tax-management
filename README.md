@@ -80,7 +80,7 @@ Use [.env.example](.env.example) for the sample values and [src/config/env.ts](s
 | `JWT_ACCESS_TOKEN_SECRET` | Access-token signing secret. Generate it from at least 32 random bytes. |
 | `JWT_ACCESS_TOKEN_EXPIRES_IN`, `JWT_REFRESH_TOKEN_EXPIRES_IN` | Access and refresh lifetimes in seconds, up to 900 and 604800 respectively. |
 | `TRUSTED_CLIENT_IP_HEADER` | Optional canonical client IP header. Set it only when trusted ingress overwrites it with one validated IP and prevents direct access to the app server. Otherwise requests share the fallback network rate limit. |
-| `SEED_TOKEN`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Optional first-admin setup settings. Use a random setup token, a reachable mailbox, and a password with at least 8 characters, including uppercase, lowercase, a number, and a special character. Clear the setup variables after first use. |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Credentials for `npm run seeder`. Use a reachable mailbox and a password with at least 8 characters, including uppercase, lowercase, a number, and a special character. |
 | `BCRYPT_SALT_ROUNDS`                                                                                                       | Password hashing cost.                                                                                                              |
 | `ADMIN_LOGIN_OTP_ENABLED` | Defaults to `false`. Set to `true` and configure SMTP to require email verification codes on new administrator sign-ins. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`                                                          | SMTP relay and optional credentials. Use `SMTP_USER` exactly as shown here.                                                         |
@@ -90,35 +90,15 @@ Use [.env.example](.env.example) for the sample values and [src/config/env.ts](s
 
 ### Seed the first administrator
 
-Use the seed endpoint once on a database that has no administrator. Check that `MONGODB_URI` points to the intended database.
+Set `MONGODB_URI`, `SEED_ADMIN_EMAIL`, and `SEED_ADMIN_PASSWORD` in your `.env` or deployment environment. Point `MONGODB_URI` to the database that needs its first administrator. Use an email address you can access and a password of at least 8 characters and at most 72 bytes, with uppercase, lowercase, a number, and a special character.
 
-1. Generate a random setup token.
+Run the command from the repository root. The seeder connects directly to MongoDB and can run before you start the application.
 
-   ```powershell
-   node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
-   ```
+```bash
+npm run seeder
+```
 
-2. Set these values in your local `.env`, then start or restart the app with `npm run dev`.
-
-   | Variable | Value |
-   | --- | --- |
-   | `SEED_TOKEN` | The generated token. |
-   | `SEED_ADMIN_EMAIL` | A valid email address you can access. |
-   | `SEED_ADMIN_PASSWORD` | A password with at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a special character. The bcrypt limit is 72 bytes. |
-
-3. In Postman, send a `POST` request to `http://localhost:3000/api/seed`. Add the `x-seed-token` header with the exact `SEED_TOKEN` value from `.env` and leave the body empty. To send the same request from PowerShell, replace `YOUR_SEED_TOKEN` with your token.
-
-   ```powershell
-   curl.exe --request POST "http://localhost:3000/api/seed" --header "x-seed-token: YOUR_SEED_TOKEN"
-   ```
-
-4. A `200 OK` response confirms that the Super Admin role and account are ready. Sign in at `/login` with `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`. If email OTP is enabled, enter the code sent to the administrator's inbox. Clear the three seed variables and restart the app to disable the endpoint.
-
-| Response | What to check |
-| --- | --- |
-| `404 Account setup is disabled` | Check all three seed variables and restart the server after editing `.env`. A missing or invalid token, email, or password disables setup. |
-| `403 Invalid account setup credentials` | Check that the `x-seed-token` header is enabled and matches the full token in `.env`. |
-| `400 Account setup has already been completed or the email is in use` | The database already has an administrator, or another account uses that email. For an existing administrator, sign in with that account. |
+The command creates the Super Admin role and account. If the database already has an administrator or the email is in use, the command exits with an error. After setup succeeds, sign in at `/login` with the configured email and password. If email OTP is enabled, use the code sent to the administrator's inbox.
 
 ### Local MongoDB for challans
 
