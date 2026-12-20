@@ -1,135 +1,54 @@
-"use client";
-
-import { useSiteSettings } from "@/context/site-settings-context";
-import {
-  ArrowLeft,
-  BadgeCheck,
-  FileCheck2,
-  ReceiptText,
-  ShieldCheck,
-} from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
+import { ArrowLeft, MapPin } from "lucide-react";
+import {
+  WorkspaceBrand,
+  WorkspaceFooter,
+} from "@/components/site/workspace-brand";
+import {
+  YkkFactoryPhoto
+} from "@/components/site/ykk-factory-photo";
 
-const Layout = ({ children }: { children: React.ReactNode }) => {
-  const { settings } = useSiteSettings();
-  const loginLogo = settings.branding.loginLogo || settings.branding.logoLight;
-
+export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="auth-shell grid min-h-screen bg-[#f3f0e7] text-[#122019] lg:grid-cols-[0.9fr_1.1fr]">
-      <section className="relative flex min-h-screen flex-col border-[#122019]/12 lg:border-r">
-        <header className="flex h-19 items-center justify-between border-b border-[#122019]/12 px-5 sm:px-8 lg:px-12">
-          <Link
-            className="group inline-flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#168d62]"
-            href="/"
-          >
-            <span className="grid size-9 place-items-center bg-[#122019] text-[#f3f0e7]">
-              {loginLogo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={loginLogo}
-                  alt=""
-                  className="size-full object-contain"
-                />
-              ) : (
-                <ReceiptText className="size-4.5" strokeWidth={1.8} />
-              )}
-            </span>
-            <span className="flex flex-col leading-none">
-              <span className="text-[15px] font-semibold tracking-[-0.02em]">
-                {settings.general.shortName || "VATTax"}
-              </span>
-              <span className="mt-1 text-[8px] font-medium tracking-[0.22em] text-[#6d756f] uppercase">
-                Compliance OS
-              </span>
-            </span>
-          </Link>
-
+    <div className="grid min-h-svh bg-white text-[#132740] lg:grid-cols-[0.96fr_1.04fr]">
+      <div className="flex min-h-svh flex-col">
+        <header className="flex min-h-[76px] items-center justify-between gap-4 border-b border-[#dce5ef] px-5 sm:px-8 xl:px-12">
+          <WorkspaceBrand login />
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-[11px] font-semibold text-[#69756f] transition-colors hover:text-[#168d62]"
+            prefetch={false}
+            className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-md text-xs font-semibold text-[#40566f] hover:text-[#004aa5] sm:text-sm"
           >
-            <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
-            Back to site
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Home
           </Link>
         </header>
 
-        <div className="landing-grid pointer-events-none absolute inset-x-0 top-19 bottom-0 opacity-40" />
+        <main className="grid flex-1 place-items-center bg-[#f4f7fb] px-5 py-10 sm:px-8 sm:py-13">
+          <div className="w-full max-w-[472px] rounded-2xl border border-[#dce5ef] bg-white p-6 shadow-[0_12px_38px_rgba(19,39,64,0.06)] sm:p-10">
+            {children}
+          </div>
+        </main>
 
-        <div className="relative flex flex-1 items-center px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
-          <div className="mx-auto w-full max-w-110">{children}</div>
-        </div>
-
-        <footer className="relative flex flex-wrap items-center justify-between gap-3 border-t border-[#122019]/12 px-5 py-5 text-[9px] tracking-[0.09em] text-[#78837d] uppercase sm:px-8 lg:px-12">
-          <span>
-            © {new Date().getFullYear()} {settings.general.siteName}
-          </span>
-          <span>Secure access · Asia/Dhaka</span>
+        <footer className="border-t border-[#dce5ef] px-5 py-5 sm:px-8 xl:px-12">
+          <WorkspaceFooter login />
         </footer>
-      </section>
+      </div>
 
-      <aside className="relative hidden min-h-screen overflow-hidden bg-[#0b1512] lg:block">
-        <Image
-          src="/login-compliance-workspace.png"
-          alt="Organized compliance documents and ledger in an enterprise workspace"
-          fill
-          priority
-          sizes="(min-width: 1024px) 55vw, 0px"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,21,18,0.16)_0%,rgba(11,21,18,0.28)_42%,rgba(11,21,18,0.94)_100%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(11,21,18,0.38)_0%,transparent_48%)]" />
-
-        <div className="relative flex h-full min-h-screen flex-col justify-between p-10 xl:p-14">
-          <div className="flex items-center justify-between text-[9px] font-semibold tracking-[0.2em] text-white/55 uppercase">
-            <span className="flex items-center gap-2">
-              <span className="size-1.5 bg-[#58d7a7]" />
-              Controlled workspace
-            </span>
-            <span>BD / VAT · VDS · TDS</span>
-          </div>
-
-          <div className="max-w-155">
-            <p className="mb-5 flex items-center gap-2 text-[10px] font-semibold tracking-[0.17em] text-[#58d7a7] uppercase">
-              <BadgeCheck className="size-4" /> Built for accountable teams
+      <aside className="hidden p-3 lg:flex">
+        <figure className="relative isolate flex w-full flex-col justify-end overflow-hidden rounded-2xl bg-[#0b2643]">
+          <YkkFactoryPhoto login />
+          <figcaption className="relative bg-linear-to-t from-[#06182b] via-[#06182b]/90 to-transparent px-9 pt-32 pb-9 text-white xl:px-12 xl:pb-12">
+            <p className="flex items-center gap-2 text-sm font-medium text-[#c6e3ff]">
+              <MapPin className="size-4 shrink-0" aria-hidden="true" />
+              Dhaka Export Processing Zone, Savar
             </p>
-            <h2 className="max-w-147.5 text-[clamp(3.2rem,5vw,5.8rem)] leading-[0.91] font-semibold tracking-[-0.065em] text-[#f3f0e7]">
-              Every obligation,
-              <span className="block text-[#58d7a7]">accounted for.</span>
-            </h2>
-            <p className="mt-6 max-w-md text-sm leading-6 text-white/58 xl:text-base xl:leading-7">
-              One secure place for supplier records, deductions, approvals and
-              audit-ready tax documents.
+            <p className="mt-4 max-w-[12ch] text-[clamp(2.5rem,4.5vw,4.8rem)] leading-[0.98] font-semibold tracking-[-0.06em]">
+              YKK Bangladesh
             </p>
-
-            <div className="mt-10 grid max-w-160 grid-cols-3 border-y border-white/16">
-              {[
-                [ShieldCheck, "Role-based", "Access control"],
-                [FileCheck2, "Traceable", "Document history"],
-                [BadgeCheck, "Review-led", "Period close"],
-              ].map(([Icon, value, label], index) => {
-                const FeatureIcon = Icon as typeof ShieldCheck;
-                return (
-                  <div
-                    key={String(value)}
-                    className={`py-5 ${index ? "border-l border-white/16 pl-5" : ""}`}
-                  >
-                    <FeatureIcon className="mb-4 size-4 text-[#58d7a7]" />
-                    <div className="text-xs font-semibold text-white">
-                      {String(value)}
-                    </div>
-                    <div className="mt-1 text-[9px] text-white/40 uppercase">
-                      {String(label)}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+          </figcaption>
+        </figure>
       </aside>
-    </main>
+    </div>
   );
-};
-
-export default Layout;
+}
