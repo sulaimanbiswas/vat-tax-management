@@ -19,6 +19,7 @@ export interface IVdsTds extends Document {
   mushakDate?: Date;
   invoiceNo?: string;
   invoiceDate?: Date;
+  remark?: string;
   invoiceAmount?: number;
 
   vatRate?: number;
@@ -56,6 +57,7 @@ export interface ICreateVdsTdsPayload {
   mushakDate?: Date;
   invoiceNo?: string;
   invoiceDate?: Date;
+  remark?: string;
   invoiceAmount?: number;
 
   vatRate?: number;
@@ -85,6 +87,7 @@ export interface IEditVdsTdsPayload {
   mushakDate?: Date;
   invoiceNo?: string;
   invoiceDate?: Date;
+  remark?: string;
   invoiceAmount?: number;
 
   vatRate?: number;

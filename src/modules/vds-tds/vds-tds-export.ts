@@ -77,14 +77,13 @@ export function buildExportQuery(
 }
 
 const headers: Record<string, string> = {
-  _id: "Record ID",
-  supplierId: "Supplier ID",
-  vatCodeId: "VAT Code ID",
   supplierName: "Supplier Name",
   supplierBinNumber: "Supplier BIN Number",
   supplierTinNumber: "Supplier TIN Number",
   supplierAddress: "Supplier Address",
   vatServiceCode: "VAT Service Code",
+  vatServiceName: "VAT Service Name",
+  vatSection: "Section",
   supplyType: "Supply Type",
   isMfgStd: "Manufacturer / Standard",
   isIncludedInVat: "VAT Term",
@@ -92,6 +91,7 @@ const headers: Record<string, string> = {
   mushakDate: "Mushak Date",
   invoiceNo: "Invoice Number",
   invoiceDate: "Invoice Date",
+  remark: "Remark",
   invoiceAmount: "Invoice Amount",
   vatRate: "VAT Rate (%)",
   taxRate: "Tax Rate (%)",
@@ -109,6 +109,13 @@ const headers: Record<string, string> = {
   __v: "Document Version",
 };
 
+const derivedFields = new Set([
+  "supplierTinNumber",
+  "vatServiceName",
+  "vatSection",
+]);
+const excludedFields = new Set(["_id", "supplierId", "vatCodeId"]);
+
 export async function createExportWorkbook(
   records: Record<string, unknown>[],
   schemaFields: string[],
@@ -116,15 +123,21 @@ export async function createExportWorkbook(
 ) {
   records = records.map((record) => {
     const supplier = record.supplierId as
-      { _id?: unknown; tinNumber?: string } | null | undefined;
+      { tinNumber?: string } | null | undefined;
+    const vatCode = record.vatCodeId as
+      | { serviceCode?: string; serviceName?: string; section?: string }
+      | null
+      | undefined;
     const creator = record.createdBy as { name?: string } | null | undefined;
     const updater = record.updatedBy as { name?: string } | null | undefined;
     const deleter = record.deletedBy as { name?: string } | null | undefined;
     return {
       ...record,
-      supplierId: supplier?._id ?? record.supplierId,
       supplierTinNumber:
         supplier?.tinNumber ?? record.supplierTinNumber ?? null,
+      vatServiceCode: record.vatServiceCode || vatCode?.serviceCode || null,
+      vatServiceName: vatCode?.serviceName ?? record.vatServiceName ?? null,
+      vatSection: vatCode?.section ?? record.vatSection ?? null,
       createdBy: creator?.name ?? null,
       updatedBy: updater?.name ?? null,
       deletedBy: deleter?.name ?? null,
@@ -134,12 +147,12 @@ export async function createExportWorkbook(
   const fields = [
     ...new Set([
       ...Object.keys(headers).filter(
-        (key) => schemaFields.includes(key) || key === "supplierTinNumber",
+        (key) => schemaFields.includes(key) || derivedFields.has(key),
       ),
       ...schemaFields,
       ...records.flatMap((record) => Object.keys(record)),
     ]),
-  ];
+  ].filter((key) => !excludedFields.has(key));
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet("VDS TDS Assessments", {
     views: [{ state: "frozen", ySplit: 1 }],

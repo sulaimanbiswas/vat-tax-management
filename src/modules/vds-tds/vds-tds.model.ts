@@ -52,6 +52,7 @@ const VdsTdsSchema: Schema<IVdsTds> = new Schema(
     invoiceDate: {
       type: Date,
     },
+    remark: { type: String, trim: true, maxlength: 1000 },
     invoiceAmount: {
       type: Number,
       default: 0,
@@ -126,6 +127,10 @@ const VdsTds =
 
 if (!VdsTds.schema.path("challanLocked")) {
   VdsTds.schema.add({ challanLocked: { type: Boolean, default: false } });
+  VdsTds.recompileSchema();
+}
+if (!VdsTds.schema.path("remark")) {
+  VdsTds.schema.add({ remark: { type: String, trim: true, maxlength: 1000 } });
   VdsTds.recompileSchema();
 }
 export default VdsTds;

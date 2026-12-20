@@ -31,6 +31,7 @@ export const vdsTdsDefaultSelectFields = [
   "mushakDate",
   "invoiceNo",
   "invoiceDate",
+  "remark",
   "invoiceAmount",
   "vatRate",
   "taxRate",
@@ -66,7 +67,8 @@ export const vdsTdsDefaultPopulateFields = [
   {
     path: "vatCodeId",
     select:
-      "code serviceName description vatRate taxRate isActive createdBy updatedBy deletedBy createdAt updatedAt",
+      "code serviceCode serviceName description vatRate taxRate isActive createdBy updatedBy deletedBy createdAt updatedAt",
+    options: { skipIsDeleted: true },
   },
   {
     path: "createdBy",

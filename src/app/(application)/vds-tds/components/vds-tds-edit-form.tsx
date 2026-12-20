@@ -1,7 +1,13 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Textarea } from "@/components/ui/textarea";
 import {
   InputGroup,
   InputGroupAddon,
@@ -102,6 +108,7 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
       mushakDate: undefined,
       invoiceNo: "",
       invoiceDate: undefined,
+      remark: "",
       invoiceAmount: "",
       vatRate: "",
       taxRate: "",
@@ -135,6 +142,7 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
           invoiceDate: existingData.invoiceDate
             ? new Date(existingData.invoiceDate)
             : undefined,
+          remark: existingData.remark ?? "",
           invoiceAmount: existingData.invoiceAmount?.toString() || "",
           vatRate: existingData.vatRate?.toString() || "",
           taxRate: existingData.taxRate?.toString() || "",
@@ -651,6 +659,27 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
                 </Field>
               )}
             />
+
+            <Field
+              className="col-span-full"
+              data-invalid={Boolean(form.formState.errors.remark)}
+            >
+              <FieldLabel htmlFor="remark">Remark</FieldLabel>
+              <Textarea
+                id="remark"
+                rows={3}
+                placeholder="Add a remark (optional)"
+                aria-invalid={Boolean(form.formState.errors.remark)}
+                aria-describedby={
+                  form.formState.errors.remark ? "remark-error" : undefined
+                }
+                {...form.register("remark")}
+              />
+              <FieldError
+                id="remark-error"
+                errors={[form.formState.errors.remark]}
+              />
+            </Field>
           </FieldGroup>
 
           <FieldGroup className="bg-background grid grid-cols-1 gap-4 rounded-lg border p-5 shadow-sm sm:grid-cols-2">

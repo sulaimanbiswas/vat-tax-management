@@ -1,7 +1,13 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Textarea } from "@/components/ui/textarea";
 import {
   InputGroup,
   InputGroupAddon,
@@ -46,7 +52,9 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
 import type { ISupplier } from "@/modules/supplier/supplier.interface";
-import { IVdsTds } from "@/modules/vds-tds/vds-tds.interface";
+import type { IVatCode } from "@/modules/vat-code/vat-code.interface";
+import type { ICreateVdsTdsPayload } from "@/modules/vds-tds/vds-tds.interface";
+import type { AssessmentSummary } from "./assessment-summary";
 import { VdsTdsCreatedDialog } from "./vds-tds-created-dialog";
 
 const VdsTdsCreateForm = () => {
@@ -63,9 +71,9 @@ const VdsTdsCreateForm = () => {
   const [vatSearch, setVatSearch] = useState("");
   const [debouncedVatSearch, setDebouncedVatSearch] = useState("");
   const [isVatDropdownOpen, setIsVatDropdownOpen] = useState(false);
-  const [createdAssessment, setCreatedAssessment] = useState<IVdsTds | null>(
-    null,
-  );
+  const [vatServiceName, setVatServiceName] = useState("");
+  const [createdAssessment, setCreatedAssessment] =
+    useState<AssessmentSummary | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(
@@ -111,6 +119,7 @@ const VdsTdsCreateForm = () => {
       mushakDate: undefined,
       invoiceNo: "",
       invoiceDate: undefined,
+      remark: "",
       invoiceAmount: "" as any,
       vatRate: "" as any,
       taxRate: "" as any,
@@ -139,7 +148,7 @@ const VdsTdsCreateForm = () => {
     setSupplierSearch(supplier.companyName);
   };
 
-  const handleVatCodeSelect = (vatCode: any) => {
+  const handleVatCodeSelect = (vatCode: IVatCode & { _id: string }) => {
     form.setValue("vatCodeId", vatCode._id, { shouldValidate: true });
     form.setValue("vatServiceCode", vatCode.serviceCode, {
       shouldValidate: true,
@@ -152,6 +161,7 @@ const VdsTdsCreateForm = () => {
     });
     setIsVatDropdownOpen(false);
     setVatSearch(`${vatCode.serviceCode} - ${vatCode.serviceName}`);
+    setVatServiceName(vatCode.serviceName);
   };
 
   const invoiceAmount = form.watch("invoiceAmount");
@@ -202,15 +212,22 @@ const VdsTdsCreateForm = () => {
   ]);
 
   const { mutate: submitVds, isPending } = useMutation({
-    mutationFn: createVdsTds,
-    onSuccess: (data) => {
+    mutationFn: (variables: {
+      payload: Omit<ICreateVdsTdsPayload, "createdBy">;
+      vatServiceName: string;
+    }) => createVdsTds(variables.payload),
+    onSuccess: (data, variables) => {
       toast.success(data?.message || "Assessment saved successfully", {
         description: "VDS/TDS calculation has been successfully recorded.",
       });
       queryClient.invalidateQueries({ queryKey: ["vds-tds"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
-      setCreatedAssessment(data.data);
+      setCreatedAssessment({
+        ...data.data,
+        vatServiceName: variables.vatServiceName,
+      });
       setSelectedSupplier(null);
+      setVatServiceName("");
       form.reset();
     },
     onError: (error: any) => {
@@ -233,7 +250,7 @@ const VdsTdsCreateForm = () => {
       tdsAmount: Number(payload.tdsAmount),
       netPayableAmount: Number(payload.netPayableAmount),
     };
-    submitVds(formattedPayload as any);
+    submitVds({ payload: formattedPayload, vatServiceName });
   };
 
   return (
@@ -634,6 +651,27 @@ const VdsTdsCreateForm = () => {
                 </Field>
               )}
             />
+
+            <Field
+              className="col-span-full"
+              data-invalid={Boolean(form.formState.errors.remark)}
+            >
+              <FieldLabel htmlFor="remark">Remark</FieldLabel>
+              <Textarea
+                id="remark"
+                rows={3}
+                placeholder="Add a remark (optional)"
+                aria-invalid={Boolean(form.formState.errors.remark)}
+                aria-describedby={
+                  form.formState.errors.remark ? "remark-error" : undefined
+                }
+                {...form.register("remark")}
+              />
+              <FieldError
+                id="remark-error"
+                errors={[form.formState.errors.remark]}
+              />
+            </Field>
           </FieldGroup>
 
           <FieldGroup className="bg-background grid grid-cols-1 gap-4 rounded-lg border p-5 shadow-sm sm:grid-cols-2">
