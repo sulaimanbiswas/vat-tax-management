@@ -7,7 +7,14 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { Eye, EyeClosed, Loader, LockKeyhole, LogIn, User } from "lucide-react";
+import {
+  ArrowRight,
+  Eye,
+  EyeClosed,
+  Loader,
+  LockKeyhole,
+  User,
+} from "lucide-react";
 import { loginZodSchema } from "@/modules/auth/auth.validation";
 import {
   Field,
@@ -15,12 +22,16 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
-import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { useAuth } from "@/context/auth-context";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input";
+
+const inputGroupClass =
+  "h-12 rounded-lg border-[#cbd7e5] bg-white dark:bg-white has-[[data-slot=input-group-control]:focus-visible]:border-[#0052a7] has-[[data-slot=input-group-control]:focus-visible]:ring-[#0052a7]/15";
+const inputClass =
+  "text-base text-[#132740] placeholder:text-[#65778c] sm:text-sm";
 
 const LoginForm = () => {
   const [showPassword, setShowPassword] = useState<boolean>(false);
@@ -42,41 +53,41 @@ const LoginForm = () => {
 
   return (
     <form id="login-form" onSubmit={form.handleSubmit(onSubmit)}>
-      <FieldGroup className="gap-6">
+      <FieldGroup className="gap-5">
         <Controller
           name="identifier"
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid} className="gap-2.5">
-              <FieldLabel
-                htmlFor="identifier"
-                className="text-[11px] font-semibold tracking-[0.06em] text-[#44534b] uppercase"
-              >
+              <FieldLabel htmlFor="identifier" className="font-semibold">
                 Email or username
               </FieldLabel>
-              <InputGroup
-                className={cn(
-                  "data-invalid:**:data-[slot=input-group-control]:ring-destructive h-12 rounded-none border-[#122019]/18 bg-white/45 transition-all has-[[data-slot=input-group-control]:focus-visible]:border-[#168d62] has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-[#168d62]/15",
-                  fieldState.invalid &&
-                    "border-destructive focus-within:ring-destructive",
-                )}
-              >
+              <InputGroup className={inputGroupClass}>
                 <InputGroupInput
                   {...field}
                   placeholder="Enter your email or username"
                   type="text"
                   id="identifier"
                   autoComplete="username"
-                  className="px-2 text-[14px] placeholder:text-[#87918b]"
+                  autoCapitalize="none"
+                  aria-invalid={fieldState.invalid}
+                  aria-describedby={
+                    fieldState.invalid ? "identifier-error" : undefined
+                  }
+                  className={inputClass}
                 />
                 <InputGroupAddon
                   align="inline-start"
-                  className="ps-4 text-[#728078]"
+                  className="ps-3.5 text-[#52657b]"
                 >
                   <User className="size-4" />
                 </InputGroupAddon>
               </InputGroup>
-              <FieldError errors={[fieldState.error]} className="text-xs" />
+              <FieldError
+                id="identifier-error"
+                errors={[fieldState.error]}
+                className="text-xs"
+              />
             </Field>
           )}
         />
@@ -86,35 +97,25 @@ const LoginForm = () => {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid} className="gap-2.5">
-              <div className="flex items-center justify-between gap-4">
-                <FieldLabel
-                  htmlFor="password"
-                  className="text-[11px] font-semibold tracking-[0.06em] text-[#44534b] uppercase"
-                >
-                  Password
-                </FieldLabel>
-                <span className="text-[10px] text-[#7a867f]">
-                  Use your assigned credentials
-                </span>
-              </div>
-              <InputGroup
-                className={cn(
-                  "data-invalid:**:data-[slot=input-group-control]:ring-destructive h-12 rounded-none border-[#122019]/18 bg-white/45 transition-all has-[[data-slot=input-group-control]:focus-visible]:border-[#168d62] has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-[#168d62]/15",
-                  fieldState.invalid &&
-                    "border-destructive focus-within:ring-destructive",
-                )}
-              >
+              <FieldLabel htmlFor="password" className="font-semibold">
+                Password
+              </FieldLabel>
+              <InputGroup className={inputGroupClass}>
                 <InputGroupInput
                   {...field}
                   placeholder="Enter your password"
                   type={showPassword ? "text" : "password"}
                   id="password"
                   autoComplete="current-password"
-                  className="px-2 text-[14px] placeholder:text-[#87918b]"
+                  aria-invalid={fieldState.invalid}
+                  aria-describedby={
+                    fieldState.invalid ? "password-error" : undefined
+                  }
+                  className={inputClass}
                 />
                 <InputGroupAddon
                   align="inline-start"
-                  className="ps-4 text-[#728078]"
+                  className="ps-3.5 text-[#52657b]"
                 >
                   <LockKeyhole className="size-4" />
                 </InputGroupAddon>
@@ -126,27 +127,56 @@ const LoginForm = () => {
                     aria-label={
                       showPassword ? "Hide password" : "Show password"
                     }
-                    className="rounded-none text-[#65736b] hover:bg-[#168d62]/8 hover:text-[#168d62]"
+                    className="size-9 rounded-md text-[#52657b] hover:bg-[#e7f0fc] hover:text-[#004aa5] dark:hover:bg-[#e7f0fc]"
                   >
                     {showPassword ? <EyeClosed /> : <Eye />}
                   </Button>
                 </InputGroupAddon>
               </InputGroup>
-              <FieldError errors={[fieldState.error]} className="text-xs" />
+              <FieldError
+                id="password-error"
+                errors={[fieldState.error]}
+                className="text-xs"
+              />
             </Field>
           )}
         />
 
         {verificationRequired && (
           <Field>
-            <FieldLabel htmlFor="login-code">Administrator sign-in code</FieldLabel>
-            <Input id="login-code" inputMode="numeric" autoComplete="one-time-code"
-              maxLength={6} autoFocus required {...form.register("code")} />
-            <FieldError errors={[form.formState.errors.code]} />
-            <Button variant="ghost" type="button" disabled={loading} onClick={() => {
-              form.unregister("code");
-              setVerificationRequired(false);
-            }}>Start over</Button>
+            <FieldLabel htmlFor="login-code" className="font-semibold">
+              Administrator sign-in code
+            </FieldLabel>
+            <Input
+              id="login-code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              autoFocus
+              required
+              aria-invalid={Boolean(form.formState.errors.code)}
+              aria-describedby={
+                form.formState.errors.code ? "login-code-error" : undefined
+              }
+              className="h-12 rounded-lg border-[#cbd7e5] bg-white text-[#132740] dark:bg-white"
+              {...form.register("code")}
+            />
+            <FieldError
+              id="login-code-error"
+              errors={[form.formState.errors.code]}
+            />
+            <Button
+              variant="ghost"
+              type="button"
+              disabled={loading}
+              className="w-fit rounded-md text-[#004aa5] hover:bg-[#e7f0fc] hover:text-[#004aa5] dark:hover:bg-[#e7f0fc]"
+              onClick={() => {
+                form.unregister("code");
+                setVerificationRequired(false);
+              }}
+            >
+              Start over
+            </Button>
           </Field>
         )}
         <Field orientation="horizontal" className="pt-1">
@@ -154,28 +184,28 @@ const LoginForm = () => {
             type="submit"
             form="login-form"
             variant="default"
-            className="group h-12 w-full rounded-none bg-[#122019] text-[13px] font-semibold text-white shadow-[0_12px_30px_rgba(18,32,25,0.14)] hover:bg-[#1d4e3b]"
+            className="h-12 w-full gap-2 rounded-lg bg-[#004aa5] text-sm font-semibold text-white shadow-[0_8px_18px_rgba(0,74,165,0.16)] hover:bg-[#063a7a] dark:bg-[#004aa5] dark:text-white dark:hover:bg-[#063a7a]"
             disabled={loading}
           >
             {loading ? (
               <>
-                <Loader className="animate-spin" />
-                <span>Submitting...</span>
+                <Loader
+                  className="motion-safe:animate-spin"
+                  aria-hidden="true"
+                />
+                <span>Signing in…</span>
               </>
             ) : (
               <>
-                <span>Enter secure workspace</span>
-                <LogIn className="ml-2 transition-transform group-hover:translate-x-0.5" />
+                <span>
+                  {verificationRequired ? "Verify and sign in" : "Sign in"}
+                </span>
+                <ArrowRight aria-hidden="true" />
               </>
             )}
           </Button>
         </Field>
       </FieldGroup>
-
-      <div className="mt-5 flex items-center justify-center gap-2 text-[10px] tracking-[0.04em] text-[#7a867f] uppercase">
-        <LockKeyhole className="size-3" />
-        Your session is protected
-      </div>
     </form>
   );
 };

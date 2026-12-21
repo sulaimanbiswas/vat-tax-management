@@ -1,5 +1,7 @@
 import z from "zod";
 
+const remarkSchema = z.string().trim().max(1000).optional();
+
 export const createVdsTdsZodSchema = z.object({
   supplierId: z.string().min(1, "Supplier ID is required"),
   vatCodeId: z.string().min(1, "VAT Code ID is required"),
@@ -14,6 +16,7 @@ export const createVdsTdsZodSchema = z.object({
   mushakDate: z.coerce.date().optional(),
   invoiceNo: z.string().optional(),
   invoiceDate: z.coerce.date().optional(),
+  remark: remarkSchema,
   invoiceAmount: z.number().optional(),
   vatRate: z.number().optional(),
   taxRate: z.number().optional(),
@@ -40,6 +43,7 @@ export const vdsTdsCreatePayload = z.object({
   mushakDate: z.date().optional(),
   invoiceNo: z.string().optional(),
   invoiceDate: z.date().optional(),
+  remark: remarkSchema,
   invoiceAmount: z.string().optional(),
   vatRate: z.string().optional(),
   taxRate: z.string().optional(),

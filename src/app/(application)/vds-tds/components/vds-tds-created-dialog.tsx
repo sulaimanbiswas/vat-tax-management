@@ -13,6 +13,7 @@ import {
   type AssessmentSummary,
   copyText,
   formatAssessmentSummary,
+  formatAssessmentVatCode,
 } from "./assessment-summary";
 import { useRef } from "react";
 import { ClipboardCopy } from "lucide-react";
@@ -34,6 +35,7 @@ export function VdsTdsCreatedDialog({
   onGoToRegister,
 }: VdsTdsCreatedDialogProps) {
   const contentRef = useRef<HTMLDivElement>(null);
+  const vatCode = assessment ? formatAssessmentVatCode(assessment) : "";
   const vdsLabel = `VDS (${assessment?.isIncludedInVat ? "Included" : "Excluded"}, ${assessment?.vatRate ?? 0}%)`;
   const tdsLabel = `TDS (${assessment?.taxRate ?? 0}%)`;
 
@@ -87,6 +89,15 @@ export function VdsTdsCreatedDialog({
             </div>
           ))}
         </div>
+
+        {vatCode && (
+          <div className="grid gap-1 rounded-lg border px-4 py-3 text-sm">
+            <span className="text-muted-foreground text-xs font-medium">
+              VAT Service Code
+            </span>
+            <span className="font-medium break-words">{vatCode}</span>
+          </div>
+        )}
 
         <DialogFooter className="grid grid-cols-2 sm:grid-cols-2">
           <Button type="button" variant="outline" onClick={handleCopy}>

@@ -1,12 +1,13 @@
 import dbConnect from "@/config/dbConnect";
-import { accessTokenLifetime } from "@/config/env";
 import { ApiError } from "@/errors/api-error";
+import { setAuthCookies } from "@/modules/auth/auth-session";
 import authServices from "@/modules/auth/auth.service";
 import { catchPublicAsync } from "@/shared/catchAsync";
 import sendResponse from "@/shared/sendResponse";
 import { cookies } from "next/headers";
+import { NextRequest } from "next/server";
 
-export const POST = catchPublicAsync(async () => {
+export const POST = catchPublicAsync(async (request: NextRequest) => {
   await dbConnect();
 
   const cookieStore = await cookies();
@@ -19,19 +20,10 @@ export const POST = catchPublicAsync(async () => {
 
   const result = await authServices.refreshToken(refreshToken);
 
-  cookieStore.set("accessToken", result.accessToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: Math.min(accessTokenLifetime, result.refreshMaxAge),
-    path: "/",
-  });
-  cookieStore.set("refreshToken", result.refreshToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: result.refreshMaxAge,
-    path: "/",
+  await setAuthCookies(request, {
+    accessToken: result.accessToken,
+    refreshToken: result.refreshToken,
+    refreshMaxAge: result.refreshMaxAge,
   });
 
   return sendResponse({

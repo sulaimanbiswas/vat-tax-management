@@ -1,5 +1,7 @@
 import type { IVdsTds } from "@/modules/vds-tds/vds-tds.interface";
 
+type VatCodeDetails = { serviceCode?: string; serviceName?: string };
+
 export type AssessmentSummary = Pick<
   IVdsTds,
   | "invoiceAmount"
@@ -9,7 +11,21 @@ export type AssessmentSummary = Pick<
   | "isIncludedInVat"
   | "vatRate"
   | "taxRate"
->;
+  | "vatServiceCode"
+> & {
+  vatCodeId?: IVdsTds["vatCodeId"] | VatCodeDetails | null;
+  vatServiceName?: string;
+};
+
+export function formatAssessmentVatCode(assessment: AssessmentSummary) {
+  const code = assessment.vatCodeId as VatCodeDetails | null | undefined;
+  return [
+    assessment.vatServiceCode || code?.serviceCode,
+    assessment.vatServiceName || code?.serviceName,
+  ]
+    .filter(Boolean)
+    .join(" - ");
+}
 
 const formatAmount = (value?: number) =>
   Number(value || 0).toLocaleString("en-BD", {
@@ -51,6 +67,7 @@ export const copyText = async (
 };
 
 export function formatAssessmentSummary(assessment: AssessmentSummary) {
+  const vatCode = formatAssessmentVatCode(assessment);
   const vdsLabel =
     "VDS (" +
     (assessment.isIncludedInVat ? "Included" : "Excluded") +
@@ -58,10 +75,12 @@ export function formatAssessmentSummary(assessment: AssessmentSummary) {
     (assessment.vatRate ?? 0) +
     "%)";
   const tdsLabel = "TDS (" + (assessment.taxRate ?? 0) + "%)";
-  return [
+  const lines = [
     `Invoice Value: BDT ${formatAmount(assessment.invoiceAmount)}`,
     `${vdsLabel}: BDT ${formatAmount(assessment.vdsAmount)}`,
     `${tdsLabel}: BDT ${formatAmount(assessment.tdsAmount)}`,
     `Net Payable: BDT ${formatAmount(assessment.netPayableAmount)}`,
-  ].join("\r\n");
+  ];
+  if (vatCode) lines.push(vatCode);
+  return lines.join("\r\n");
 }

@@ -43,7 +43,11 @@ export const GET = catchAsync(async (request: NextRequest) => {
       path: "supplierId",
       select: "tinNumber",
       options: { skipIsDeleted: true },
-      transform: (supplier, id) => supplier ?? { _id: id },
+    })
+    .populate({
+      path: "vatCodeId",
+      select: "serviceCode serviceName section",
+      options: { skipIsDeleted: true },
     })
     .populate({
       path: "createdBy",
@@ -65,7 +69,10 @@ export const GET = catchAsync(async (request: NextRequest) => {
     .maxTimeMS(5_000)
     .lean<Record<string, unknown>[]>();
   if (records.length > maxExportRows) {
-    throw new ApiError(400, "Use a narrower filter to export at most 5,000 assessments.");
+    throw new ApiError(
+      400,
+      "Use a narrower filter to export at most 5,000 assessments.",
+    );
   }
   const buffer = await createExportWorkbook(
     records,

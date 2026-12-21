@@ -32,6 +32,7 @@ import { sendEmail } from "@/helpers/sendEmail";
 import loginHistoryServices from "../login-history/login-history.service";
 import { profileSchema, changePasswordSchema } from "./account.validation";
 import AuthRateLimit from "./auth-rate-limit.model";
+import { activeRefreshSessionFilter } from "./auth-session";
 
 const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
@@ -319,16 +320,11 @@ const resetPassword = async (
 
 const refreshToken = async (refreshToken: string) => {
   getAccessTokenSecret();
-  if (!/^[A-Za-z0-9_-]{43}$/.test(refreshToken))
-    throw new ApiError(401, "Invalid or expired session");
+  const filter = activeRefreshSessionFilter(refreshToken);
+  if (!filter) throw new ApiError(401, "Invalid or expired session");
   const replacement = randomBytes(32).toString("base64url");
   const user = await User.findOneAndUpdate(
-    {
-      refreshToken: digest(refreshToken),
-      status: "active",
-      refreshTokenExpiry: { $gt: new Date() },
-      sessionId: { $exists: true },
-    },
+    filter,
     { $set: { refreshToken: digest(replacement) } },
   )
     .select("+sessionId +refreshTokenExpiry")

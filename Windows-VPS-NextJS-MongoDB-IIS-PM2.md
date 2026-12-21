@@ -145,6 +145,84 @@ mongosh --host 127.0.0.1 --username vdstds_user --authenticationDatabase vds_tds
 
 পাসওয়ার্ড দেওয়ার পর সংযুক্ত হলে `exit` লিখে বেরিয়ে আসুন।
 
+### ৩.১ পুরোনো পাসওয়ার্ড বাদ দিয়ে নতুন পাসওয়ার্ড সেট/রিসেট করা (প্রয়োজন হলে)
+
+যদি আগেই কোনো পাসওয়ার্ড দেওয়া থাকে এবং সেটা বাদ দিয়ে নতুন পাসওয়ার্ড সেট করতে চান, তাহলে নিচের **দুইটি পদ্ধতির যেকোনো একটি** ব্যবহার করুন:
+
+#### পদ্ধতি ক: আগের `serveradmin` পাসওয়ার্ড মনে থাকলে (সবচেয়ে সহজ)
+
+1. `serveradmin` দিয়ে লগইন করুন:
+
+```powershell
+mongosh --host 127.0.0.1 --username serveradmin --authenticationDatabase admin admin
+```
+
+2. `mongosh`-এর ভেতর নতুন পাসওয়ার্ড সেট করুন:
+
+```javascript
+// ১) vdstds_user-এর পাসওয়ার্ড বদলাতে চাইলে:
+use vds_tds_db
+db.changeUserPassword("vdstds_user", passwordPrompt())
+
+// ২) serveradmin-এর পাসওয়ার্ডও বদলাতে চাইলে:
+use admin
+db.changeUserPassword("serveradmin", passwordPrompt())
+
+exit
+```
+
+#### পদ্ধতি খ: আগের পাসওয়ার্ড ভুলে গেলে বা পুরোনো user/password একদম মুছে নতুন করে দিতে চাইলে
+
+1. `mongod.cfg` ফাইল খুলুন:
+
+```powershell
+notepad "C:\Program Files\MongoDB\Server\8.0\bin\mongod.cfg"
+```
+
+2. সাময়িকভাবে `security:` অংশটুকু এভাবে `#` দিয়ে বন্ধ করে সেভ করুন:
+
+```yaml
+# security:
+#   authorization: enabled
+```
+
+3. MongoDB রিস্টার্ট করে পাসওয়ার্ড ছাড়া `mongosh` খুলুন:
+
+```powershell
+Restart-Service MongoDB
+mongosh
+```
+
+4. `mongosh`-এর ভেতর পুরোনো পাসওয়ার্ড বদলান (অথবা পুরোনো user ডিলিট করে নতুন তৈরি করুন):
+
+```javascript
+// অপশন ১: সরাসরি আগের user-এর পাসওয়ার্ড রিসেট করা
+use admin
+db.changeUserPassword("serveradmin", passwordPrompt())
+
+use vds_tds_db
+db.changeUserPassword("vdstds_user", passwordPrompt())
+
+// অপশন ২ (ঐচ্ছিক): আগের user পুরোপুরি বাদ দিয়ে নতুন user বানাতে চাইলে
+// use vds_tds_db
+// db.dropUser("vdstds_user")
+// db.createUser({ user: "vdstds_user", pwd: passwordPrompt(), roles: [{ role: "readWrite", db: "vds_tds_db" }] })
+
+exit
+```
+
+5. **অবশ্যই** `mongod.cfg`-এ গিয়ে আবার `#` সরিয়ে `security: authorization: enabled` চালু করুন, তারপর MongoDB রিস্টার্ট করে নতুন পাসওয়ার্ড টেস্ট করুন:
+
+```powershell
+Restart-Service MongoDB
+mongosh --host 127.0.0.1 --username vdstds_user --authenticationDatabase vds_tds_db vds_tds_db
+```
+
+> [!IMPORTANT]
+> **পাসওয়ার্ড বদলানোর পর এই ২টি জায়গাতেও নতুন পাসওয়ার্ড আপডেট করবেন:**
+> 1. `C:\Hosting\Apps\vds-tds\.env.production.local` → `MONGODB_URI` আপডেট করে `pm2 restart vds-tds --update-env` চালাবেন।
+> 2. `C:\Hosting\Scripts\mongo-backup.yml` → ব্যাকআপ URI-তে নতুন পাসওয়ার্ড বসাবেন।
+
 ---
 
 ## ধাপ ৪: প্রজেক্ট কোড আপলোড

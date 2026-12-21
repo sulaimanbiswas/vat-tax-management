@@ -1,12 +1,11 @@
 import dbConnect from "@/config/dbConnect";
-import ENV, { accessTokenLifetime, refreshTokenLifetime } from "@/config/env";
 import { getTrackingInfo } from "@/helpers/getTrackingInfo";
 import { MailDeliveryError } from "@/helpers/sendEmail";
+import { setAuthCookies } from "@/modules/auth/auth-session";
 import authServices from "@/modules/auth/auth.service";
 import authValidation from "@/modules/auth/auth.validation";
 import { catchPublicAsync } from "@/shared/catchAsync";
 import sendResponse, { sendErrorResponse } from "@/shared/sendResponse";
-import { cookies } from "next/headers";
 import { NextRequest } from "next/server";
 
 export const POST = catchPublicAsync(async (request: NextRequest) => {
@@ -41,22 +40,9 @@ export const POST = catchPublicAsync(async (request: NextRequest) => {
     });
   }
 
-  const cookieStore = await cookies();
-
-  cookieStore.set("accessToken", result.accessToken, {
-    httpOnly: true,
-    secure: ENV.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: Math.min(accessTokenLifetime, refreshTokenLifetime),
-    path: "/",
-  });
-
-  cookieStore.set("refreshToken", result.refreshToken, {
-    httpOnly: true,
-    secure: ENV.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: refreshTokenLifetime,
-    path: "/",
+  await setAuthCookies(request, {
+    accessToken: result.accessToken,
+    refreshToken: result.refreshToken,
   });
 
   return sendResponse({

@@ -37,7 +37,9 @@ export const downloadVdsTdsExcel = async (filters: Record<string, string>) => {
   }
 };
 
-export const createVdsTds = async (supplierData: ICreateVdsTdsPayload) => {
+export const createVdsTds = async (
+  supplierData: Omit<ICreateVdsTdsPayload, "createdBy">,
+) => {
   try {
     const response = await api.post<IApiResponse<IVdsTds>>(
       "/vds-tds",
