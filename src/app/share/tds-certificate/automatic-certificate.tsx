@@ -2,25 +2,18 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import {
+  certificateFormat,
+  certificateLayout,
+} from "@/lib/certificate-settings";
 import { Button } from "@/components/ui/button";
 import { banglaMoneyWords } from "@/lib/bangla-money-words";
 import type { TaxDocumentCertificate } from "@/modules/tax-document/tax-document.service";
 import { downloadCertificatePdf } from "@/modules/pdf/browser-pdf";
 import {
   formatCertificateNumber as bn,
-  formatCertificateMoney as money,
   isCertificateNumber,
 } from "@/lib/certificate-number";
-
-const date = (value?: Date | string) =>
-  value && !Number.isNaN(new Date(value).getTime())
-    ? new Intl.DateTimeFormat("bn-BD", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        timeZone: "Asia/Dhaka",
-      }).format(new Date(value))
-    : "—";
 
 export default function AutomaticCertificate({
   doc,
@@ -43,21 +36,23 @@ export default function AutomaticCertificate({
       };
     })
     .filter((recipient) => recipient.items.length > 0);
-  const company = doc.companySnapshot as {
-    nameBangla?: string;
-    legalName?: string;
-    address?: string;
-    signatureUrl?: string;
-    sealUrl?: string;
-    authorizedOfficer?: {
-      name?: string;
-      designation?: string;
-      mobile?: string;
-      email?: string;
-    };
-    printSettings?: { showSignature?: boolean; showSeal?: boolean };
+  const company = doc.companySnapshot;
+  const layout = certificateLayout(company.printSettings);
+  const { money, date, currency } = certificateFormat(company.fiscalSettings);
+  const amountInWords = (amount: number) =>
+    currency === "BDT"
+      ? banglaMoneyWords(amount)
+      : `${money(amount)} ${currency}`;
+  const officer = {
+    ...doc.issuerSnapshot,
+    name: doc.issuerSnapshot?.name || company.authorizedOfficer.name,
+    designation:
+      doc.issuerSnapshot?.designation || company.authorizedOfficer.designation,
+    phone: doc.issuerSnapshot?.phone || company.authorizedOfficer.mobile,
+    email: doc.issuerSnapshot?.email || company.authorizedOfficer.email,
+    signatureUrl: doc.issuerSnapshot?.signatureUrl || company.signatureUrl,
+    sealUrl: doc.issuerSnapshot?.sealUrl || company.sealUrl,
   };
-  const officer = doc.issuerSnapshot;
   return (
     <main className="auto-tds-view">
       <style jsx global>{`
@@ -68,7 +63,7 @@ export default function AutomaticCertificate({
           color: #111;
         }
         .auto-tds-toolbar {
-          max-width: 210mm;
+          max-width: ${layout.paper[0]}mm;
           margin: 0 auto 20px;
           display: flex;
           gap: 10px;
@@ -77,10 +72,10 @@ export default function AutomaticCertificate({
         }
         .auto-tds-paper {
           box-sizing: border-box;
-          width: 210mm;
+          width: ${layout.paper[0]}mm;
           max-width: 100%;
-          min-height: 297mm;
-          padding: 10mm 12mm;
+          min-height: ${layout.paper[1]}mm;
+          padding: ${layout.padding || "10mm 12mm"};
           margin: 0 auto 24px;
           background: white;
           box-shadow: 0 4px 24px #0001;
@@ -200,8 +195,8 @@ export default function AutomaticCertificate({
           object-fit: contain;
         }
         @page {
-          size: A4 portrait;
-          margin: 10mm 0;
+          size: ${layout.size};
+          margin: 0;
         }
         @media (max-width: 640px) {
           .auto-tds-paper {
@@ -229,11 +224,11 @@ export default function AutomaticCertificate({
             display: none !important;
           }
           .auto-tds-paper {
-            width: 210mm;
+            width: ${layout.paper[0]}mm;
             max-width: none;
             min-height: 0;
             margin: 0;
-            padding: 0 12mm;
+            padding: ${layout.padding || "10mm 12mm"};
             box-shadow: none;
             font-size: 15px;
           }
@@ -265,18 +260,26 @@ export default function AutomaticCertificate({
         >
           Print
         </Button>
-        <Button variant="outline" disabled={downloading} onClick={async () => {
-          setDownloading(true);
-          setNotice("Preparing PDF…");
-          try {
-            await downloadCertificatePdf("TDS", doc.documentNumber);
-            setNotice("");
-          } catch {
-            setNotice("Could not download the PDF.");
-          } finally {
-            setDownloading(false);
-          }
-        }}>
+        <Button
+          variant="outline"
+          disabled={downloading}
+          onClick={async () => {
+            setDownloading(true);
+            setNotice("Preparing PDF…");
+            try {
+              await downloadCertificatePdf(
+                "TDS",
+                doc.documentNumber,
+                layout.paper,
+              );
+              setNotice("");
+            } catch {
+              setNotice("Could not download the PDF.");
+            } finally {
+              setDownloading(false);
+            }
+          }}
+        >
           Download PDF
         </Button>
         <Button
@@ -308,8 +311,22 @@ export default function AutomaticCertificate({
               <h2>[বিধি ১০ (৩) দ্রষ্টব্য]</h2>
               <h2>উৎসে কর কর্তনের বিস্তারিত</h2>
               <div className="auto-tds-issuer">
-                <strong>{company.nameBangla || company.legalName}</strong>
+                {company.companyLogoUrl && (
+                  <img
+                    src={company.companyLogoUrl}
+                    alt="Company logo"
+                    className="mx-auto mb-1 max-h-10 max-w-32 object-contain"
+                  />
+                )}
+                {company.printSettings?.showCopyLabel && <p>Office copy</p>}
+                <strong>
+                  {[company.nameBangla, company.legalName]
+                    .filter(Boolean)
+                    .join(" / ")}
+                </strong>
                 <p>{company.address}</p>
+                {Boolean(company.tin) && <p>TIN {String(company.tin)}</p>}
+                {currency !== "BDT" && <p>{currency}</p>}
               </div>
               <h2>উৎসে কর কর্তন/সংগ্রহের সনদপত্র</h2>
             </header>
@@ -583,6 +600,9 @@ export default function AutomaticCertificate({
                 </div>
               </div>
             </section>
+            {Boolean(company.footerNote) && (
+              <p className="mt-3 text-center">{String(company.footerNote)}</p>
+            )}
           </article>
         ))}
       </div>

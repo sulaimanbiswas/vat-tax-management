@@ -16,5 +16,3 @@ export function YkkFactoryPhoto({ login = false }: { login?: boolean }) {
     />
   );
 }
-
-

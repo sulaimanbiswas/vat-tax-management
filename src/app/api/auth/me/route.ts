@@ -31,13 +31,23 @@ export const PATCH = catchAsync(async (request: NextRequest) => {
   if (!userId) throw new ApiError(401, "Unauthorized access");
   const result = await authServices.updateProfile(userId, await request.json());
   if (result.verificationRequired) {
-    return sendResponse({ statusCode: 202, success: true, message: "Check your email for the verification code.", data: null });
+    return sendResponse({
+      statusCode: 202,
+      success: true,
+      message: "Check your email for the verification code.",
+      data: null,
+    });
   }
   if (result.emailChanged) {
     const cookieStore = await cookies();
     cookieStore.delete("accessToken");
     cookieStore.delete("refreshToken");
-    return sendResponse({ statusCode: 200, success: true, message: "Email address updated. Sign in again.", data: null });
+    return sendResponse({
+      statusCode: 200,
+      success: true,
+      message: "Email address updated. Sign in again.",
+      data: null,
+    });
   }
   return sendResponse({
     statusCode: 200,

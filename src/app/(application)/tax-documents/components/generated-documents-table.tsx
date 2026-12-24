@@ -1,8 +1,9 @@
 "use client";
 
+import { useSiteFormatting } from "@/hooks/use-site-formatting";
+
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { format } from "date-fns";
 import {
   ExternalLink,
   FileCheck2,
@@ -48,6 +49,7 @@ import { usePermission } from "@/hooks/use-permission";
 import { toast } from "sonner";
 
 export default function GeneratedDocumentsTable() {
+  const { formatDate } = useSiteFormatting();
   const [page, setPage] = useState(1);
   const [selectedDocument, setSelectedDocument] = useState<any | null>(null);
   const [shareLink, setShareLink] = useState("");
@@ -181,17 +183,10 @@ export default function GeneratedDocumentsTable() {
                         ? "TDS certificate"
                         : "Mushak 6.6"}
                     </TableCell>
-                    <TableCell>
-                      {format(new Date(doc.issueDate), "dd MMM yyyy")}
-                    </TableCell>
+                    <TableCell>{formatDate(doc.issueDate)}</TableCell>
                     <TableCell className="text-xs">
-                      {doc.periodStart
-                        ? format(new Date(doc.periodStart), "dd MMM yy")
-                        : "—"}{" "}
-                      –{" "}
-                      {doc.periodEnd
-                        ? format(new Date(doc.periodEnd), "dd MMM yy")
-                        : "—"}
+                      {doc.periodStart ? formatDate(doc.periodStart) : "—"} –{" "}
+                      {doc.periodEnd ? formatDate(doc.periodEnd) : "—"}
                     </TableCell>
                     <TableCell>{doc.totals?.recordCount || 0}</TableCell>
                     <TableCell>

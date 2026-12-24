@@ -2,7 +2,10 @@
 
 import { Suspense, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { format } from "date-fns";
+import {
+  certificateFormat,
+  certificateLayout,
+} from "@/lib/certificate-settings";
 import { ArrowLeft, Copy, Download, Loader2, Printer } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
@@ -11,12 +14,6 @@ import { Button } from "@/components/ui/button";
 import { fetchPublicTaxDocumentById } from "@/services/tax-document.service";
 import { downloadCertificatePdf } from "@/modules/pdf/browser-pdf";
 import type { ChallanSnapshot } from "@/modules/challan/challan-snapshot";
-
-const money = (value: unknown) =>
-  Number(value || 0).toLocaleString("en-BD", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
 
 const formatBin = (value: unknown) => {
   const digits = String(value || "")
@@ -65,7 +62,13 @@ function Mushak66Document() {
   const company = taxDocument.companySnapshot || {};
   const items = taxDocument.items || [];
   const printSettings = company.printSettings || {};
-  const governmentLogo = company.governmentLogoUrl || company.logoUrl;
+  const governmentLogo = company.governmentLogoUrl;
+  const layout = certificateLayout(printSettings);
+  const { date, money, currency } = certificateFormat(
+    company.fiscalSettings,
+    "en-BD",
+  );
+  const currencyLabel = currency === "BDT" ? "টাকা" : currency;
   const binDigits = String(company.bin || "")
     .replace(/\D/g, "")
     .slice(0, 13)
@@ -118,9 +121,9 @@ function Mushak66Document() {
     <main className="min-h-screen bg-slate-100 px-3 py-6 text-black print:bg-white print:p-0">
       <style>{`
         .m66-sheet {
-          width: 210mm;
-          min-height: 297mm;
-          padding: 16mm 18mm 14mm;
+          width: ${layout.paper[0]}mm;
+          min-height: ${layout.paper[1]}mm;
+          padding: ${layout.padding || "16mm 18mm 14mm"};
           box-sizing: border-box;
           background: white;
           color: #111;
@@ -312,19 +315,22 @@ function Mushak66Document() {
           .m66-sheet { box-shadow: 0 10px 32px rgba(15, 23, 42, 0.12); }
         }
         @media print {
-          @page { size: A4 portrait; margin: 0; }
-          html, body { width: 210mm; margin: 0 !important; padding: 0 !important; background: white !important; }
+          @page { size: ${layout.size}; margin: 0; }
+          html, body { width: ${layout.paper[0]}mm; margin: 0 !important; padding: 0 !important; background: white !important; }
           .m66-sheet {
-            width: 210mm;
-            min-height: 297mm;
+            width: ${layout.paper[0]}mm;
+            min-height: ${layout.paper[1]}mm;
             box-shadow: none;
-            padding: 16mm 18mm 14mm;
+            padding: ${layout.padding || "16mm 18mm 14mm"};
           }
           .m66-table thead { display: table-header-group; }
           .m66-table tr { break-inside: avoid; }
         }
       `}</style>
-      <div className="mx-auto mb-4 flex w-full max-w-[210mm] items-center justify-between print:hidden">
+      <div
+        className="mx-auto mb-4 flex w-full items-center justify-between print:hidden"
+        style={{ maxWidth: `${layout.paper[0]}mm` }}
+      >
         <Button variant="outline" onClick={() => router.push("/tax-documents")}>
           <ArrowLeft className="mr-2 size-4" /> Documents
         </Button>
@@ -335,17 +341,26 @@ function Mushak66Document() {
           <Button onClick={printDocument}>
             <Printer className="mr-2 size-4" /> Print
           </Button>
-          <Button variant="secondary" disabled={downloading} onClick={async () => {
-            setDownloading(true);
-            try {
-              await downloadCertificatePdf("Mushak-6.6", taxDocument.documentNumber);
-            } catch {
-              toast.error("Could not download the PDF.");
-            } finally {
-              setDownloading(false);
-            }
-          }}>
-            <Download className="mr-2 size-4" /> {downloading ? "Preparing PDF…" : "Download PDF"}
+          <Button
+            variant="secondary"
+            disabled={downloading}
+            onClick={async () => {
+              setDownloading(true);
+              try {
+                await downloadCertificatePdf(
+                  "Mushak-6.6",
+                  taxDocument.documentNumber,
+                  layout.paper,
+                );
+              } catch {
+                toast.error("Could not download the PDF.");
+              } finally {
+                setDownloading(false);
+              }
+            }}
+          >
+            <Download className="mr-2 size-4" />{" "}
+            {downloading ? "Preparing PDF…" : "Download PDF"}
           </Button>
         </div>
       </div>
@@ -385,7 +400,9 @@ function Mushak66Document() {
           <div className="m66-data-line">
             <span className="m66-data-label">উৎসে কর কর্তনকারী সত্তার নাম:</span>
             <span className="m66-dots">
-              {company.nameBangla || company.legalName}
+              {[company.nameBangla, company.legalName]
+                .filter(Boolean)
+                .join(" / ")}
             </span>
           </div>
           <div className="m66-data-line">
@@ -428,9 +445,7 @@ function Mushak66Document() {
             </div>
             <div className="m66-data-line">
               <span className="m66-data-label">জারির তারিখ:</span>
-              <span className="m66-dots">
-                {format(new Date(taxDocument.issueDate), "dd-MM-yyyy")}
-              </span>
+              <span className="m66-dots">{date(taxDocument.issueDate)}</span>
             </div>
           </div>
         </section>
@@ -466,16 +481,16 @@ function Mushak66Document() {
               <th rowSpan={2}>
                 মোট <sup className="m66-note-marker">২</sup>[পণ]
                 <sup className="m66-note-marker">৩</sup>
-                <br /> (টাকা)
+                <br /> ({currencyLabel})
               </th>
               <th rowSpan={2}>
                 মূসকের পরিমাণ
-                <br /> (টাকা)
+                <br /> ({currencyLabel})
               </th>
               <th rowSpan={2}>
                 উৎসে কর্তনকৃত
                 <br /> মূসকের পরিমাণ
-                <br /> (টাকা)
+                <br /> ({currencyLabel})
               </th>
             </tr>
             <tr>
@@ -511,9 +526,9 @@ function Mushak66Document() {
                 </td>
                 <td className="text-center">
                   {item.mushak63Date
-                    ? format(new Date(item.mushak63Date), "dd-MM-yyyy")
+                    ? date(item.mushak63Date)
                     : item.invoiceDate
-                      ? format(new Date(item.invoiceDate), "dd-MM-yyyy")
+                      ? date(item.invoiceDate)
                       : "—"}
                 </td>
                 <td className="text-right">{money(item.invoiceAmount)}</td>
@@ -533,8 +548,8 @@ function Mushak66Document() {
                   <th>চালান নম্বর</th>
                   <th>তারিখ</th>
                   <th>ব্যাংক / শাখা</th>
-                  <th>চালানের মোট টাকা</th>
-                  <th>সংশ্লিষ্ট টাকা</th>
+                  <th>চালানের মোট {currencyLabel}</th>
+                  <th>সংশ্লিষ্ট {currencyLabel}</th>
                 </tr>
               </thead>
               <tbody>

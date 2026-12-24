@@ -1,5 +1,7 @@
 "use client";
 
+import { useSiteFormatting } from "@/hooks/use-site-formatting";
+
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -83,6 +85,7 @@ const VdsTdsTable = ({
 }: {
   initialFilters?: Record<string, string>;
 }) => {
+  const { formatDate } = useSiteFormatting();
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [searchTerm, setSearchTerm] = useState(initialFilters.searchTerm || "");
@@ -555,10 +558,7 @@ const VdsTdsTable = ({
                         <div className="text-muted-foreground mt-0.5 text-xs">
                           <span className="text-foreground">
                             {item.invoiceDate
-                              ? format(
-                                  new Date(item.invoiceDate),
-                                  "dd MMM yyyy",
-                                )
+                              ? formatDate(item.invoiceDate)
                               : "-"}
                           </span>
                         </div>

@@ -175,15 +175,23 @@ const updateUserById = async (
   id: string,
   payload: IEditUserPayload,
 ): Promise<IGenericResponse<IUser>> => {
-  const result = await User.findByIdAndUpdate(id, {
-    $set: payload,
-    ...(payload.status && payload.status !== "active" || payload.type || payload.role ? {
-      $unset: { ...userSessionFields, ...userVerificationFields },
-    } : {}),
-  }, {
-    returnDocument: "after",
-    runValidators: true,
-  })
+  const result = await User.findByIdAndUpdate(
+    id,
+    {
+      $set: payload,
+      ...((payload.status && payload.status !== "active") ||
+      payload.type ||
+      payload.role
+        ? {
+            $unset: { ...userSessionFields, ...userVerificationFields },
+          }
+        : {}),
+    },
+    {
+      returnDocument: "after",
+      runValidators: true,
+    },
+  )
     .populate(userDefaultPopulateFields)
     .select(userDefaultSelectFields.join(" "));
 

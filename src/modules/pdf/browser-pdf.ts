@@ -95,6 +95,7 @@ export const downloadBrowserPdf = async (
 export const downloadCertificatePdf = async (
   prefix: string,
   documentNumber: unknown,
+  paper?: PdfPage["paper"],
 ) => {
   const documentElement = document.getElementById("mushak-document");
   if (!documentElement) throw new Error("The certificate is not ready.");
@@ -108,7 +109,7 @@ export const downloadCertificatePdf = async (
   );
   const filename = safeNumber ? `${prefix}-${safeNumber}.pdf` : `${prefix}.pdf`;
   await downloadBrowserPdf(
-    elements.map((element) => ({ element })),
+    elements.map((element) => ({ element, paper })),
     filename,
   );
 };

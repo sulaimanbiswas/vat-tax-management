@@ -1,3 +1,4 @@
+import { subYears } from "date-fns";
 import { literalSearch } from "@/helpers/paginationHelper";
 import { buildTdsRecipients, recoverTdsRecipients } from "./tds-snapshot";
 import { createHash, randomBytes } from "node:crypto";
@@ -16,6 +17,7 @@ import companySettingsServices, {
   formatSettingsAddress,
 } from "@/modules/company-settings/company-settings.service";
 import documentSettingsServices from "@/modules/document-settings/document-settings.service";
+import type { DocumentSettingsPayload } from "@/modules/document-settings/document-settings.validation";
 import {
   embedDocumentAsset,
   migrateDataUrlAsset,
@@ -28,6 +30,9 @@ import { authenticateRequest } from "@/proxy/auth.proxy";
 import { checkPermission } from "@/helpers/checkPermission";
 import { PERMISSIONS } from "@/constants/permission";
 import type { NextRequest } from "next/server";
+import siteSettingsServices from "@/modules/site-settings/site-settings.service";
+import { sendEmail } from "@/helpers/sendEmail";
+import { escapeHtml } from "@/lib/escape-html";
 
 const getIssuerSnapshot = async (userId: string) => {
   const user = await User.findById(userId)
@@ -86,19 +91,21 @@ const createCertificate = async (
 ) => {
   const isTds = payload.documentType === "tds-certificate";
   const label = isTds ? "TDS certificate" : "Mushak 6.6";
-  const companySettings =
-    await companySettingsServices.getOrCreateCompanySettings();
-  const companySettingsObject = companySettings.toObject();
-  const documentSettings = await documentSettingsServices.getDocumentSettings();
+  const [companySettings, documentSettings] = await Promise.all([
+    companySettingsServices.getCompanySettings(),
+    documentSettingsServices.getDocumentSettings(),
+  ]);
+  const requiresBin =
+    !isTds && documentSettings.compliance.requireBinForMushak66;
 
   if (
-    !companySettingsObject.company?.legalName ||
-    (!isTds && !companySettingsObject.tax?.bin) ||
-    !companySettingsObject.registeredAddress?.addressLine1
+    !companySettings.company?.legalName ||
+    (requiresBin && !companySettings.tax?.bin) ||
+    !companySettings.registeredAddress?.addressLine1
   ) {
     throw new ApiError(
       400,
-      `Complete legal name, ${isTds ? "" : "BIN and "}registered address in Company Settings before issuing ${label}`,
+      `Complete legal name, ${requiresBin ? "BIN and " : ""}registered address in Company Settings before issuing ${label}`,
     );
   }
   const issuerSnapshot = await getIssuerSnapshot(userId);
@@ -279,19 +286,26 @@ const createCertificate = async (
   const counterKey = documentSettings.numbering.resetSequenceEachFiscalYear
     ? `${payload.documentType}:${fiscalYear}`
     : `${payload.documentType}:continuous`;
+  const latest = await TaxDocument.findOne({
+    documentType: payload.documentType,
+    ...(documentSettings.numbering.resetSequenceEachFiscalYear
+      ? { fiscalYear }
+      : {}),
+  })
+    .sort({ sequence: -1 })
+    .select("sequence")
+    .lean();
   await TaxDocumentCounter.updateOne(
     { key: counterKey },
     {
-      $setOnInsert: {
+      $max: {
         sequence: Math.max(
-          0,
-          Number(
-            isTds ? 1 : documentSettings.numbering.mushak66NextSequence || 1,
-          ) - 1,
+          latest?.sequence ?? 0,
+          isTds ? 0 : documentSettings.numbering.mushak66NextSequence - 1,
         ),
       },
     },
-    { upsert: true },
+    { upsert: true, setDefaultsOnInsert: false },
   );
   const counter = await TaxDocumentCounter.findOneAndUpdate(
     { key: counterKey },
@@ -307,16 +321,16 @@ const createCertificate = async (
   ].join("/");
 
   const companySnapshot = {
-    legalName: companySettingsObject.company.legalName,
-    tradingName: companySettingsObject.company.tradingName,
-    nameBangla: companySettingsObject.company.nameBangla,
-    bin: companySettingsObject.tax.bin,
-    tin: companySettingsObject.tax.tin,
-    address: formatSettingsAddress(companySettingsObject.registeredAddress),
-    registeredAddress: companySettingsObject.registeredAddress,
-    nbrJurisdiction: companySettingsObject.nbrJurisdiction,
+    legalName: companySettings.company.legalName,
+    tradingName: companySettings.company.tradingName,
+    nameBangla: companySettings.company.nameBangla,
+    bin: companySettings.tax.bin,
+    tin: companySettings.tax.tin,
+    address: formatSettingsAddress(companySettings.registeredAddress),
+    registeredAddress: companySettings.registeredAddress,
+    nbrJurisdiction: companySettings.nbrJurisdiction,
     authorizedOfficer: isTds
-      ? companySettingsObject.authorizedOfficer
+      ? companySettings.authorizedOfficer
       : {
           name: issuerSnapshot?.name,
           designation: issuerSnapshot?.designation,
@@ -325,12 +339,13 @@ const createCertificate = async (
     companyLogoUrl: documentSettings.assets.companyLogoUrl,
     signatureUrl: isTds
       ? documentSettings.assets.signatureUrl
-      : (issuerSnapshot?.signatureUrl ?? ""),
+      : issuerSnapshot?.signatureUrl || documentSettings.assets.signatureUrl,
     sealUrl: isTds
       ? documentSettings.assets.sealUrl
-      : (issuerSnapshot?.sealUrl ?? ""),
+      : issuerSnapshot?.sealUrl || documentSettings.assets.sealUrl,
     footerNote: documentSettings.printing.footerNote,
     printSettings: documentSettings.printing,
+    fiscalSettings: documentSettings.fiscal,
   };
 
   const tdsSections = new Map(
@@ -394,7 +409,7 @@ const createCertificate = async (
     totals[key] = round(totals[key]);
   }
 
-  return TaxDocument.create({
+  const document = await TaxDocument.create({
     challanSnapshots,
     documentType: payload.documentType,
     ...(isTds ? { tdsRecipients, issuerSnapshot } : {}),
@@ -425,6 +440,25 @@ const createCertificate = async (
     status: "issued",
     createdBy: userId,
   });
+  const { emailOnDocumentIssue, complianceEmail } =
+    documentSettings.notifications;
+  if (emailOnDocumentIssue) {
+    try {
+      const recipient =
+        complianceEmail ||
+        (await siteSettingsServices.getSiteSettings()).general.adminEmail;
+      if (recipient) {
+        await sendEmail(
+          recipient,
+          `${label} issued`,
+          `<p>${escapeHtml(label)} ${escapeHtml(documentNumber)} has been issued.</p>`,
+        );
+      }
+    } catch {
+      // A failed notification must not trigger duplicate issuance.
+    }
+  }
+  return document;
 };
 
 const generateTaxDocument = async (
@@ -458,7 +492,6 @@ const getTaxDocumentById = async (
     result.tdsRecipients = recoverTdsRecipients(result.items);
     result.markModified("tdsRecipients");
   }
-  if (extraScope.shareTokenDigest) return result.toObject();
 
   const snapshot = (result.companySnapshot || {}) as Record<string, any>;
   const isLegacySnapshot = !Object.prototype.hasOwnProperty.call(
@@ -499,47 +532,54 @@ const getTaxDocumentById = async (
     snapshotChanged = true;
   }
 
-  const migratedAssets = {
-    governmentLogoUrl: await migrateDataUrlAsset(
-      resolvedSnapshot.governmentLogoUrl || resolvedSnapshot.logoUrl,
-      "document-assets",
-      "government-emblem",
-    ),
-    companyLogoUrl: await migrateDataUrlAsset(
-      resolvedSnapshot.companyLogoUrl,
-      "document-assets",
-      "company-logo",
-    ),
-    signatureUrl: await migrateDataUrlAsset(
-      resolvedSnapshot.signatureUrl,
-      "document-assets",
-      "authorized-signature",
-    ),
-    sealUrl: await migrateDataUrlAsset(
-      resolvedSnapshot.sealUrl,
-      "document-assets",
-      "official-seal",
-    ),
-  };
-  if (
-    Object.keys(migratedAssets).some(
-      (key) =>
-        migratedAssets[key as keyof typeof migratedAssets] !==
-        resolvedSnapshot[key],
-    )
-  ) {
-    resolvedSnapshot = { ...resolvedSnapshot, ...migratedAssets };
-    snapshotChanged = true;
+  if (!extraScope.shareTokenDigest) {
+    const migratedAssets = {
+      governmentLogoUrl: await migrateDataUrlAsset(
+        resolvedSnapshot.governmentLogoUrl || resolvedSnapshot.logoUrl,
+        "document-assets",
+        "government-emblem",
+      ),
+      companyLogoUrl: await migrateDataUrlAsset(
+        resolvedSnapshot.companyLogoUrl,
+        "document-assets",
+        "company-logo",
+      ),
+      signatureUrl: await migrateDataUrlAsset(
+        resolvedSnapshot.signatureUrl,
+        "document-assets",
+        "authorized-signature",
+      ),
+      sealUrl: await migrateDataUrlAsset(
+        resolvedSnapshot.sealUrl,
+        "document-assets",
+        "official-seal",
+      ),
+    };
+    if (
+      Object.keys(migratedAssets).some(
+        (key) =>
+          migratedAssets[key as keyof typeof migratedAssets] !==
+          resolvedSnapshot[key],
+      )
+    ) {
+      resolvedSnapshot = { ...resolvedSnapshot, ...migratedAssets };
+      snapshotChanged = true;
+    }
   }
 
   if (snapshotChanged) {
     result.companySnapshot = resolvedSnapshot;
     result.markModified("companySnapshot");
   }
-  if (snapshotChanged || recoverRecipients) await result.save();
+  if (!extraScope.shareTokenDigest && (snapshotChanged || recoverRecipients))
+    await result.save();
 
   const document = result.toObject();
-  if (document.documentType === "tds-certificate" && !document.issuerSnapshot) {
+  if (
+    !extraScope.shareTokenDigest &&
+    document.documentType === "tds-certificate" &&
+    !document.issuerSnapshot
+  ) {
     document.issuerSnapshot = await getIssuerSnapshot(
       String(document.createdBy),
     );
@@ -593,11 +633,25 @@ const getTaxDocuments = async (
 };
 
 const deleteTaxDocument = async (id: string, ownerId?: string) => {
-  const document = await TaxDocument.findOneAndDelete({
+  const { compliance } = await documentSettingsServices.getDocumentSettings();
+  const scope = {
     _id: id,
     ...(ownerId === undefined ? {} : { createdBy: ownerId }),
+  };
+  const cutoff = subYears(new Date(), compliance.certificateRetentionYears);
+  const document = await TaxDocument.findOneAndDelete({
+    ...scope,
+    $or: [{ status: { $ne: "issued" } }, { issueDate: { $lte: cutoff } }],
   });
-  if (!document) throw new ApiError(404, "Generated tax document not found");
+  if (!document) {
+    if (await TaxDocument.exists(scope)) {
+      throw new ApiError(
+        409,
+        `Issued certificates must be retained for ${compliance.certificateRetentionYears} years.`,
+      );
+    }
+    throw new ApiError(404, "Generated tax document not found");
+  }
 
   return document.toObject();
 };
@@ -728,14 +782,14 @@ const getPublicTaxDocumentById = async (id: string, request: NextRequest) => {
   const issuer = document.issuerSnapshot;
   const [
     governmentLogoUrl,
-    logoUrl,
+    companyLogoUrl,
     signatureUrl,
     sealUrl,
     issuerSignature,
     issuerSeal,
   ] = await Promise.all([
-    embedDocumentAsset(snapshot.governmentLogoUrl),
-    embedDocumentAsset(snapshot.logoUrl),
+    embedDocumentAsset(snapshot.governmentLogoUrl || snapshot.logoUrl),
+    embedDocumentAsset(snapshot.companyLogoUrl),
     embedDocumentAsset(snapshot.signatureUrl),
     embedDocumentAsset(snapshot.sealUrl),
     embedDocumentAsset(issuer?.signatureUrl),
@@ -793,7 +847,9 @@ const getPublicTaxDocumentById = async (id: string, request: NextRequest) => {
       tradingName: snapshot.tradingName,
       nameBangla: snapshot.nameBangla,
       bin: snapshot.bin,
-      address: snapshot.address,
+      tin: snapshot.tin,
+      address:
+        typeof snapshot.address === "string" ? snapshot.address : undefined,
       authorizedOfficer: {
         name: officer?.name,
         designation: officer?.designation,
@@ -805,11 +861,14 @@ const getPublicTaxDocumentById = async (id: string, request: NextRequest) => {
           : {}),
       },
       governmentLogoUrl,
-      logoUrl,
+      companyLogoUrl,
       signatureUrl,
       sealUrl,
       footerNote: snapshot.footerNote,
-      printSettings: snapshot.printSettings,
+      printSettings: snapshot.printSettings as
+        Partial<DocumentSettingsPayload["printing"]> | undefined,
+      fiscalSettings: snapshot.fiscalSettings as
+        Partial<DocumentSettingsPayload["fiscal"]> | undefined,
     },
     items: (document.items || []).map((item: Record<string, any>) => ({
       supplierName: item.supplierName,

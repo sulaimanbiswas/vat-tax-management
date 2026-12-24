@@ -31,7 +31,7 @@ export const PATCH = catchAsync(async (request: NextRequest) => {
   return sendResponse({
     statusCode: 200,
     success: true,
-    message: "Company and compliance settings saved successfully",
+    message: "Company settings saved successfully",
     data,
   });
 });

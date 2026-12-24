@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { createContext, useContext, useEffect, useMemo } from "react";
 import { SiteSettingsPayload } from "@/modules/site-settings/site-settings.validation";
@@ -58,10 +57,11 @@ const SiteSettingsContext = createContext<SiteSettingsContextValue>({
 
 export function SiteSettingsProvider({
   children,
+  initialSettings,
 }: {
   children: React.ReactNode;
+  initialSettings: SiteSettingsPayload;
 }) {
-  const pathname = usePathname();
   const { setTheme } = useTheme();
   const { data, isLoading } = useQuery({
     queryKey: ["public-site-settings"],
@@ -69,13 +69,21 @@ export function SiteSettingsProvider({
     retry: 1,
     staleTime: 60_000,
   });
-  const settings = data?.data || fallbackSettings;
+  const settings = data?.data || initialSettings;
 
   useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty("--primary", settings.appearance.primaryColor);
     root.style.setProperty(
+      "--sidebar-primary",
+      settings.appearance.primaryColor,
+    );
+    root.style.setProperty(
       "--primary-foreground",
+      settings.appearance.primaryForegroundColor,
+    );
+    root.style.setProperty(
+      "--sidebar-primary-foreground",
       settings.appearance.primaryForegroundColor,
     );
     root.style.setProperty(
@@ -84,87 +92,12 @@ export function SiteSettingsProvider({
     );
     root.lang = settings.localization.defaultLanguage;
 
-    const storedTheme = window.localStorage.getItem("theme");
-    if (!storedTheme) setTheme(settings.appearance.defaultTheme);
+    if (!window.localStorage.getItem("theme")) {
+      setTheme(settings.appearance.defaultTheme);
+      // next-themes persists setTheme calls. Keep automatic defaults free of user overrides.
+      window.localStorage.removeItem("theme");
+    }
   }, [settings, setTheme]);
-
-  useEffect(() => {
-    const baseTitle = settings.seo.metaTitle || settings.general.siteName;
-    const routeName = pathname
-      .split("/")
-      .filter(Boolean)
-      .pop()
-      ?.replaceAll("-", " ");
-    document.title = routeName
-      ? `${routeName.replace(/\b\w/g, (letter) => letter.toUpperCase())} | ${baseTitle}`
-      : baseTitle;
-
-    let favicon = document.querySelector<HTMLLinkElement>(
-      "link[data-site-favicon]",
-    );
-    if (settings.branding.favicon) {
-      if (!favicon) {
-        favicon = document.createElement("link");
-        favicon.rel = "icon";
-        favicon.dataset.siteFavicon = "true";
-        document.head.appendChild(favicon);
-      }
-      favicon.href = settings.branding.favicon;
-    } else {
-      favicon?.remove();
-    }
-
-    const setManagedMeta = (
-      attribute: "name" | "property",
-      key: string,
-      content?: string,
-    ) => {
-      // Never mutate metadata rendered by Next.js. Removing a framework-owned
-      // head node can make React's later cleanup call removeChild on a null
-      // parent during navigation or Turbopack refreshes.
-      let element = document.querySelector<HTMLMetaElement>(
-        `meta[data-site-managed="${key}"]`,
-      );
-      if (!content) {
-        element?.remove();
-        return;
-      }
-      if (!element) {
-        element = document.createElement("meta");
-        element.setAttribute(attribute, key);
-        element.dataset.siteManaged = key;
-        document.head.appendChild(element);
-      }
-      element.content = content;
-    };
-    setManagedMeta(
-      "name",
-      "description",
-      settings.seo.metaDescription || settings.general.description,
-    );
-    setManagedMeta("name", "keywords", settings.seo.metaKeywords);
-    setManagedMeta(
-      "name",
-      "robots",
-      settings.seo.allowSearchIndexing ? "index, follow" : "noindex, nofollow",
-    );
-    setManagedMeta("property", "og:image", settings.branding.socialShareImage);
-
-    let canonical = document.querySelector<HTMLLinkElement>(
-      "link[data-site-canonical]",
-    );
-    if (settings.general.siteUrl) {
-      if (!canonical) {
-        canonical = document.createElement("link");
-        canonical.rel = "canonical";
-        canonical.dataset.siteCanonical = "true";
-        document.head.appendChild(canonical);
-      }
-      canonical.href = `${settings.general.siteUrl.replace(/\/$/, "")}${pathname}`;
-    } else {
-      canonical?.remove();
-    }
-  }, [pathname, settings]);
 
   const value = useMemo(() => ({ settings, isLoading }), [settings, isLoading]);
   return (

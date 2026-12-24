@@ -49,6 +49,9 @@ export default function TdsReturnPage() {
           {downloading ? "Preparing PDF…" : "Download PDF"}
         </Button>
       </header>
+      <p className="text-muted-foreground text-sm">
+        The preview uses the saved company information and sample schedules.
+      </p>
       {isPending && <p role="status">Loading TDS Return…</p>}
       {isError && <p role="alert">Could not load the TDS Return.</p>}
       {downloadError && <p role="alert">{downloadError}</p>}

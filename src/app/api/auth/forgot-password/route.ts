@@ -13,12 +13,16 @@ export const POST = catchPublicAsync(async (req: NextRequest) => {
   const validatedData =
     await AuthValidation.forgotPasswordZodSchema.parseAsync(body);
 
-  await authServices.forgotPassword(validatedData.email, getTrackingInfo(req).ipAddress);
+  await authServices.forgotPassword(
+    validatedData.email,
+    getTrackingInfo(req).ipAddress,
+  );
 
   return sendResponse({
     statusCode: 200,
     success: true,
-    message: "If the account can be recovered, a code will be sent to its email address.",
+    message:
+      "If the account can be recovered, a code will be sent to its email address.",
     data: null,
   });
 });

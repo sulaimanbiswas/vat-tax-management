@@ -5,11 +5,3 @@ export const formatCertificateNumber = (value: unknown) =>
   isCertificateNumber(value)
     ? value.toLocaleString("bn-BD", { useGrouping: false })
     : "—";
-
-export const formatCertificateMoney = (value: unknown) =>
-  isCertificateNumber(value)
-    ? value.toLocaleString("bn-BD", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      })
-    : "—";

@@ -1,22 +1,18 @@
 import { tdsReturnStyles } from "./tds-return.styles";
 
-// Sample values are transcribed from the supplied return. This template has no live data inputs.
-const filer = {
-  name: "JINMAOTEX (BD) LTD.",
-  tin: "593265833018",
-  circle: "Taxes Circle-376 (Company) ,",
-  zone: "Taxes Zone 18, Dhaka.",
-  address: "6/b,House-10,Road-03, Nikunja-2,Dhaka-1229",
-  phone: "01722226503",
-  email: "jinmaotexbd@gmail.com",
+import { escapeHtml } from "@/lib/escape-html";
+
+type ReturnFiler = {
+  name?: string;
+  tin?: string;
+  circle?: string;
+  zone?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
 };
 
-const signatory = {
-  name: "Md. Lobanur Rahman",
-  father: "Md. Lokman Hossain",
-  tin: "181332717183",
-  designation: "Managing Director",
-};
+type ReturnSignatory = { name?: string; designation?: string };
 
 const period = "Jan-Mar 2026";
 const periodEnd = "31.03.2026";
@@ -75,7 +71,7 @@ const agency = (x: number, width: number) =>
     "agency",
   );
 
-function receipt() {
+function receipt(filer: ReturnFiler) {
   const rows = [
     row(
       48,
@@ -90,19 +86,23 @@ function receipt() {
     row(
       11,
       cell(
-        `Name of the Person: <strong style="margin-left:22px">${filer.name}</strong>`,
+        `Name of the Person: <strong style="margin-left:22px">${escapeHtml(filer.name)}</strong>`,
         'colspan="2" style="padding-block:0"',
       ),
     ),
     row(
       23,
-      cell(`TIN: ${bold(filer.tin)}`) +
+      cell(`TIN: ${bold(escapeHtml(filer.tin))}`) +
         cell("Withholding Identification Number:"),
     ),
     row(
       81,
-      cell(`Circle: <strong class="value-gap">${filer.circle}</strong>`) +
-        cell(`Zone: <strong class="value-gap">${filer.zone}</strong>`),
+      cell(
+        `Circle: <strong class="value-gap">${escapeHtml(filer.circle)}</strong>`,
+      ) +
+        cell(
+          `Zone: <strong class="value-gap">${escapeHtml(filer.zone)}</strong>`,
+        ),
     ),
     row(
       35,
@@ -134,7 +134,7 @@ function receipt() {
   );
 }
 
-function basicInformation() {
+function basicInformation(filer: ReturnFiler) {
   const type = (text: string, checked = false) =>
     `${text}<span class="check">${checked ? "√" : ""}</span>`;
   const rows = [
@@ -155,7 +155,7 @@ function basicInformation() {
       37,
       cell("03") +
         cell(
-          `Name of the person filing the return:<br><strong style="margin-left:118px">${filer.name}</strong>`,
+          `Name of the person filing the return:<br><strong style="margin-left:118px">${escapeHtml(filer.name)}</strong>`,
           'colspan="4"',
         ),
     ),
@@ -181,7 +181,7 @@ function basicInformation() {
       36,
       cell("05") +
         cell(
-          `TIN: <strong style="margin-left:12px">${filer.tin}</strong>`,
+          `TIN: <strong style="margin-left:12px">${escapeHtml(filer.tin)}</strong>`,
           'colspan="2"',
         ) +
         cell("06") +
@@ -191,19 +191,21 @@ function basicInformation() {
       36,
       cell("07") +
         cell(
-          `Circle: <strong class="value-gap">${filer.circle}</strong>`,
+          `Circle: <strong class="value-gap">${escapeHtml(filer.circle)}</strong>`,
           'colspan="2"',
         ) +
         cell("08") +
-        cell(`Zone: <strong style="margin-left:19px">${filer.zone}</strong>`),
+        cell(
+          `Zone: <strong style="margin-left:19px">${escapeHtml(filer.zone)}</strong>`,
+        ),
     ),
     row(
       37,
       cell("09") +
-        cell(`Address:<br>${bold(filer.address)}`, 'colspan="2"') +
+        cell(`Address:<br>${bold(escapeHtml(filer.address))}`, 'colspan="2"') +
         cell("10") +
         cell(
-          `Phone(s):<br><strong style="margin-left:20px">${filer.phone}</strong>`,
+          `Phone(s):<br><strong style="margin-left:20px">${escapeHtml(filer.phone)}</strong>`,
         ),
     ),
     row(
@@ -212,7 +214,7 @@ function basicInformation() {
         cell('<strong style="margin-left:32px">N/A</strong>', 'colspan="2"') +
         cell("12") +
         cell(
-          `E-mail:<br><strong style="margin-left:20px">${filer.email}</strong>`,
+          `E-mail:<br><strong style="margin-left:20px">${escapeHtml(filer.email)}</strong>`,
         ),
     ),
     row(
@@ -497,22 +499,23 @@ function paymentDetails() {
   );
 }
 
-function verification() {
+function verification(signatory: ReturnSignatory) {
   const declaration = `<p>${bold("Verification")}</p>
-    <p>I, ${bold(signatory.name)} , Father/Husband : ${bold(signatory.father)} , UTIN/TIN: ${bold(signatory.tin)} <span style="float:right">solemnly</span><br>declare that-</p>
+    <p>I, ${bold(escapeHtml(signatory.name))} , Father/Husband : ${bold("")} , UTIN/TIN: ${bold("")} <span style="float:right">solemnly</span><br>declare that-</p>
     <p>(a) &nbsp; to the best of my knowledge and belief the information given in this return and statements and documents annexed or attached herewith are correct and complete;</p>
     <p>(b) &nbsp; I ${bold("(Director-Sales and Administration)")} am signing this return in my capacity and I am competent to sign this return and verify it.</p>`;
   const rows = [
     row(96, cell("19", 'rowspan="4"') + cell(declaration, 'colspan="2"')),
     row(
       49,
-      cell(`Name<div class="indented">${bold(signatory.name)}</div>`) +
-        cell("Signature", 'rowspan="2"'),
+      cell(
+        `Name<div class="indented">${bold(escapeHtml(signatory.name))}</div>`,
+      ) + cell("Signature", 'rowspan="2"'),
     ),
     row(
       48,
       cell(
-        `Designation<div class="indented" style="margin-top:12px">${bold(signatory.designation)}</div>`,
+        `Designation<div class="indented" style="margin-top:12px">${bold(escapeHtml(signatory.designation))}</div>`,
       ),
     ),
     row(
@@ -568,14 +571,14 @@ function verification() {
   );
 }
 
-function signatureBlock() {
+function signatureBlock(signatory: ReturnSignatory) {
   return `<div>Signature and Seal</div>
-    <div class="signature-line"><span>Name</span><span>${signatory.name}</span></div>
-    <div class="signature-line"><span>Designation</span><span>${signatory.designation}</span></div>
+    <div class="signature-line"><span>Name</span><span>${escapeHtml(signatory.name)}</span></div>
+    <div class="signature-line"><span>Designation</span><span>${escapeHtml(signatory.designation)}</span></div>
     <div>Date</div>`;
 }
 
-function salarySchedule() {
+function salarySchedule(signatory: ReturnSignatory) {
   const widths = [
     16, 91, 56, 63, 54, 63, 51, 50, 49, 45, 54, 44, 45, 57, 43, 53, 79, 45, 47,
     50, 49,
@@ -605,9 +608,9 @@ function salarySchedule() {
   ];
   const detail = [
     "1",
-    signatory.name,
+    escapeHtml(signatory.name),
     "Managing<br>Director",
-    signatory.tin,
+    "",
     "90,000",
     "",
     "45,000",
@@ -714,25 +717,28 @@ function salarySchedule() {
       "heading schedule",
     ) +
     block(38, 156, 1104, grid(widths, rows.join(""), "schedule")) +
-    block(56, 409, 300, signatureBlock(), "schedule salary-signature")
+    block(56, 409, 300, signatureBlock(signatory), "schedule salary-signature")
   );
 }
 
-function employeeReturnSchedule() {
+function employeeReturnSchedule(
+  filer: ReturnFiler,
+  signatory: ReturnSignatory,
+) {
   const employer = [
     row(
       9,
       cell(bold("Name of Employer's :"), 'class="right"') +
-        cell(bold(filer.name), 'class="center"') +
+        cell(bold(escapeHtml(filer.name)), 'class="center"') +
         cell(bold("TIN :"), 'class="right"') +
-        cell(bold(filer.tin), 'class="center"'),
+        cell(bold(escapeHtml(filer.tin)), 'class="center"'),
     ),
     row(
       9,
       cell(bold("Adress:"), 'class="right"') +
-        cell(bold(filer.address), 'class="center"') +
+        cell(bold(escapeHtml(filer.address)), 'class="center"') +
         cell(bold("Phone :"), 'class="right"') +
-        cell(bold(filer.phone), 'class="center"'),
+        cell(bold(escapeHtml(filer.phone)), 'class="center"'),
     ),
     row(
       8,
@@ -762,9 +768,9 @@ function employeeReturnSchedule() {
       "-",
     ],
     [
-      signatory.name,
+      escapeHtml(signatory.name),
       "Director",
-      signatory.tin,
+      "",
       "83/04",
       "7-Oct-25",
       "9862549070",
@@ -794,21 +800,25 @@ function employeeReturnSchedule() {
     ${block(121, 114, 362, bold("Particulars of return filing of employees"))}
     ${block(121, 121, 362, grid([12, 61, 47, 55, 54, 42, 57, 34], rows.join("")))}
     ${block(123, 237, 397, "I certify that -<br>a.) &nbsp; The above statement contains a complete list of employees and details their submission of return of income;<br>b.) &nbsp; The description is accurate and complete.")}
-    ${block(133, 268, 250, signatureBlock(), "employee-signature")}
+    ${block(133, 268, 250, signatureBlock(signatory), "employee-signature")}
   </div>`;
 }
 
-export function renderTdsReturn(preview: boolean) {
+export function renderTdsReturn(
+  preview: boolean,
+  filer: ReturnFiler,
+  signatory: ReturnSignatory,
+) {
   const pages = [
-    receipt(),
-    basicInformation(),
+    receipt(filer),
+    basicInformation(filer),
     deductionDetails(0, 12),
     deductionDetails(12, 27),
     deductionDetails(27, 35),
     paymentDetails(),
-    verification(),
-    salarySchedule(),
-    employeeReturnSchedule(),
+    verification(signatory),
+    salarySchedule(signatory),
+    employeeReturnSchedule(filer, signatory),
   ];
   return `<!doctype html>
     <html lang="en">
@@ -824,7 +834,7 @@ export function renderTdsReturn(preview: boolean) {
           ? `<header class="toolbar">
         <a href="/vds-tds">Back to VDS TDS</a>
         <strong>TDS Return</strong>
-        <a class="download" href="/vds-tds/tds-return">Download PDF</a>
+        <a class="download" href="/api/vds-tds/tds-return?pdf=1">Download PDF</a>
       </header>`
           : ""
       }
@@ -835,6 +845,7 @@ export function renderTdsReturn(preview: boolean) {
               page,
               index,
             ) => `<section class="sheet${index === 7 ? " landscape" : ""}" aria-label="Page ${index + 1}">
+          <div class="return-sample">Sample return · illustrative schedules</div>
           <div class="sheet-content">${page}</div>
         </section>`,
           )

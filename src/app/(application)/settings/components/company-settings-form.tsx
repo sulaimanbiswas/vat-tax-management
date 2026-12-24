@@ -16,6 +16,7 @@ import {
   Settings2,
   UserRoundCheck,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
@@ -37,7 +38,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { companySettingsSchema } from "@/modules/company-settings/company-settings.validation";
+import {
+  companySettingsSchema,
+  type CompanySettingsPayload,
+} from "@/modules/company-settings/company-settings.validation";
 import {
   fetchCompanySettings,
   saveCompanySettings,
@@ -104,6 +108,31 @@ const defaults = {
 const dateValue = (value?: string | Date | null) =>
   value ? new Date(value).toISOString().slice(0, 10) : "";
 
+const toFormValues = (value: CompanySettingsPayload) => ({
+  company: {
+    ...defaults.company,
+    ...value.company,
+    incorporationDate: dateValue(value.company?.incorporationDate),
+    tradeLicenseExpiry: dateValue(value.company?.tradeLicenseExpiry),
+  },
+  tax: {
+    ...defaults.tax,
+    ...value.tax,
+    vatRegistrationDate: dateValue(value.tax?.vatRegistrationDate),
+  },
+  registeredAddress: {
+    ...defaults.registeredAddress,
+    ...value.registeredAddress,
+  },
+  businessAddress: { ...defaults.businessAddress, ...value.businessAddress },
+  nbrJurisdiction: { ...defaults.nbrJurisdiction, ...value.nbrJurisdiction },
+  authorizedOfficer: {
+    ...defaults.authorizedOfficer,
+    ...value.authorizedOfficer,
+  },
+  bank: { ...defaults.bank, ...value.bank },
+});
+
 const InputField = ({
   label,
   name,
@@ -149,6 +178,7 @@ export default function CompanySettingsForm() {
   const { hasPermission } = usePermission();
   const canEdit = hasPermission([settingsPermissions.company.update]);
   const queryClient = useQueryClient();
+  const router = useRouter();
   const form = useForm<any>({
     disabled: !canEdit,
     resolver: zodResolver(companySettingsSchema) as any,
@@ -160,7 +190,7 @@ export default function CompanySettingsForm() {
     reset,
     setValue,
     control,
-    formState: { errors, isDirty },
+    formState: { dirtyFields, errors, isDirty },
   } = form;
   const registrationType = useWatch({
     control,
@@ -172,23 +202,22 @@ export default function CompanySettingsForm() {
   });
 
   useEffect(() => {
-    if (!data?.data) return;
-    const value: any = structuredClone(data.data);
-    value.company.incorporationDate = dateValue(
-      value.company.incorporationDate,
-    );
-    value.company.tradeLicenseExpiry = dateValue(
-      value.company.tradeLicenseExpiry,
-    );
-    value.tax.vatRegistrationDate = dateValue(value.tax.vatRegistrationDate);
-    reset(value);
+    if (data?.data)
+      reset(toFormValues(data.data), {
+        keepDirtyValues: true,
+        keepFieldsRef: true,
+      });
   }, [data, reset]);
 
   const mutation = useMutation({
     mutationFn: saveCompanySettings,
-    onSuccess: (response) => {
+    onSuccess: async (response) => {
+      await queryClient.cancelQueries({ queryKey: ["company-settings"] });
+      reset(toFormValues(response.data), { keepFieldsRef: true });
       toast.success(response.message || "Settings saved successfully");
-      queryClient.invalidateQueries({ queryKey: ["company-settings"] });
+      queryClient.setQueryData(["company-settings"], response);
+      void queryClient.invalidateQueries({ queryKey: ["tds-return-preview"] });
+      router.refresh();
     },
     onError: (error: any) =>
       toast.error(error?.response?.data?.message || "Failed to save settings"),
@@ -200,7 +229,7 @@ export default function CompanySettingsForm() {
         <Loader2 className="text-primary size-7 animate-spin" />
       </div>
     );
-  if (isError)
+  if (isError && !data)
     return (
       <Card>
         <CardContent className="text-destructive py-12 text-center">
@@ -213,8 +242,9 @@ export default function CompanySettingsForm() {
 
   return (
     <form
+      noValidate
       onSubmit={handleSubmit((values) => {
-        if (canEdit) mutation.mutate(values);
+        if (canEdit && !mutation.isPending) mutation.mutate(values);
       })}
       className="space-y-6 pb-12"
     >
@@ -229,12 +259,13 @@ export default function CompanySettingsForm() {
             </h1>
             <p className="text-muted-foreground mt-1 text-sm">
               Central source of truth for legal identity, VAT registrations, NBR
-              jurisdiction and authorized officers.
+              jurisdiction and authorized officers. Newly issued certificates
+              use the latest saved details.
             </p>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          {!isDirty && (
+          {!isDirty && Object.keys(dirtyFields).length === 0 && (
             <span className="flex items-center gap-1.5 text-xs text-emerald-600">
               <CheckCircle2 className="size-4" /> All changes saved
             </span>
@@ -254,14 +285,22 @@ export default function CompanySettingsForm() {
         </div>
       )}
 
-      <Tabs defaultValue="identity" className="space-y-5">
+      <Tabs
+        inert={mutation.isPending}
+        defaultValue="identity"
+        className="space-y-5"
+      >
         <TabsList className="bg-card h-auto w-full justify-start overflow-x-auto rounded-lg border p-1">
           <TabsTrigger value="identity">Identity & VAT</TabsTrigger>
           <TabsTrigger value="addresses">Addresses & NBR</TabsTrigger>
           <TabsTrigger value="finance">Officer & Banking</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="identity" className="space-y-5">
+        <TabsContent
+          value="identity"
+          forceMount
+          className="space-y-5 data-[state=inactive]:hidden"
+        >
           <SectionCard
             icon={Building2}
             title="Legal entity"
@@ -355,12 +394,7 @@ export default function CompanySettingsForm() {
             title="Tax registrations"
             description="NBR identifiers and VAT registration profile."
           >
-            <InputField
-              label="BIN"
-              name="tax.bin"
-              register={register}
-              required
-            />
+            <InputField label="BIN" name="tax.bin" register={register} />
             <InputField label="e-TIN" name="tax.tin" register={register} />
             <Controller
               name="tax.vatRegistrationDate"
@@ -420,7 +454,11 @@ export default function CompanySettingsForm() {
           </SectionCard>
         </TabsContent>
 
-        <TabsContent value="addresses" className="space-y-5">
+        <TabsContent
+          value="addresses"
+          forceMount
+          className="space-y-5 data-[state=inactive]:hidden"
+        >
           {(["registeredAddress", "businessAddress"] as const).map((key) => (
             <SectionCard
               key={key}
@@ -503,7 +541,11 @@ export default function CompanySettingsForm() {
           </SectionCard>
         </TabsContent>
 
-        <TabsContent value="finance" className="space-y-5">
+        <TabsContent
+          value="finance"
+          forceMount
+          className="space-y-5 data-[state=inactive]:hidden"
+        >
           <SectionCard
             icon={UserRoundCheck}
             title="Authorized VAT officer"

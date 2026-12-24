@@ -42,7 +42,7 @@ const CompanySettingsSchema = new Schema<ICompanySettings>(
       phone: String,
     },
     tax: {
-      bin: { type: String, required: true, trim: true },
+      bin: { type: String, trim: true, default: "" },
       tin: String,
       vatRegistrationDate: Date,
       vatRegistrationType: {

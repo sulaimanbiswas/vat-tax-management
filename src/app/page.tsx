@@ -12,21 +12,11 @@ import {
   WorkspaceBrand,
   WorkspaceFooter,
 } from "@/components/site/workspace-brand";
-import {
-  YkkFactoryPhoto
-} from "@/components/site/ykk-factory-photo";
+import { YkkFactoryPhoto } from "@/components/site/ykk-factory-photo";
+import { getWorkspaceCompany } from "@/modules/company-settings/company-settings.service";
 import { hasActiveSession } from "@/modules/auth/auth-session";
 
-const workspaceTitle = "VDS & TDS Management | YKK Bangladesh";
-const workspaceDescription =
-  "The VDS and TDS management workspace for YKK Bangladesh Pte. Ltd.";
-
-export const metadata: Metadata = {
-  title: { absolute: workspaceTitle },
-  description: workspaceDescription,
-  openGraph: { title: workspaceTitle, description: workspaceDescription },
-  twitter: { title: workspaceTitle, description: workspaceDescription },
-};
+export const metadata: Metadata = { alternates: { canonical: "./" } };
 
 const features = [
   {
@@ -49,7 +39,10 @@ const features = [
 ];
 
 export default async function Home() {
-  const signedIn = await hasActiveSession();
+  const [signedIn, company] = await Promise.all([
+    hasActiveSession(),
+    getWorkspaceCompany(),
+  ]);
   const workspaceHref = signedIn ? "/dashboard" : "/login";
   const workspaceLabel = signedIn ? "Go to Dashboard" : "Sign in";
 
@@ -57,7 +50,7 @@ export default async function Home() {
     <div className="min-h-screen bg-[#f4f7fb] text-[#132740]">
       <header className="border-b border-[#dce5ef] bg-white">
         <div className="mx-auto flex min-h-[76px] max-w-[1336px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
-          <WorkspaceBrand />
+          <WorkspaceBrand companyName={company.name} />
 
           <Link
             href={workspaceHref}
@@ -83,7 +76,7 @@ export default async function Home() {
             </h1>
             <p className="mt-6 max-w-[38ch] text-base leading-7 text-[#4e627a] sm:text-lg sm:leading-8">
               Manage supplier deductions, treasury challans and statutory
-              documents in one workspace for YKK Bangladesh.
+              documents in one workspace for {company.name}.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
@@ -109,12 +102,14 @@ export default async function Home() {
             <figcaption className="relative flex flex-wrap items-end justify-between gap-3 bg-linear-to-t from-[#071b2f] via-[#071b2f]/85 to-transparent px-5 pt-20 pb-5 text-white sm:px-7 sm:pb-6">
               <div>
                 <p className="text-[16px] font-semibold tracking-tight sm:text-lg">
-                  YKK Bangladesh Pte. Ltd.
+                  {company.name}
                 </p>
-                <p className="mt-1 flex items-center gap-1.5 text-xs text-[#d4e3f2] sm:text-sm">
-                  <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-                  Dhaka Export Processing Zone, Savar
-                </p>
+                {company.address && (
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-[#d4e3f2] sm:text-sm">
+                    <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+                    {company.address}
+                  </p>
+                )}
               </div>
             </figcaption>
           </figure>
@@ -150,8 +145,6 @@ export default async function Home() {
             </ul>
           </div>
         </section>
-
-
       </main>
 
       <footer className="border-t border-[#dce5ef] bg-white">

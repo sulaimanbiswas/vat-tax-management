@@ -1,4 +1,9 @@
 import z from "zod";
+import {
+  currencyCode,
+  localeCode,
+  timeZoneName,
+} from "@/lib/localization-validation";
 import { localDocumentAssetPath } from "../upload/upload.constants";
 
 const optionalText = z.string().trim().max(5000).optional().or(z.literal(""));
@@ -20,8 +25,8 @@ const optionalAsset = z
 export const documentSettingsSchema = z.object({
   fiscal: z.object({
     fiscalYearStartMonth: z.coerce.number().int().min(1).max(12),
-    timezone: z.string().trim().min(1),
-    currency: z.string().trim().length(3),
+    timezone: timeZoneName,
+    currency: currencyCode,
     locale: z.string().trim().min(2),
     decimalPlaces: z.coerce.number().int().min(0).max(4),
   }),

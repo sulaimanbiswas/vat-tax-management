@@ -4,6 +4,10 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import {
+  certificateFormat,
+  certificateLayout,
+} from "@/lib/certificate-settings";
 import { Button } from "@/components/ui/button";
 import { fetchPublicTaxDocumentById } from "@/services/tax-document.service";
 import { downloadCertificatePdf } from "@/modules/pdf/browser-pdf";
@@ -13,19 +17,6 @@ import Image from "next/image";
 
 const bn = (value: string | number) =>
   String(value).replace(/\d/g, (digit) => "০১২৩৪৫৬৭৮৯"[Number(digit)]);
-const money = (value: unknown) =>
-  Number(value || 0).toLocaleString("bn-BD", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-const date = (value: string | Date) =>
-  new Intl.DateTimeFormat("bn-BD", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    timeZone: "Asia/Dhaka",
-  }).format(new Date(value));
-
 function Certificate() {
   const params = useSearchParams();
   const id = params.get("id") || "";
@@ -51,24 +42,21 @@ function Certificate() {
         <Link href="/tax-documents">Documents</Link>
       </div>
     );
-  if (doc.tdsRecipients?.length)
-    return <AutomaticCertificate doc={doc} />;
+  if (doc.tdsRecipients?.length) return <AutomaticCertificate doc={doc} />;
   const details: ITdsCertificateDetails = doc.tdsDetails!;
-  const company = doc.companySnapshot as {
-    nameBangla?: string;
-    legalName?: string;
-    address?: string;
-    signatureUrl?: string;
-    sealUrl?: string;
-    authorizedOfficer?: {
-      name?: string;
-      designation?: string;
-      mobile?: string;
-      email?: string;
-    };
-    printSettings?: { showSignature?: boolean; showSeal?: boolean };
+  const company = doc.companySnapshot;
+  const layout = certificateLayout(company.printSettings);
+  const { money, date, currency } = certificateFormat(company.fiscalSettings);
+  const officer = {
+    ...doc.issuerSnapshot,
+    name: doc.issuerSnapshot?.name || company.authorizedOfficer.name,
+    designation:
+      doc.issuerSnapshot?.designation || company.authorizedOfficer.designation,
+    phone: doc.issuerSnapshot?.phone || company.authorizedOfficer.mobile,
+    email: doc.issuerSnapshot?.email || company.authorizedOfficer.email,
+    signatureUrl: doc.issuerSnapshot?.signatureUrl || company.signatureUrl,
+    sealUrl: doc.issuerSnapshot?.sealUrl || company.sealUrl,
   };
-  const officer = doc.issuerSnapshot;
   const allocated = details.challans.reduce(
     (sum, row) => sum + row.certificateAmount,
     0,
@@ -96,7 +84,7 @@ function Certificate() {
           color: #111;
         }
         .tds-toolbar {
-          max-width: 210mm;
+          max-width: ${layout.paper[0]}mm;
           margin: 0 auto 20px;
           display: flex;
           flex-wrap: wrap;
@@ -105,11 +93,11 @@ function Certificate() {
         }
         .tds-paper {
           box-sizing: border-box;
-          width: 210mm;
+          width: ${layout.paper[0]}mm;
           max-width: 100%;
-          min-height: 297mm;
+          min-height: ${layout.paper[1]}mm;
           margin: auto;
-          padding: 10mm 12mm;
+          padding: ${layout.padding || "10mm 12mm"};
           background: white;
           box-shadow: 0 4px 24px #0001;
           font-family: "Kalpurush", serif;
@@ -239,8 +227,8 @@ function Certificate() {
           }
         }
         @page {
-          size: A4 portrait;
-          margin: 10mm 0;
+          size: ${layout.size};
+          margin: 0;
         }
         @media print {
           html,
@@ -258,10 +246,10 @@ function Certificate() {
             display: none !important;
           }
           .tds-paper {
-            width: 210mm;
+            width: ${layout.paper[0]}mm;
             max-width: none;
             min-height: 0;
-            padding: 0 12mm;
+            padding: ${layout.padding || "10mm 12mm"};
             margin: 0;
             box-shadow: none;
             font-size: 15px;
@@ -277,18 +265,26 @@ function Certificate() {
           <Link href="/tax-documents">Documents</Link>
         </Button>
         <Button onClick={print}>Print</Button>
-        <Button variant="outline" disabled={downloading} onClick={async () => {
-          setDownloading(true);
-          setNotice("Preparing PDF…");
-          try {
-            await downloadCertificatePdf("TDS", doc.documentNumber);
-            setNotice("");
-          } catch {
-            setNotice("Could not download the PDF.");
-          } finally {
-            setDownloading(false);
-          }
-        }}>
+        <Button
+          variant="outline"
+          disabled={downloading}
+          onClick={async () => {
+            setDownloading(true);
+            setNotice("Preparing PDF…");
+            try {
+              await downloadCertificatePdf(
+                "TDS",
+                doc.documentNumber,
+                layout.paper,
+              );
+              setNotice("");
+            } catch {
+              setNotice("Could not download the PDF.");
+            } finally {
+              setDownloading(false);
+            }
+          }}
+        >
           Download PDF
         </Button>
         <Button
@@ -314,8 +310,22 @@ function Certificate() {
           <h2>[বিধি ১০ (৩) দ্রষ্টব্য]</h2>
           <h2>উৎসে কর কর্তনের বিস্তারিত</h2>
           <div className="tds-issuer">
-            <strong>{company.nameBangla || company.legalName}</strong>
+            {company.companyLogoUrl && (
+              <img
+                src={company.companyLogoUrl}
+                alt="Company logo"
+                className="mx-auto mb-1 max-h-10 max-w-32 object-contain"
+              />
+            )}
+            {company.printSettings?.showCopyLabel && <p>Office copy</p>}
+            <strong>
+              {[company.nameBangla, company.legalName]
+                .filter(Boolean)
+                .join(" / ")}
+            </strong>
             <p>{company.address}</p>
+            {Boolean(company.tin) && <p>TIN {String(company.tin)}</p>}
+            {currency !== "BDT" && <p>{currency}</p>}
           </div>
           <h2>উৎসে কর কর্তন/সংগ্রহের সনদপত্র</h2>
         </header>
@@ -504,6 +514,9 @@ function Certificate() {
             </div>
           </div>
         </section>
+        {Boolean(company.footerNote) && (
+          <p className="mt-3 text-center">{String(company.footerNote)}</p>
+        )}
       </article>
     </main>
   );

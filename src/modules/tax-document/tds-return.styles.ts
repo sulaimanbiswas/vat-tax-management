@@ -27,6 +27,7 @@ export const tdsReturnStyles = `
   }
   .sheets { overflow-x: auto; padding: 6px 4px; background: #303030; }
   .sheet {
+    position: relative;
     width: 631px;
     height: 816px;
     margin: 0 auto 6px;
@@ -36,6 +37,7 @@ export const tdsReturnStyles = `
     page: portrait;
   }
   .sheet:last-child { margin-bottom: 0; }
+  .return-sample { position: absolute; inset: 8px 0 auto; z-index: 1; text-align: center; font: bold 11px sans-serif; }
   .landscape { width: 1195px; height: 865px; page: schedule-c; }
   .sheet-content { position: relative; height: 100%; }
   .block { position: absolute; left: var(--x); top: var(--y); width: var(--w); }

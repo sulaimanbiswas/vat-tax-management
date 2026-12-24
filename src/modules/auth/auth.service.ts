@@ -323,10 +323,9 @@ const refreshToken = async (refreshToken: string) => {
   const filter = activeRefreshSessionFilter(refreshToken);
   if (!filter) throw new ApiError(401, "Invalid or expired session");
   const replacement = randomBytes(32).toString("base64url");
-  const user = await User.findOneAndUpdate(
-    filter,
-    { $set: { refreshToken: digest(replacement) } },
-  )
+  const user = await User.findOneAndUpdate(filter, {
+    $set: { refreshToken: digest(replacement) },
+  })
     .select("+sessionId +refreshTokenExpiry")
     .lean();
   if (!user?.sessionId || !user.refreshTokenExpiry)
