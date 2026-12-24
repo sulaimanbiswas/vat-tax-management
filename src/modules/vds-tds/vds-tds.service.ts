@@ -9,16 +9,16 @@ import VdsTds from "./vds-tds.model";
 import Challan from "@/modules/challan/challan.model";
 import Supplier from "@/modules/supplier/supplier.model";
 import { ApiError } from "@/errors/api-error";
-import { calculatePagination, literalSearch } from "@/helpers/paginationHelper";
+import { calculatePagination } from "@/helpers/paginationHelper";
 import {
   mushakReportDefaultSelectFields,
   vdsTdsDefaultPopulateFields,
   vdsTdsDefaultSelectFields,
-  vdsTdsSearchableFields,
 } from "./vds-tds.constants";
 import { SortOrder } from "mongoose";
 import { createDateInTimezone } from "@/helpers/date-time";
 import { getEffectiveTaxRate } from "./vds-tds-calculation";
+import { buildVdsTdsSearch } from "./vds-tds-search";
 
 const calculateVdsTds = (
   payload: ICreateVdsTdsPayload | IEditVdsTdsPayload,
@@ -110,14 +110,8 @@ const getAllVdsTds = async (
 
   const andConditions: any[] = [];
 
-  // Searching
-  if (searchTerm) {
-    andConditions.push({
-      $or: vdsTdsSearchableFields.map((field) => ({
-        [field]: { $regex: literalSearch(searchTerm), $options: "i" },
-      })),
-    });
-  }
+  const search = buildVdsTdsSearch(searchTerm);
+  if (search) andConditions.push(search);
 
   // Filtering
   if (Object.keys(filters).length) {
@@ -152,8 +146,10 @@ const getAllVdsTds = async (
     sortConditions["createdAt"] = "desc";
   }
 
-  const whereConditions =
-    andConditions.length > 0 ? { $and: andConditions } : {};
+  const whereConditions = {
+    isDeleted: { $ne: true },
+    ...(andConditions.length ? { $and: andConditions } : {}),
+  };
 
   // Database Query
   const result = await VdsTds.find(whereConditions)
@@ -397,13 +393,8 @@ const getTrashedVdsTds = async (
 
   const andConditions: Record<string, unknown>[] = [{ isDeleted: true }];
 
-  if (searchTerm) {
-    andConditions.push({
-      $or: vdsTdsSearchableFields.map((field) => ({
-        [field]: { $regex: literalSearch(searchTerm), $options: "i" },
-      })),
-    });
-  }
+  const search = buildVdsTdsSearch(searchTerm);
+  if (search) andConditions.push(search);
 
   if (Object.keys(filters).length) {
     andConditions.push({
@@ -513,13 +504,8 @@ const getMushakReport = async (
     { isIncludedInVat: true },
   ];
 
-  if (searchTerm) {
-    andConditions.push({
-      $or: vdsTdsSearchableFields.map((field) => ({
-        [field]: { $regex: literalSearch(searchTerm), $options: "i" },
-      })),
-    });
-  }
+  const search = buildVdsTdsSearch(searchTerm);
+  if (search) andConditions.push(search);
 
   if (Object.keys(filters).length) {
     andConditions.push({

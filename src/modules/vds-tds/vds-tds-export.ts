@@ -1,9 +1,8 @@
-import { literalSearch } from "@/helpers/paginationHelper";
 import ExcelJS from "exceljs";
 import { z } from "zod";
 import { ApiError } from "@/errors/api-error";
 import { createDateInTimezone } from "@/helpers/date-time";
-import { vdsTdsSearchableFields } from "./vds-tds.constants";
+import { buildVdsTdsSearch } from "./vds-tds-search";
 
 const exportFilterSchema = z.object({
   searchTerm: z.string().trim().optional(),
@@ -57,12 +56,8 @@ export function buildExportQuery(
   ] as const) {
     if (filters[field]) query[field] = filters[field];
   }
-  const { searchTerm } = filters;
-  if (searchTerm) {
-    query.$or = vdsTdsSearchableFields.map((field) => ({
-      [field]: { $regex: literalSearch(searchTerm), $options: "i" },
-    }));
-  }
+  const search = buildVdsTdsSearch(filters.searchTerm);
+  if (search) query.$or = search.$or;
   if (filters.startFrom || filters.endTo) {
     query.invoiceDate = {
       ...(filters.startFrom

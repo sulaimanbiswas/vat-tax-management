@@ -4,7 +4,13 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { DateRange } from "react-day-picker";
 import { format, subMonths } from "date-fns";
-import { CalendarIcon, ChevronDown, Filter, FunnelX } from "lucide-react";
+import {
+  CalendarIcon,
+  ChevronDown,
+  Filter,
+  FunnelX,
+  Search,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Card } from "@/components/ui/card";
@@ -27,6 +33,11 @@ import {
 } from "@/components/ui/select";
 import { Field, FieldLabel } from "@/components/ui/field";
 import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import {
   Combobox,
   ComboboxContent,
   ComboboxEmpty,
@@ -40,6 +51,9 @@ import { fetchSuppliers } from "@/services/supplier.service";
 import { fetchVatCodes } from "@/services/vat-code.service";
 
 interface VdsTdsFilterProps {
+  searchInput: string;
+  onSearchChange: (value: string) => void;
+  onSearchSubmit: () => void;
   date: DateRange | undefined;
   setDate: (val: DateRange | undefined) => void;
   supplierId: string | null;
@@ -59,6 +73,9 @@ type FilterOption = {
 };
 
 const VdsTdsFilter = ({
+  searchInput,
+  onSearchChange,
+  onSearchSubmit,
   date,
   setDate,
   supplierId,
@@ -159,7 +176,12 @@ const VdsTdsFilter = ({
   };
 
   const hasActiveFilters = Boolean(
-    date?.from || supplierId || vatCodeId || supplyType || status,
+    searchInput.trim() ||
+      date?.from ||
+      supplierId ||
+      vatCodeId ||
+      supplyType ||
+      status,
   );
 
   return (
@@ -201,7 +223,31 @@ const VdsTdsFilter = ({
 
         <CollapsibleContent>
           <div className="border-border/50 bg-card border-t p-5">
-            <div className="grid grid-cols-1 items-end gap-5 md:grid-cols-2 xl:grid-cols-5">
+            <div className="grid grid-cols-1 items-end gap-5 md:grid-cols-2 xl:grid-cols-7">
+              <Field className="md:col-span-2">
+                <FieldLabel htmlFor="vds-tds-search">Search</FieldLabel>
+                <InputGroup>
+                  <InputGroupAddon>
+                    <Search aria-hidden="true" />
+                  </InputGroupAddon>
+                  <InputGroupInput
+                    id="vds-tds-search"
+                    type="search"
+                    placeholder="Search invoice, Mushak, supplier…"
+                    maxLength={120}
+                    value={searchInput}
+                    onChange={(event) => onSearchChange(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (
+                        event.key === "Enter" &&
+                        !event.nativeEvent.isComposing
+                      )
+                        onSearchSubmit();
+                    }}
+                  />
+                </InputGroup>
+              </Field>
+
               {/* Supplier Filter */}
               <Field className="w-full">
                 <FieldLabel htmlFor="supplier-select">Supplier</FieldLabel>

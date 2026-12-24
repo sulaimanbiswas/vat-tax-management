@@ -51,7 +51,7 @@ export const createVdsTds = async (
   }
 };
 
-export const fetchVdsTds = async (filters: any) => {
+export const fetchVdsTds = async (filters: any, signal?: AbortSignal) => {
   const params: Record<string, string | number> = {
     page: filters.page,
     limit: filters.limit,
@@ -74,6 +74,7 @@ export const fetchVdsTds = async (filters: any) => {
   try {
     const response = await api.get<IApiResponse<IVdsTds[]>>("/vds-tds", {
       params,
+      signal,
     });
     return response.data;
   } catch (error) {
@@ -97,6 +98,7 @@ export const fetchMushakReport = async (filters: any) => {
   if (filters?.vatCodeId) params.vatCodeId = filters.vatCodeId;
   if (filters?.supplyType) params.supplyType = filters.supplyType;
   if (filters?.status) params.status = filters.status;
+  if (filters?.searchTerm) params.searchTerm = filters.searchTerm;
 
   if (filters?.date?.from) {
     params.startFrom = format(filters.date.from, "yyyy-MM-dd");

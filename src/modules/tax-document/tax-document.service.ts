@@ -1,6 +1,5 @@
 import { subYears } from "date-fns";
 import { documentOutputSettings } from "@/lib/paper-sizes";
-import { literalSearch } from "@/helpers/paginationHelper";
 import { buildTdsRecipients, recoverTdsRecipients } from "./tds-snapshot";
 import { createHash, randomBytes } from "node:crypto";
 import { isObjectIdOrHexString } from "mongoose";
@@ -24,6 +23,7 @@ import {
   migrateDataUrlAsset,
 } from "@/modules/upload/upload.service";
 import VdsTds from "@/modules/vds-tds/vds-tds.model";
+import { buildVdsTdsSearch } from "@/modules/vds-tds/vds-tds-search";
 import TaxDocumentCounter from "./tax-document-counter.model";
 import { IGenerateTaxDocumentPayload } from "./tax-document.interface";
 import TaxDocument from "./tax-document.model";
@@ -168,20 +168,8 @@ const createCertificate = async (
   ] as const) {
     if (effectiveFilters[field]) query[field] = effectiveFilters[field];
   }
-  if (effectiveFilters.searchTerm) {
-    query.$or = [
-      "supplierName",
-      "supplierBinNumber",
-      "invoiceNo",
-      "mushakNo",
-      ...(isTds ? ["supplierAddress", "vatServiceCode"] : []),
-    ].map((field) => ({
-      [field]: {
-        $regex: literalSearch(effectiveFilters.searchTerm),
-        $options: "i",
-      },
-    }));
-  }
+  const search = buildVdsTdsSearch(effectiveFilters.searchTerm);
+  if (search) query.$or = search.$or;
   if (effectiveFilters.startFrom || effectiveFilters.endTo) {
     query.invoiceDate = {};
     if (effectiveFilters.startFrom) {
