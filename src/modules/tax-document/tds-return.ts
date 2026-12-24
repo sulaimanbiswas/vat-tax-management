@@ -1,5 +1,6 @@
 import { tdsReturnStyles } from "./tds-return.styles";
 
+import type { DocumentOutputSettings } from "@/lib/paper-sizes";
 import { escapeHtml } from "@/lib/escape-html";
 
 type ReturnFiler = {
@@ -19,26 +20,24 @@ const periodEnd = "31.03.2026";
 const bold = (value: string) => `<strong>${value}</strong>`;
 const block = (
   x: number,
-  y: number,
   width: number,
   content: string,
   className = "",
 ) =>
-  `<div class="block ${className}" style="--x:${x}px;--y:${y}px;--w:${width}px">${content}</div>`;
+  `<div class="block ${className}" style="--x:${x}px;--w:${width}px">${content}</div>`;
 const heading = (
   x: number,
-  y: number,
   width: number,
   title: string,
   subtitle = "",
-) => block(x, y, width, `<h2>${title}</h2>${subtitle}`, "heading");
+) => block(x, width, `<h2>${title}</h2>${subtitle}`, "heading");
 
 function cell(content = "", attributes = "") {
   return `<td ${attributes}>${content}</td>`;
 }
 
 function row(height: number, cells: string, className = "") {
-  return `<tr class="${className}" style="height:${height}px">${cells}</tr>`;
+  return `<tr class="${className}" style="height:${Math.min(height, 36)}px">${cells}</tr>`;
 }
 
 function columns(widths: number[]) {
@@ -65,7 +64,6 @@ const entryNumber = (style = "") => digitBoxes(["      "], style);
 const agency = (x: number, width: number) =>
   block(
     x,
-    57,
     width,
     "<span>National Board of Revenue</span><span>www.nbr.gov.bd</span>",
     "agency",
@@ -76,11 +74,11 @@ function receipt(filer: ReturnFiler) {
     row(
       48,
       cell(
-        `<div style="margin:0 4px 12px">Return for the Assessment Year</div>${fiscalYear()}`,
+        `<div style="margin:0 4px 4px">Return for the Assessment Year</div>${fiscalYear()}`,
       ) +
         cell(
           `Applicable for the month <strong style="margin-left:35px">${period}</strong>`,
-          'style="padding-top:12px"',
+          'style="padding-top:4px"',
         ),
     ),
     row(
@@ -126,11 +124,10 @@ function receipt(filer: ReturnFiler) {
     agency(84, 410) +
     heading(
       82,
-      90,
       430,
       "ACKNOWLEDGEMENT RECEIPT OF<br>FILING OF TAX DEDUCTION RETURN AT SOURCE",
     ) +
-    block(82, 135, 430, grid([217, 213], rows.join("")), "receipt")
+    block(82, 430, grid([217, 213], rows.join("")), "receipt")
   );
 }
 
@@ -240,13 +237,12 @@ function basicInformation(filer: ReturnFiler) {
     agency(86, 439) +
     block(
       68,
-      68,
       476,
       `<h2 class="headline">RETURN OF TAX DEDUCTED AT SOURCE</h2><div>[Ref: Rule 13]</div>`,
       "heading",
     ) +
-    heading(68, 102, 476, "PART I", bold("Basic information")) +
-    block(68, 124, 476, grid([21, 32, 191, 32, 200], rows.join("")))
+    heading(68, 476, "PART I", bold("Basic information")) +
+    block(68, 476, grid([21, 32, 191, 32, 200], rows.join("")))
   );
 }
 
@@ -382,7 +378,6 @@ function deductionDetails(start: number, end: number) {
     (first
       ? heading(
           77,
-          56,
           476,
           "PART II",
           bold("Particulars of tax deducted at source"),
@@ -390,7 +385,6 @@ function deductionDetails(start: number, end: number) {
       : "") +
     block(
       68,
-      first ? 79 : 67,
       476,
       grid(
         [21, 32, 171, 41, 52, 84, 75],
@@ -479,15 +473,13 @@ function paymentDetails() {
   return (
     heading(
       84,
-      57,
       460,
       "PART III",
       `${bold("Particulars of payment of tax deducted at source")}<br>(attach proof of payments)`,
     ) +
-    block(84, 104, 460, grid([37, 32, 265, 126], totalRows.join(""))) +
+    block(84, 460, grid([37, 32, 265, 126], totalRows.join(""))) +
     block(
       84,
-      214,
       460,
       grid(
         [37, 32, 123, 89, 89, 90],
@@ -515,7 +507,7 @@ function verification(signatory: ReturnSignatory) {
     row(
       48,
       cell(
-        `Designation<div class="indented" style="margin-top:12px">${bold(escapeHtml(signatory.designation))}</div>`,
+        `Designation<div class="indented">${bold(escapeHtml(signatory.designation))}</div>`,
       ),
     ),
     row(
@@ -529,10 +521,9 @@ function verification(signatory: ReturnSignatory) {
     ),
   ];
   return (
-    heading(84, 56, 460, "PART IV", "Enclosures and Verification") +
+    heading(84, 460, "PART IV", "Enclosures and Verification") +
     block(
       84,
-      79,
       460,
       grid(
         [37, 423],
@@ -543,17 +534,15 @@ function verification(signatory: ReturnSignatory) {
         ),
       ),
     ) +
-    block(84, 140, 460, grid([37, 223, 200], rows.join(""), "verification")) +
+    block(84, 460, grid([37, 223, 200], rows.join(""), "verification")) +
     heading(
       84,
-      419,
       460,
       "<u>For official use only</u>",
       "Return Submission Information",
     ) +
     block(
       84,
-      442,
       460,
       grid(
         [208, 252],
@@ -711,13 +700,12 @@ function salarySchedule(signatory: ReturnSignatory) {
   return (
     block(
       38,
-      124,
       1104,
       "<strong>Schedule-C<br>Particulars of tax deducted at source from salaries</strong>",
       "heading schedule",
     ) +
-    block(38, 156, 1104, grid(widths, rows.join(""), "schedule")) +
-    block(56, 409, 300, signatureBlock(signatory), "schedule salary-signature")
+    block(38, 1104, grid(widths, rows.join(""), "schedule")) +
+    block(56, 300, signatureBlock(signatory), "schedule salary-signature")
   );
 }
 
@@ -794,13 +782,13 @@ function employeeReturnSchedule(
     ),
   ];
   return `<div class="schedule schedule-g">
-    ${heading(121, 38, 427, "Schedule-G", bold("Particulars of return filing of employees<br>(This return has to be filed once a year and only with the return filed in the month of April.)"))}
-    ${block(157, 68, 195, bold('Income Year : <span style="margin-left:39px">2024-2025</span>'))}
-    ${block(121, 81, 396, grid([73, 154, 44, 125], employer.join("")))}
-    ${block(121, 114, 362, bold("Particulars of return filing of employees"))}
-    ${block(121, 121, 362, grid([12, 61, 47, 55, 54, 42, 57, 34], rows.join("")))}
-    ${block(123, 237, 397, "I certify that -<br>a.) &nbsp; The above statement contains a complete list of employees and details their submission of return of income;<br>b.) &nbsp; The description is accurate and complete.")}
-    ${block(133, 268, 250, signatureBlock(signatory), "employee-signature")}
+    ${heading(121, 427, "Schedule-G", bold("Particulars of return filing of employees<br>(This return has to be filed once a year and only with the return filed in the month of April.)"))}
+    ${block(157, 195, bold('Income Year : <span style="margin-left:39px">2024-2025</span>'))}
+    ${block(121, 396, grid([73, 154, 44, 125], employer.join("")))}
+    ${block(121, 362, bold("Particulars of return filing of employees"))}
+    ${block(121, 362, grid([12, 61, 47, 55, 54, 42, 57, 34], rows.join("")))}
+    ${block(123, 397, "I certify that -<br>a.) &nbsp; The above statement contains a complete list of employees and details their submission of return of income;<br>b.) &nbsp; The description is accurate and complete.")}
+    ${block(133, 250, signatureBlock(signatory), "employee-signature")}
   </div>`;
 }
 
@@ -808,6 +796,7 @@ export function renderTdsReturn(
   preview: boolean,
   filer: ReturnFiler,
   signatory: ReturnSignatory,
+  outputSettings?: DocumentOutputSettings,
 ) {
   const pages = [
     receipt(filer),
@@ -834,11 +823,11 @@ export function renderTdsReturn(
           ? `<header class="toolbar">
         <a href="/vds-tds">Back to VDS TDS</a>
         <strong>TDS Return</strong>
-        <a class="download" href="/api/vds-tds/tds-return?pdf=1">Download PDF</a>
+        <a class="download" href="/vds-tds/tds-return">Print or download</a>
       </header>`
           : ""
       }
-      <main class="sheets" id="mushak-document">
+      <main class="sheets" id="mushak-document" data-output-settings="${escapeHtml(JSON.stringify(outputSettings))}">
         ${pages
           .map(
             (

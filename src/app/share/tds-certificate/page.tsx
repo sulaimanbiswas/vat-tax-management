@@ -10,7 +10,8 @@ import {
 } from "@/lib/certificate-settings";
 import { Button } from "@/components/ui/button";
 import { fetchPublicTaxDocumentById } from "@/services/tax-document.service";
-import { downloadCertificatePdf } from "@/modules/pdf/browser-pdf";
+import { certificatePdfName } from "@/modules/pdf/browser-pdf";
+import { DocumentOutputActions } from "@/components/partial/document-output-actions";
 import type { ITdsCertificateDetails } from "@/modules/tax-document/tax-document.interface";
 import AutomaticCertificate from "./automatic-certificate";
 import Image from "next/image";
@@ -21,7 +22,6 @@ function Certificate() {
   const params = useSearchParams();
   const id = params.get("id") || "";
   const [notice, setNotice] = useState("");
-  const [downloading, setDownloading] = useState(false);
   const result = useQuery({
     queryKey: ["tax-document", id],
     queryFn: () => fetchPublicTaxDocumentById(id),
@@ -42,7 +42,10 @@ function Certificate() {
         <Link href="/tax-documents">Documents</Link>
       </div>
     );
-  if (doc.tdsRecipients?.length) return <AutomaticCertificate doc={doc} />;
+  const loadSettings = async () =>
+    (await fetchPublicTaxDocumentById(id)).data.outputSettings;
+  if (doc.tdsRecipients?.length)
+    return <AutomaticCertificate doc={doc} loadSettings={loadSettings} />;
   const details: ITdsCertificateDetails = doc.tdsDetails!;
   const company = doc.companySnapshot;
   const layout = certificateLayout(company.printSettings);
@@ -65,15 +68,6 @@ function Certificate() {
     (sum, row) => sum + row.totalAmount,
     0,
   );
-  const print = async () => {
-    await document.fonts.ready;
-    await Promise.all(
-      Array.from(
-        document.querySelectorAll<HTMLImageElement>("#mushak-document img"),
-      ).map((img) => img.decode().catch(() => undefined)),
-    );
-    window.print();
-  };
   return (
     <main className="tds-view">
       <style jsx global>{`
@@ -95,7 +89,6 @@ function Certificate() {
           box-sizing: border-box;
           width: ${layout.paper[0]}mm;
           max-width: 100%;
-          min-height: ${layout.paper[1]}mm;
           margin: auto;
           padding: ${layout.padding || "10mm 12mm"};
           background: white;
@@ -111,7 +104,7 @@ function Certificate() {
         }
         .tds-heading {
           text-align: center;
-          margin-bottom: 4mm;
+          margin-bottom: 2mm;
         }
         .tds-heading h1 {
           font-size: 19px;
@@ -122,13 +115,13 @@ function Certificate() {
           font-weight: 700;
         }
         .tds-issuer {
-          margin: 4mm 0 !important;
+          margin: 2mm 0 !important;
         }
         .tds-paper table {
           border-collapse: collapse;
           width: 100%;
           table-layout: fixed;
-          margin: 3mm 0;
+          margin: 1.5mm 0;
           break-inside: auto;
         }
         .tds-paper td,
@@ -174,17 +167,17 @@ function Certificate() {
         }
         .tds-certification {
           break-inside: auto;
-          margin-top: 3mm;
+          margin-top: 2mm;
         }
         .tds-signature-grid {
           display: grid;
           grid-template-columns: 1.6fr 1fr;
-          gap: 8mm;
-          margin-top: 3mm;
+          gap: 4mm;
+          margin-top: 2mm;
           break-inside: avoid;
         }
         .tds-signature-grid p {
-          margin-bottom: 1.5mm;
+          margin-bottom: 0.75mm;
           overflow-wrap: anywhere;
         }
         .tds-signature {
@@ -194,15 +187,15 @@ function Certificate() {
           margin-bottom: 1mm;
         }
         .tds-signature-images {
-          height: 18mm;
           display: flex;
           justify-content: center;
           align-items: center;
           gap: 3mm;
         }
+        .tds-signature-images:empty { display: none; }
         .tds-signature-images img {
           max-width: 30mm;
-          max-height: 17mm;
+          max-height: 13mm;
           object-fit: contain;
         }
         .tds-check {
@@ -216,13 +209,15 @@ function Certificate() {
           font-family: Arial, sans-serif;
           font-size: 12px;
         }
-        @media (max-width: 640px) {
-          .tds-paper {
+        [data-output-compact].tds-paper :is(th, td) { padding-inline: 2px; }
+        [data-output-compact].tds-paper .tds-signature-grid { gap: 3mm; }
+        [data-output-compact].tds-paper td { white-space: normal; }
+        @media screen and (max-width: 640px) {
+          .tds-paper:not([data-output-page]) {
             padding: 20px 12px;
             font-size: 12px;
           }
-          .tds-paper td,
-          .tds-paper th {
+          .tds-paper:not([data-output-page]) :is(td, th) {
             padding: 4px;
           }
         }
@@ -264,29 +259,11 @@ function Certificate() {
         <Button asChild variant="outline">
           <Link href="/tax-documents">Documents</Link>
         </Button>
-        <Button onClick={print}>Print</Button>
-        <Button
-          variant="outline"
-          disabled={downloading}
-          onClick={async () => {
-            setDownloading(true);
-            setNotice("Preparing PDF…");
-            try {
-              await downloadCertificatePdf(
-                "TDS",
-                doc.documentNumber,
-                layout.paper,
-              );
-              setNotice("");
-            } catch {
-              setNotice("Could not download the PDF.");
-            } finally {
-              setDownloading(false);
-            }
-          }}
-        >
-          Download PDF
-        </Button>
+        <DocumentOutputActions
+          settings={doc.outputSettings || company.printSettings}
+          loadSettings={loadSettings}
+          filename={certificatePdfName("TDS", doc.documentNumber)}
+        />
         <Button
           variant="outline"
           onClick={async () => {
@@ -515,7 +492,7 @@ function Certificate() {
           </div>
         </section>
         {Boolean(company.footerNote) && (
-          <p className="mt-3 text-center">{String(company.footerNote)}</p>
+          <p className="mt-2 text-center">{String(company.footerNote)}</p>
         )}
       </article>
     </main>

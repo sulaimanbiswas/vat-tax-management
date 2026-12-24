@@ -1,4 +1,5 @@
 import { subYears } from "date-fns";
+import { documentOutputSettings } from "@/lib/paper-sizes";
 import { literalSearch } from "@/helpers/paginationHelper";
 import { buildTdsRecipients, recoverTdsRecipients } from "./tds-snapshot";
 import { createHash, randomBytes } from "node:crypto";
@@ -774,7 +775,10 @@ const getPublicTaxDocumentById = async (id: string, request: NextRequest) => {
       checkPermission(request, [PERMISSIONS.READ_OWN_TAX_DOCUMENT]);
     userId = request.headers.get("x-user-id")!;
   }
-  const document = await getTaxDocumentById(id, userId, canReadAll, scope);
+  const [document, { printing }] = await Promise.all([
+    getTaxDocumentById(id, userId, canReadAll, scope),
+    documentSettingsServices.getDocumentSettings(),
+  ]);
   const snapshot = document.companySnapshot || {};
   const officer = snapshot.authorizedOfficer as
     | { name?: string; designation?: string; mobile?: string; email?: string }
@@ -798,6 +802,7 @@ const getPublicTaxDocumentById = async (id: string, request: NextRequest) => {
 
   return {
     _id: document._id,
+    outputSettings: documentOutputSettings(printing),
     documentType: document.documentType,
     documentNumber: document.documentNumber,
     issueDate: document.issueDate,

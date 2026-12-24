@@ -1,23 +1,15 @@
+import { defaultDocumentOutput, paperMarginCss } from "@/lib/paper-sizes";
 import type { DocumentSettingsPayload } from "@/modules/document-settings/document-settings.validation";
 
 type Printing = Partial<DocumentSettingsPayload["printing"]>;
 type Fiscal = Partial<DocumentSettingsPayload["fiscal"]>;
 
 export function certificateLayout(settings?: Printing) {
-  const paperSize = settings?.paperSize === "Letter" ? "Letter" : "A4";
-  const orientation =
-    settings?.orientation === "landscape" ? "landscape" : "portrait";
-  const [short, long] = paperSize === "Letter" ? [215.9, 279.4] : [210, 297];
-  const paper: readonly [number, number] =
-    orientation === "landscape" ? [long, short] : [short, long];
-  const margin = settings?.marginMm;
+  const { paper, margins } = defaultDocumentOutput(settings);
   return {
     paper,
-    size: `${paperSize} ${orientation}`,
-    padding:
-      typeof margin === "number" && margin >= 0 && margin <= 30
-        ? `${margin}mm`
-        : undefined,
+    size: `${paper[0]}mm ${paper[1]}mm`,
+    padding: settings?.marginMm === undefined ? undefined : paperMarginCss(margins),
   };
 }
 

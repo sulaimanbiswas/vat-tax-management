@@ -1,4 +1,4 @@
-// Dimensions are measured in the reference images, with the viewer border cropped.
+// Preserve the schedule widths while letting each block follow the previous one.
 export const tdsReturnStyles = `
   @page portrait { size: letter; margin: 0; }
   @page schedule-c { size: 1545px 1118px; margin: 0; }
@@ -29,7 +29,6 @@ export const tdsReturnStyles = `
   .sheet {
     position: relative;
     width: 631px;
-    height: 816px;
     margin: 0 auto 6px;
     background: #fff;
     color: #000;
@@ -37,10 +36,11 @@ export const tdsReturnStyles = `
     page: portrait;
   }
   .sheet:last-child { margin-bottom: 0; }
-  .return-sample { position: absolute; inset: 8px 0 auto; z-index: 1; text-align: center; font: bold 11px sans-serif; }
-  .landscape { width: 1195px; height: 865px; page: schedule-c; }
-  .sheet-content { position: relative; height: 100%; }
-  .block { position: absolute; left: var(--x); top: var(--y); width: var(--w); }
+  .return-sample { margin: 0 0 6px; padding-top: 4px; text-align: center; font: bold 11px sans-serif; }
+  .landscape { width: 1195px; page: schedule-c; }
+  .sheet-content { display: flow-root; }
+  .block { position: relative; margin-inline-start: var(--x); width: var(--w); }
+  .block + .block { margin-block-start: 4px; }
   .agency { display: flex; justify-content: space-between; font-size: 7.8px; }
   .heading { text-align: center; }
   .heading h2 { margin: 0; font-size: inherit; line-height: inherit; }
@@ -105,12 +105,11 @@ export const tdsReturnStyles = `
     .sheet {
       margin: 0;
       width: 816px;
-      height: 1055px;
       break-after: page;
     }
     .sheet:last-child { break-after: auto; }
-    .sheet-content { width: 631px; height: 816px; zoom: 1.293; }
-    .landscape { width: 1545px; height: 1117px; }
-    .landscape .sheet-content { width: 1195px; height: 865px; }
+    .sheet-content { width: 631px; zoom: 1.293; }
+    .landscape { width: 1545px; }
+    .landscape .sheet-content { width: 1195px; }
   }
 `;

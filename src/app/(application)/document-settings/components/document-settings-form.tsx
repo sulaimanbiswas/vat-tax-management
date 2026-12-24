@@ -57,6 +57,8 @@ import {
   saveDocumentSettings,
 } from "@/services/document-settings.service";
 import { DocumentAssetKind } from "@/modules/upload/upload.constants";
+import { paperSizeNames, paperSizes, type PaperSize } from "@/lib/paper-sizes";
+import { CustomPaperSizes } from "./custom-paper-sizes";
 import { uploadAsset } from "@/services/upload.service";
 
 const assetUploadKey = ["document-settings", "asset-upload"];
@@ -86,6 +88,7 @@ const defaults: DocumentSettingsPayload = {
     paperSize: "A4",
     orientation: "portrait",
     marginMm: 10,
+    customPaperSizes: [],
     showCopyLabel: false,
     footerNote: "",
   },
@@ -264,6 +267,8 @@ export default function DocumentSettingsForm() {
   const numbering = useWatch({ control, name: "numbering" });
   const assets = useWatch({ control, name: "assets" });
   const printing = useWatch({ control, name: "printing" });
+  const customSizes =
+    useWatch({ control, name: "printing.customPaperSizes" }) ?? [];
   const compliance = useWatch({ control, name: "compliance" });
   const notifications = useWatch({ control, name: "notifications" });
   const { data, isLoading, isError } = useQuery({
@@ -283,6 +288,8 @@ export default function DocumentSettingsForm() {
       reset(response.data, { keepFieldsRef: true });
       toast.success(response.message || "Document settings saved successfully");
       queryClient.setQueryData(["document-settings"], response);
+      void queryClient.invalidateQueries({ queryKey: ["tax-document"] });
+      void queryClient.invalidateQueries({ queryKey: ["tds-return-preview"] });
     },
     onError: (error: any) =>
       toast.error(
@@ -536,24 +543,48 @@ export default function DocumentSettingsForm() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Paper size</Label>
+              <Label htmlFor="default-paper-size">Default paper size</Label>
               <Select
                 disabled={!canEdit}
-                value={printing.paperSize}
-                onValueChange={(value) =>
-                  setValue("printing.paperSize", value as "A4" | "Letter", {
-                    shouldDirty: true,
-                  })
-                }
+                value={printing.customPaperSizeId || printing.paperSize}
+                onValueChange={(value) => {
+                  if (Object.hasOwn(paperSizes, value)) {
+                    setValue("printing.paperSize", value as PaperSize, {
+                      shouldDirty: true,
+                    });
+                    setValue("printing.customPaperSizeId", undefined, {
+                      shouldDirty: true,
+                    });
+                  } else {
+                    setValue("printing.customPaperSizeId", value, {
+                      shouldDirty: true,
+                    });
+                  }
+                }}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="w-full" id="default-paper-size">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="A4">A4</SelectItem>
-                  <SelectItem value="Letter">Letter</SelectItem>
+                  {paperSizeNames.map((size) => (
+                    <SelectItem key={size} value={size}>
+                      {size}
+                    </SelectItem>
+                  ))}
+                  {customSizes
+                    .filter(({ name }) => name.trim())
+                    .map(({ id, name }) => (
+                      <SelectItem key={id} value={id}>
+                        {name.trim()}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
+              {formState.errors.printing?.customPaperSizeId && (
+                <p role="alert" className="text-destructive text-xs">
+                  {formState.errors.printing.customPaperSizeId.message}
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <Label>Orientation</Label>
@@ -578,7 +609,7 @@ export default function DocumentSettingsForm() {
               </Select>
             </div>
             <InputField
-              label="Print margin (mm)"
+              label="Standard paper margin (mm)"
               name="printing.marginMm"
               register={register}
               type="number"
@@ -605,6 +636,13 @@ export default function DocumentSettingsForm() {
               <Label>Statutory footer note</Label>
               <Textarea rows={4} {...register("printing.footerNote")} />
             </div>
+            <CustomPaperSizes
+              form={form}
+              canEdit={canEdit}
+              sizes={customSizes}
+              saving={mutation.isPending}
+              saveDisabled={!hasUnsavedChanges || isUploading}
+            />
           </SectionCard>
         </TabsContent>
 

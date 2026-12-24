@@ -1,8 +1,20 @@
+import { paperSizeNames } from "@/lib/paper-sizes";
 import { model, models, Schema } from "mongoose";
 import {
   DocumentSettingsModel,
   IDocumentSettings,
 } from "./document-settings.interface";
+
+const CustomPaperSizeSchema = new Schema(
+  {
+    id: { type: String, required: true },
+    name: { type: String, required: true },
+    widthMm: { type: Number, required: true },
+    heightMm: { type: Number, required: true },
+    margins: { top: Number, right: Number, bottom: Number, left: Number },
+  },
+  { _id: false },
+);
 
 const DocumentSettingsSchema = new Schema<IDocumentSettings>(
   {
@@ -34,13 +46,15 @@ const DocumentSettingsSchema = new Schema<IDocumentSettings>(
     },
     printing: {
       fontFamily: { type: String, enum: ["Kalpurush"], default: "Kalpurush" },
-      paperSize: { type: String, enum: ["A4", "Letter"], default: "A4" },
+      paperSize: { type: String, enum: paperSizeNames, default: "A4" },
       orientation: {
         type: String,
         enum: ["portrait", "landscape"],
         default: "portrait",
       },
       marginMm: { type: Number, min: 0, max: 30, default: 10 },
+      customPaperSizeId: String,
+      customPaperSizes: { type: [CustomPaperSizeSchema], default: [] },
       showCopyLabel: { type: Boolean, default: false },
       footerNote: String,
     },

@@ -2,6 +2,8 @@ import dbConnect from "@/config/dbConnect";
 import companySettingsServices, {
   formatSettingsAddress,
 } from "@/modules/company-settings/company-settings.service";
+import { documentOutputSettings } from "@/lib/paper-sizes";
+import documentSettingsServices from "@/modules/document-settings/document-settings.service";
 import { PERMISSIONS } from "@/constants/permission";
 import { checkPermission } from "@/helpers/checkPermission";
 import { generateSelectablePdf } from "@/modules/pdf/pdf.service";
@@ -21,7 +23,10 @@ export const GET = catchAsync(async (request: NextRequest) => {
   const download = request.nextUrl.searchParams.get("pdf") === "1";
   const preview = request.nextUrl.searchParams.get("preview") !== "embedded";
   await dbConnect();
-  const settings = await companySettingsServices.getCompanySettings();
+  const [settings, { printing }] = await Promise.all([
+    companySettingsServices.getCompanySettings(),
+    documentSettingsServices.getDocumentSettings(),
+  ]);
   const html = renderTdsReturn(
     !download && preview,
     {
@@ -36,6 +41,7 @@ export const GET = catchAsync(async (request: NextRequest) => {
       email: settings.company?.email,
     },
     settings.authorizedOfficer || {},
+    documentOutputSettings(printing),
   );
   const headers = {
     "Cache-Control": "private, no-store",

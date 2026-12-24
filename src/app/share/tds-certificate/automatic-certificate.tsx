@@ -9,7 +9,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { banglaMoneyWords } from "@/lib/bangla-money-words";
 import type { TaxDocumentCertificate } from "@/modules/tax-document/tax-document.service";
-import { downloadCertificatePdf } from "@/modules/pdf/browser-pdf";
+import type { DocumentOutputSettings } from "@/lib/paper-sizes";
+import { certificatePdfName } from "@/modules/pdf/browser-pdf";
+import { DocumentOutputActions } from "@/components/partial/document-output-actions";
 import {
   formatCertificateNumber as bn,
   isCertificateNumber,
@@ -17,11 +19,12 @@ import {
 
 export default function AutomaticCertificate({
   doc,
+  loadSettings,
 }: {
   doc: TaxDocumentCertificate;
+  loadSettings: () => Promise<DocumentOutputSettings | undefined>;
 }) {
   const [notice, setNotice] = useState("");
-  const [downloading, setDownloading] = useState(false);
   const recipients = (doc.tdsRecipients || [])
     .map((recipient) => {
       const items = recipient.items.filter(
@@ -74,7 +77,6 @@ export default function AutomaticCertificate({
           box-sizing: border-box;
           width: ${layout.paper[0]}mm;
           max-width: 100%;
-          min-height: ${layout.paper[1]}mm;
           padding: ${layout.padding || "10mm 12mm"};
           margin: 0 auto 24px;
           background: white;
@@ -85,7 +87,7 @@ export default function AutomaticCertificate({
         }
         .auto-tds-paper header {
           text-align: center;
-          margin-bottom: 4mm;
+          margin-bottom: 2mm;
         }
         .auto-tds-paper h1,
         .auto-tds-paper h2,
@@ -107,7 +109,7 @@ export default function AutomaticCertificate({
           width: 100%;
           border-collapse: collapse;
           table-layout: fixed;
-          margin: 3mm 0;
+          margin: 1.5mm 0;
           break-inside: auto;
         }
         .auto-tds-paper td,
@@ -162,18 +164,18 @@ export default function AutomaticCertificate({
           white-space: nowrap;
         }
         .auto-tds-certification {
-          margin-top: 3mm;
+          margin-top: 2mm;
           break-inside: auto;
         }
         .auto-tds-signature-grid {
           display: grid;
           grid-template-columns: 1.6fr 1fr;
-          gap: 8mm;
-          margin-top: 3mm;
+          gap: 4mm;
+          margin-top: 2mm;
           break-inside: avoid;
         }
         .auto-tds-signature-grid p {
-          margin-bottom: 1.5mm;
+          margin-bottom: 0.75mm;
           overflow-wrap: anywhere;
         }
         .auto-tds-signature {
@@ -183,28 +185,30 @@ export default function AutomaticCertificate({
           margin-bottom: 1mm;
         }
         .auto-tds-signature-images {
-          height: 18mm;
           display: flex;
           justify-content: center;
           align-items: center;
           gap: 3mm;
         }
+        .auto-tds-signature-images:empty { display: none; }
         .auto-tds-signature-images img {
           max-width: 30mm;
-          max-height: 17mm;
+          max-height: 13mm;
           object-fit: contain;
         }
         @page {
           size: ${layout.size};
           margin: 0;
         }
-        @media (max-width: 640px) {
-          .auto-tds-paper {
+        [data-output-compact].auto-tds-paper :is(th, td) { padding-inline: 2px; }
+        [data-output-compact].auto-tds-paper .auto-tds-signature-grid { gap: 3mm; }
+        [data-output-compact].auto-tds-paper td { white-space: normal; }
+        @media screen and (max-width: 640px) {
+          .auto-tds-paper:not([data-output-page]) {
             padding: 20px 12px;
             font-size: 12px;
           }
-          .auto-tds-paper td,
-          .auto-tds-paper th {
+          .auto-tds-paper:not([data-output-page]) :is(td, th) {
             padding: 4px;
           }
         }
@@ -245,43 +249,11 @@ export default function AutomaticCertificate({
         <Button asChild variant="outline">
           <Link href="/tax-documents">Documents</Link>
         </Button>
-        <Button
-          onClick={async () => {
-            await document.fonts.ready;
-            await Promise.all(
-              Array.from(
-                document.querySelectorAll<HTMLImageElement>(
-                  "#mushak-document img",
-                ),
-              ).map((img) => img.decode().catch(() => undefined)),
-            );
-            window.print();
-          }}
-        >
-          Print
-        </Button>
-        <Button
-          variant="outline"
-          disabled={downloading}
-          onClick={async () => {
-            setDownloading(true);
-            setNotice("Preparing PDF…");
-            try {
-              await downloadCertificatePdf(
-                "TDS",
-                doc.documentNumber,
-                layout.paper,
-              );
-              setNotice("");
-            } catch {
-              setNotice("Could not download the PDF.");
-            } finally {
-              setDownloading(false);
-            }
-          }}
-        >
-          Download PDF
-        </Button>
+        <DocumentOutputActions
+          settings={doc.outputSettings || company.printSettings}
+          loadSettings={loadSettings}
+          filename={certificatePdfName("TDS", doc.documentNumber)}
+        />
         <Button
           variant="outline"
           onClick={async () => {
@@ -601,7 +573,7 @@ export default function AutomaticCertificate({
               </div>
             </section>
             {Boolean(company.footerNote) && (
-              <p className="mt-3 text-center">{String(company.footerNote)}</p>
+              <p className="mt-2 text-center">{String(company.footerNote)}</p>
             )}
           </article>
         ))}
