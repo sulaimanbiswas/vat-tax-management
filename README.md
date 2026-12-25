@@ -59,7 +59,7 @@ cp .env.example .env
 
 In PowerShell, use `Copy-Item .env.example .env` for the copy step.
 
-Set `MONGODB_URI` and generate a new `JWT_ACCESS_TOKEN_SECRET` for each environment with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Set `SMTP_*` if you use password recovery, account email verification, or optional administrator sign-in codes. The example uses port `3000` and the `Asia/Dhaka` timezone.
+Set `MONGODB_URI` and generate a new `JWT_ACCESS_TOKEN_SECRET` for each environment with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Set `SMTP_*` to bootstrap password recovery, account email verification, or optional administrator sign-in codes. Administrators can override the environment configuration in **Settings → SMTP**. Disabling outgoing email pauses certificate delivery and account emails. When administrator sign-in codes are required, SMTP must stay enabled and the connection is verified on save. Enter the SMTP password again after rotating `JWT_ACCESS_TOKEN_SECRET` if it was saved through the settings page. The example uses port `3000` and the `Asia/Dhaka` timezone.
 
 ```bash
 npm run dev

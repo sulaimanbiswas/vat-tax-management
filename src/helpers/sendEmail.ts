@@ -1,6 +1,5 @@
-import ENV from "@/config/env";
-import nodemailer from "nodemailer";
-import type SMTPTransport from "nodemailer/lib/smtp-transport";
+import { getSmtpDeliverySettings } from "@/modules/smtp-settings/smtp-settings.service";
+import { createSmtpTransport } from "@/modules/smtp-settings/smtp-transport";
 
 export class MailDeliveryError extends Error {
   constructor() {
@@ -19,54 +18,24 @@ export const sendEmail = async (
     contentType: string;
   }>,
 ) => {
-  const host = ENV.SMTP_HOST?.trim();
-  const port = Number(ENV.SMTP_PORT);
-  if (
-    !host ||
-    /(^|\.)example\.(com|org|net)$/i.test(host) ||
-    !Number.isInteger(port) ||
-    port < 1 ||
-    port > 65535
-  ) {
-    console.error("Mail delivery failed: SMTP host or port is not configured");
-    throw new MailDeliveryError();
-  }
-
   try {
-    const transportOptions: SMTPTransport.Options = {
-      host,
-      port,
-      secure: ENV.SMTP_SECURE === "true",
-      requireTLS: ENV.NODE_ENV === "production" && ENV.SMTP_SECURE !== "true",
-      connectionTimeout: 10_000,
-      greetingTimeout: 10_000,
-      socketTimeout: 20_000,
-      tls: {
-        rejectUnauthorized: ENV.NODE_ENV === "production",
-      },
-    };
+    const { config, legacyDevelopment } = await getSmtpDeliverySettings();
+    if (!config.enabled || !config.fromAddress) throw new MailDeliveryError();
 
-    if (ENV.SMTP_USER && ENV.SMTP_PASS) {
-      transportOptions.auth = {
-        user: ENV.SMTP_USER,
-        pass: ENV.SMTP_PASS,
-      };
+    const transporter = createSmtpTransport(config, legacyDevelopment);
+    try {
+      await transporter.sendMail({
+        from: { name: config.fromName, address: config.fromAddress },
+        to,
+        subject,
+        html,
+        attachments,
+      });
+    } finally {
+      transporter.close();
     }
-
-    const transporter = nodemailer.createTransport(transportOptions);
-
-    const fromName = ENV.EMAIL_FROM_NAME || "No Reply";
-    const fromAddress = ENV.EMAIL_FROM_ADDRESS || ENV.SMTP_USER;
-
-    await transporter.sendMail({
-      from: `${fromName} <${fromAddress}>`,
-      to,
-      subject,
-      html,
-      attachments,
-    });
   } catch {
-    console.error("Mail delivery failed");
+    console.error("Mail delivery unavailable or disabled");
     throw new MailDeliveryError();
   }
 };

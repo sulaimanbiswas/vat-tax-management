@@ -19,6 +19,7 @@ import {
   CommandList,
   CommandShortcut,
 } from "@/components/ui/command";
+import { useAuth } from "@/context/auth-context";
 import { usePermission } from "@/hooks/use-permission";
 import { usePathname } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
@@ -30,7 +31,11 @@ export function SearchForm({ className }: { className?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const { hasPermission } = usePermission();
-  const visibleGroups = getVisibleNavigationGroups(hasPermission);
+  const { user } = useAuth();
+  const visibleGroups = getVisibleNavigationGroups(
+    hasPermission,
+    user?.type === "admin",
+  );
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

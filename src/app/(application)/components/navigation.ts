@@ -7,6 +7,7 @@ import {
   History,
   Home,
   LucideIcon,
+  Mail,
   Palette,
   ShieldCog,
   Settings,
@@ -27,6 +28,7 @@ export interface NavigationItem {
   keywords?: string[];
   items?: NavigationItem[];
   hideSubmenu?: boolean;
+  adminOnly?: boolean;
 }
 
 export interface NavigationGroup {
@@ -57,6 +59,13 @@ const settingsSections: NavigationItem[] = [
     permissions: settingsPermissions.site.view,
   },
   {
+    title: "SMTP",
+    url: "/settings/smtp",
+    icon: Mail,
+    keywords: ["email", "mail server", "delivery", "smtp"],
+    adminOnly: true,
+  },
+  {
     title: "Supplier PSR",
     url: "/settings/psr",
     icon: RotateCcw,
@@ -68,8 +77,10 @@ const settingsSections: NavigationItem[] = [
 function canViewNavigationItem(
   item: NavigationItem,
   hasPermission: (permissions: string[]) => boolean,
+  isAdmin: boolean,
 ) {
   return (
+    (!item.adminOnly || isAdmin) &&
     (!item.permissions || hasPermission(item.permissions)) &&
     (!item.allPermissions ||
       item.allPermissions.every((permission) => hasPermission([permission])))
@@ -78,9 +89,10 @@ function canViewNavigationItem(
 
 export function getVisibleSettingsSections(
   hasPermission: (permissions: string[]) => boolean,
+  isAdmin = false,
 ) {
   return settingsSections.filter((section) =>
-    canViewNavigationItem(section, hasPermission),
+    canViewNavigationItem(section, hasPermission, isAdmin),
   );
 }
 
@@ -208,9 +220,10 @@ export const navigationGroups: NavigationGroup[] = [
 
 export function getVisibleNavigationGroups(
   hasPermission: (permissions: string[]) => boolean,
+  isAdmin = false,
 ) {
   const canView = (item: NavigationItem) =>
-    canViewNavigationItem(item, hasPermission);
+    canViewNavigationItem(item, hasPermission, isAdmin);
 
   return navigationGroups
     .map((group) => {

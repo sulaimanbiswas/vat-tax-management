@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/context/auth-context";
 import { usePermission } from "@/hooks/use-permission";
 import { cn } from "@/lib/utils";
 import { getVisibleSettingsSections } from "../components/navigation";
@@ -10,7 +11,11 @@ import { getVisibleSettingsSections } from "../components/navigation";
 export default function SettingsLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { hasPermission } = usePermission();
-  const sections = getVisibleSettingsSections(hasPermission);
+  const { user } = useAuth();
+  const sections = getVisibleSettingsSections(
+    hasPermission,
+    user?.type === "admin",
+  );
   const currentSection = sections.find(({ url }) => url === pathname);
   const mobileNavigation = useRef<HTMLElement>(null);
   const activeUrl = currentSection?.url;
