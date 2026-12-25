@@ -6,8 +6,7 @@ import LoginForm from "./components/login-form";
 
 export const metadata = {
   title: { absolute: "Sign in | VDS & TDS Management" },
-  description:
-    "Sign in to the YKK Bangladesh VDS and TDS management workspace.",
+  alternates: { canonical: "/login" },
 };
 
 export default async function Login() {

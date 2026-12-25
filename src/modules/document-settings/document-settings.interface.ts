@@ -1,4 +1,5 @@
 import { Document, Model, Types } from "mongoose";
+import type { DocumentOutputSettings } from "@/lib/paper-sizes";
 
 export interface IDocumentSettings extends Document {
   singletonKey: "primary";
@@ -21,11 +22,8 @@ export interface IDocumentSettings extends Document {
     signatureUrl?: string;
     sealUrl?: string;
   };
-  printing: {
+  printing: DocumentOutputSettings & {
     fontFamily: "Kalpurush";
-    paperSize: "A4" | "Letter";
-    orientation: "portrait" | "landscape";
-    marginMm: number;
     showCopyLabel: boolean;
     footerNote?: string;
   };

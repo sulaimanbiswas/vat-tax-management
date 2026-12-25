@@ -24,6 +24,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
@@ -266,6 +267,7 @@ export default function SiteSettingsForm() {
   const { hasPermission } = usePermission();
   const canEdit = hasPermission([settingsPermissions.site.update]);
   const queryClient = useQueryClient();
+  const router = useRouter();
   const isUploading = useIsMutating({ mutationKey: assetUploadKey }) > 0;
   const form = useForm<SiteSettingsPayload>({
     disabled: !canEdit,
@@ -298,7 +300,8 @@ export default function SiteSettingsForm() {
   });
 
   useEffect(() => {
-    if (data?.data) reset(data.data, { keepDirtyValues: true });
+    if (data?.data)
+      reset(data.data, { keepDirtyValues: true, keepFieldsRef: true });
   }, [data, reset]);
 
   const mutation = useMutation({
@@ -315,6 +318,7 @@ export default function SiteSettingsForm() {
         ...response,
         data: publicSiteSettings(response.data),
       });
+      router.refresh();
       toast.success(response.message || "Site settings saved successfully");
     },
     onError: (error: any) =>
@@ -412,7 +416,11 @@ export default function SiteSettingsForm() {
           <TabsTrigger value="links">Footer & Social</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="general" className="space-y-5">
+        <TabsContent
+          value="general"
+          forceMount
+          className="space-y-5 data-[state=inactive]:hidden"
+        >
           <SectionCard
             icon={Globe2}
             title="Site identity"
@@ -502,7 +510,11 @@ export default function SiteSettingsForm() {
           </SectionCard>
         </TabsContent>
 
-        <TabsContent value="branding" className="space-y-5">
+        <TabsContent
+          value="branding"
+          forceMount
+          className="space-y-5 data-[state=inactive]:hidden"
+        >
           <SectionCard
             icon={FileImage}
             title="Brand assets"
@@ -564,7 +576,11 @@ export default function SiteSettingsForm() {
           </SectionCard>
         </TabsContent>
 
-        <TabsContent value="appearance" className="space-y-5">
+        <TabsContent
+          value="appearance"
+          forceMount
+          className="space-y-5 data-[state=inactive]:hidden"
+        >
           <SectionCard
             icon={Palette}
             title="Theme appearance"
@@ -652,7 +668,11 @@ export default function SiteSettingsForm() {
           </SectionCard>
         </TabsContent>
 
-        <TabsContent value="seo" className="space-y-5">
+        <TabsContent
+          value="seo"
+          forceMount
+          className="space-y-5 data-[state=inactive]:hidden"
+        >
           <SectionCard
             icon={SearchCheck}
             title="Search metadata"
@@ -695,7 +715,11 @@ export default function SiteSettingsForm() {
           </SectionCard>
         </TabsContent>
 
-        <TabsContent value="links" className="space-y-5">
+        <TabsContent
+          value="links"
+          forceMount
+          className="space-y-5 data-[state=inactive]:hidden"
+        >
           <SectionCard
             icon={Share2}
             title="Footer and policy links"

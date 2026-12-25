@@ -57,13 +57,21 @@ export const PATCH = withActivityLog(
       const validatedData =
         await UserValidation.updateUserZodSchema.parseAsync(payload);
       const managedUser = await checkManagedUser(request, id);
-      if (validatedData.email !== undefined && validatedData.email !== managedUser.email) {
-        throw new ApiError(400, "Use the account's verified email change flow.");
+      if (
+        validatedData.email !== undefined &&
+        validatedData.email !== managedUser.email
+      ) {
+        throw new ApiError(
+          400,
+          "Use the account's verified email change flow.",
+        );
       }
       delete validatedData.email;
       if (validatedData.type === managedUser.type) delete validatedData.type;
-      if (validatedData.status === managedUser.status) delete validatedData.status;
-      if (validatedData.role === String(managedUser.role?._id)) delete validatedData.role;
+      if (validatedData.status === managedUser.status)
+        delete validatedData.status;
+      if (validatedData.role === String(managedUser.role?._id))
+        delete validatedData.role;
       checkAccountType(request, validatedData.type);
       if (validatedData.role !== undefined) {
         await checkAssignableRole(request, validatedData.role);

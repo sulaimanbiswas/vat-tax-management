@@ -59,7 +59,10 @@ export const globalErrorHandler = (error: any) => {
   // Handle other generic errors
   if (statusCode >= 500) {
     const errorId = randomUUID();
-    console.error("API request failed", { errorId, type: error instanceof Error ? error.name : "Unknown" });
+    console.error("API request failed", {
+      errorId,
+      type: error instanceof Error ? error.name : "Unknown",
+    });
     message = `Something went wrong. Reference: ${errorId}`;
   }
 

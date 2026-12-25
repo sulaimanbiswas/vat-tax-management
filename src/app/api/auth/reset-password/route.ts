@@ -13,7 +13,10 @@ export const POST = catchPublicAsync(async (req: NextRequest) => {
   const validatedData =
     await authValidation.resetPasswordZodSchema.parseAsync(body);
 
-  await authServices.resetPassword(validatedData, getTrackingInfo(req).ipAddress);
+  await authServices.resetPassword(
+    validatedData,
+    getTrackingInfo(req).ipAddress,
+  );
 
   return sendResponse({
     statusCode: 200,

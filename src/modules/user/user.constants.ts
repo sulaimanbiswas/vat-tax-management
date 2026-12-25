@@ -1,6 +1,10 @@
 export const userSearchableFields = ["name", "email", "phone", "username"];
 
-export const userSessionFields = { refreshToken: 1, refreshTokenExpiry: 1, sessionId: 1 };
+export const userSessionFields = {
+  refreshToken: 1,
+  refreshTokenExpiry: 1,
+  sessionId: 1,
+};
 export const userVerificationFields = {
   resetPasswordOtp: 1,
   resetPasswordOtpExpiry: 1,

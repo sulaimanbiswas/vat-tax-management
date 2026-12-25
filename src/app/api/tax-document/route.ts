@@ -43,8 +43,16 @@ export const GET = catchAsync(async (request: NextRequest) => {
     PERMISSIONS.READ_OWN_TAX_DOCUMENT,
   ]);
   await dbConnect();
-  const page = boundedInteger(request.nextUrl.searchParams.get("page"), 1, 10_000);
-  const limit = boundedInteger(request.nextUrl.searchParams.get("limit"), 10, 100);
+  const page = boundedInteger(
+    request.nextUrl.searchParams.get("page"),
+    1,
+    10_000,
+  );
+  const limit = boundedInteger(
+    request.nextUrl.searchParams.get("limit"),
+    10,
+    100,
+  );
   const userId = request.headers.get("x-user-id") || "";
   const canReadAll = checkPermission(
     request,

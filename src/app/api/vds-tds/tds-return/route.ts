@@ -1,3 +1,9 @@
+import dbConnect from "@/config/dbConnect";
+import companySettingsServices, {
+  formatSettingsAddress,
+} from "@/modules/company-settings/company-settings.service";
+import { documentOutputSettings } from "@/lib/paper-sizes";
+import documentSettingsServices from "@/modules/document-settings/document-settings.service";
 import { PERMISSIONS } from "@/constants/permission";
 import { checkPermission } from "@/helpers/checkPermission";
 import { generateSelectablePdf } from "@/modules/pdf/pdf.service";
@@ -16,7 +22,27 @@ export const GET = catchAsync(async (request: NextRequest) => {
 
   const download = request.nextUrl.searchParams.get("pdf") === "1";
   const preview = request.nextUrl.searchParams.get("preview") !== "embedded";
-  const html = renderTdsReturn(!download && preview);
+  await dbConnect();
+  const [settings, { printing }] = await Promise.all([
+    companySettingsServices.getCompanySettings(),
+    documentSettingsServices.getDocumentSettings(),
+  ]);
+  const html = renderTdsReturn(
+    !download && preview,
+    {
+      name: settings.company?.legalName,
+      tin: settings.tax?.tin,
+      circle: settings.tax?.taxCircle,
+      zone: settings.tax?.taxZone,
+      address: settings.registeredAddress?.addressLine1
+        ? formatSettingsAddress(settings.registeredAddress)
+        : "",
+      phone: settings.company?.phone,
+      email: settings.company?.email,
+    },
+    settings.authorizedOfficer || {},
+    documentOutputSettings(printing),
+  );
   const headers = {
     "Cache-Control": "private, no-store",
     "X-Content-Type-Options": "nosniff",
@@ -33,7 +59,11 @@ export const GET = catchAsync(async (request: NextRequest) => {
     });
   }
 
-  await enforceRateLimit(`tds-return:${request.headers.get("x-user-id")}`, 6, 60_000);
+  await enforceRateLimit(
+    `tds-return:${request.headers.get("x-user-id")}`,
+    6,
+    60_000,
+  );
   const pdf = await generateSelectablePdf({ html });
   return new NextResponse(new Uint8Array(pdf), {
     headers: {

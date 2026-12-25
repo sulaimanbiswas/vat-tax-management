@@ -2,8 +2,8 @@ import z from "zod";
 
 const optionalText = z.string().trim().optional().or(z.literal(""));
 const optionalDate = z.preprocess(
-  (value) => (value === "" || value === null ? undefined : value),
-  z.coerce.date().optional(),
+  (value) => (value === "" ? null : value),
+  z.coerce.date().nullish(),
 );
 
 const addressSchema = z.object({
@@ -33,7 +33,7 @@ export const companySettingsSchema = z.object({
     phone: optionalText,
   }),
   tax: z.object({
-    bin: z.string().trim().min(1, "BIN is required"),
+    bin: z.string().trim(),
     tin: optionalText,
     vatRegistrationDate: optionalDate,
     vatRegistrationType: z.enum(["central", "branch", "turnover"]).optional(),

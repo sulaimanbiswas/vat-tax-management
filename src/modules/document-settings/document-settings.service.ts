@@ -102,39 +102,26 @@ const getDefaults = async (): Promise<DocumentSettingsPayload> => {
   };
 };
 
-const cleanupLegacyFields = async () => {
-  await CompanySettings.collection.updateOne(
-    { singletonKey: "primary" },
-    {
-      $unset: {
-        fiscal: "",
-        documents: "",
-        compliance: "",
-        notifications: "",
-      },
-    },
-  );
-};
-
-const getDocumentSettings = async () => {
+const getDocumentSettings = async (): Promise<DocumentSettingsPayload> => {
   const existing = await DocumentSettings.findOne({
     singletonKey: "primary",
-  }).lean();
+  });
   if (existing) {
-    const assets = await normalizeDocumentAssets(existing.assets);
+    const settings = existing.toObject({ minimize: false });
+    const assets = await normalizeDocumentAssets(settings.assets);
     const assetsChanged = Object.keys(assets).some(
       (key) =>
         assets[key as keyof typeof assets] !==
-        existing.assets[key as keyof typeof assets],
+        settings.assets[key as keyof typeof assets],
     );
     if (assetsChanged) {
-      await DocumentSettings.updateOne(
-        { _id: existing._id },
+      const updated = await DocumentSettings.updateOne(
+        { _id: existing._id, updatedAt: settings.updatedAt },
         { $set: { assets } },
       );
+      if (!updated.matchedCount) return getDocumentSettings();
     }
-    await cleanupLegacyFields();
-    return assetsChanged ? { ...existing, assets } : existing;
+    return { ...settings, assets };
   }
 
   const defaults = await getDefaults();
@@ -144,7 +131,6 @@ const getDocumentSettings = async () => {
       singletonKey: "primary",
       ...defaults,
     });
-    await cleanupLegacyFields();
     return migrated.toObject();
   } catch {
     const concurrent = await DocumentSettings.findOne({
@@ -153,7 +139,6 @@ const getDocumentSettings = async () => {
     if (!concurrent) {
       throw new ApiError(400, "Failed to migrate document settings");
     }
-    await cleanupLegacyFields();
     return concurrent;
   }
 };
@@ -162,14 +147,13 @@ const updateDocumentSettings = async (
   payload: DocumentSettingsPayload,
   userId: string,
 ) => {
-  payload.assets = await normalizeDocumentAssets(payload.assets);
+  const assets = await normalizeDocumentAssets(payload.assets);
   const result = await DocumentSettings.findOneAndUpdate(
     { singletonKey: "primary" },
-    { ...payload, updatedBy: userId },
+    { ...payload, assets, updatedBy: userId },
     { upsert: true, returnDocument: "after", runValidators: true },
   ).lean();
   if (!result) throw new ApiError(400, "Failed to save document settings");
-  await cleanupLegacyFields();
   return result;
 };
 

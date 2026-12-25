@@ -6,18 +6,26 @@ import { AuthProvider } from "@/context/auth-context";
 import QueryProvider from "./query-provider";
 import { SiteSettingsProvider } from "@/context/site-settings-context";
 
-const Providers = ({ children }: { children: React.ReactNode }) => {
+import type { SiteSettingsPayload } from "@/modules/site-settings/site-settings.validation";
+
+const Providers = ({
+  children,
+  settings,
+}: {
+  children: React.ReactNode;
+  settings: SiteSettingsPayload;
+}) => {
   return (
     <QueryProvider>
       <AuthProvider>
         <TooltipProvider>
           <ThemeProvider
             attribute="class"
-            defaultTheme="system"
+            defaultTheme={settings.appearance.defaultTheme}
             enableSystem
             disableTransitionOnChange
           >
-            <SiteSettingsProvider>
+            <SiteSettingsProvider initialSettings={settings}>
               <NextTopLoader color="var(--primary)" showSpinner={false} />
               <Toaster position="top-right" richColors closeButton />
               {children}

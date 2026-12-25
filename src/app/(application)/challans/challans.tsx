@@ -1,5 +1,7 @@
 "use client";
 
+import { useSiteFormatting } from "@/hooks/use-site-formatting";
+
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -18,6 +20,7 @@ import {
 } from "./challan-client";
 
 export default function Challans() {
+  const { formatDate } = useSiteFormatting();
   const client = useQueryClient();
   const [deleting, setDeleting] = useState<string | null>(null);
   const [listSearch, setListSearch] = useState("");
@@ -78,7 +81,7 @@ export default function Challans() {
             >
               <summary className="cursor-pointer">
                 <strong>{challan.number}</strong> ·{" "}
-                {challan.taxType.toUpperCase()} · {challan.date} ·{" "}
+                {challan.taxType.toUpperCase()} · {formatDate(challan.date)} ·{" "}
                 {challan.bank}
                 <span className="ml-3 font-medium">
                   BDT {money(challan.totalAmount)}

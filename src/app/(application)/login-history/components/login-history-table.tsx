@@ -1,5 +1,7 @@
 "use client";
 
+import { useSiteFormatting } from "@/hooks/use-site-formatting";
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Pagination } from "@/components/partial/pagination";
@@ -41,6 +43,7 @@ import { fetchLoginHistory } from "@/services/login-history.service";
 import { DeviceDetails } from "@/components/partial/device-details";
 
 const LoginHistoryTable = () => {
+  const { formatDate } = useSiteFormatting();
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [searchTerm, setSearchTerm] = useState("");
@@ -304,7 +307,7 @@ const LoginHistoryTable = () => {
                       </TableCell>
                       <TableCell className="text-end">
                         <span className="text-sm">
-                          {format(new Date((log as any).createdAt), "PPpp")}
+                          {formatDate((log as any).createdAt, true)}
                         </span>
                       </TableCell>
                     </TableRow>

@@ -101,7 +101,9 @@ export const GET = catchAsync(async (request: NextRequest) => {
   }
   const query = {
     ...owner,
-    ...(search ? { number: { $regex: literalSearch(search), $options: "i" } } : {}),
+    ...(search
+      ? { number: { $regex: literalSearch(search), $options: "i" } }
+      : {}),
   };
   const [data, total] = await Promise.all([
     Challan.find(query)

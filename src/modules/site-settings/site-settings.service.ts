@@ -77,31 +77,45 @@ const normalizeSiteAssets = async (
   ),
 });
 
-const getSiteSettings = async () => {
+const getSiteSettings = async (): Promise<SiteSettingsPayload> => {
   const settings = await SiteSettings.findOne({
     singletonKey: "primary",
-  }).lean();
-  if (!settings) return getDefaultSiteSettings();
-  const branding = await normalizeSiteAssets(settings.branding);
+  });
+  const defaults = getDefaultSiteSettings();
+  if (!settings) return defaults;
+  const saved = settings.toObject({ minimize: false });
+  const branding = await normalizeSiteAssets(saved.branding);
   const assetsChanged = Object.keys(branding).some(
     (key) =>
       branding[key as keyof typeof branding] !==
-      settings.branding[key as keyof typeof branding],
+      saved.branding[key as keyof typeof branding],
   );
   if (assetsChanged) {
-    await SiteSettings.updateOne({ _id: settings._id }, { $set: { branding } });
+    const updated = await SiteSettings.updateOne(
+      { _id: saved._id, updatedAt: saved.updatedAt },
+      { $set: { branding } },
+    );
+    if (!updated.matchedCount) return getSiteSettings();
   }
-  return assetsChanged ? { ...settings, branding } : settings;
+  return {
+    general: { ...defaults.general, ...saved.general },
+    branding,
+    appearance: saved.appearance,
+    localization: saved.localization,
+    seo: saved.seo,
+    footer: saved.footer,
+    social: saved.social,
+  };
 };
 
 const updateSiteSettings = async (
   payload: SiteSettingsPayload,
   userId: string,
 ) => {
-  payload.branding = await normalizeSiteAssets(payload.branding);
+  const branding = await normalizeSiteAssets(payload.branding);
   const result = await SiteSettings.findOneAndUpdate(
     { singletonKey: "primary" },
-    { ...payload, updatedBy: userId },
+    { ...payload, branding, updatedBy: userId },
     { upsert: true, returnDocument: "after", runValidators: true },
   ).lean();
   if (!result) throw new ApiError(400, "Failed to save site settings");

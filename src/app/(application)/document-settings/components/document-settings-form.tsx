@@ -4,7 +4,12 @@ import { settingsPermissions } from "@/constants/settings-permissions";
 import { usePermission } from "@/hooks/use-permission";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   BadgeCheck,
   CheckCircle2,
@@ -20,7 +25,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -52,7 +57,11 @@ import {
   saveDocumentSettings,
 } from "@/services/document-settings.service";
 import { DocumentAssetKind } from "@/modules/upload/upload.constants";
+import { paperSizeNames, paperSizes, type PaperSize } from "@/lib/paper-sizes";
+import { CustomPaperSizes } from "./custom-paper-sizes";
 import { uploadAsset } from "@/services/upload.service";
+
+const assetUploadKey = ["document-settings", "asset-upload"];
 
 const defaults: DocumentSettingsPayload = {
   fiscal: {
@@ -79,6 +88,7 @@ const defaults: DocumentSettingsPayload = {
     paperSize: "A4",
     orientation: "portrait",
     marginMm: 10,
+    customPaperSizes: [],
     showCopyLabel: false,
     footerNote: "",
   },
@@ -144,7 +154,11 @@ function DocumentAssetField({
   canEdit: boolean;
   square?: boolean;
 }) {
-  const [isUploading, setIsUploading] = useState(false);
+  const upload = useMutation({
+    mutationKey: assetUploadKey,
+    mutationFn: (file: File) => uploadAsset(file, "document-assets", assetKind),
+  });
+  const isUploading = upload.isPending;
 
   const readFile = async (file?: File) => {
     if (!canEdit || !file) return;
@@ -153,8 +167,7 @@ function DocumentAssetField({
       return;
     }
     try {
-      setIsUploading(true);
-      const response = await uploadAsset(file, "document-assets", assetKind);
+      const response = await upload.mutateAsync(file);
       if (!response.data?.url) throw new Error("Upload returned no file path");
       onChange(response.data.url);
       toast.success("Image stored in uploads/document-assets");
@@ -162,8 +175,6 @@ function DocumentAssetField({
       toast.error(
         error?.response?.data?.message || error?.message || "Upload failed",
       );
-    } finally {
-      setIsUploading(false);
     }
   };
 
@@ -244,15 +255,20 @@ export default function DocumentSettingsForm() {
   const { hasPermission } = usePermission();
   const canEdit = hasPermission([settingsPermissions.document.update]);
   const queryClient = useQueryClient();
+  const isUploading = useIsMutating({ mutationKey: assetUploadKey }) > 0;
   const form = useForm<DocumentSettingsPayload>({
     disabled: !canEdit,
     resolver: zodResolver(documentSettingsSchema) as any,
     defaultValues: defaults,
   });
   const { register, control, setValue, reset, handleSubmit, formState } = form;
+  const { dirtyFields, isDirty } = formState;
+  const hasUnsavedChanges = isDirty || Object.keys(dirtyFields).length > 0;
   const numbering = useWatch({ control, name: "numbering" });
   const assets = useWatch({ control, name: "assets" });
   const printing = useWatch({ control, name: "printing" });
+  const customSizes =
+    useWatch({ control, name: "printing.customPaperSizes" }) ?? [];
   const compliance = useWatch({ control, name: "compliance" });
   const notifications = useWatch({ control, name: "notifications" });
   const { data, isLoading, isError } = useQuery({
@@ -261,14 +277,19 @@ export default function DocumentSettingsForm() {
   });
 
   useEffect(() => {
-    if (data?.data) reset(data.data);
+    if (data?.data)
+      reset(data.data, { keepDirtyValues: true, keepFieldsRef: true });
   }, [data, reset]);
 
   const mutation = useMutation({
     mutationFn: saveDocumentSettings,
-    onSuccess: (response) => {
+    onSuccess: async (response) => {
+      await queryClient.cancelQueries({ queryKey: ["document-settings"] });
+      reset(response.data, { keepFieldsRef: true });
       toast.success(response.message || "Document settings saved successfully");
-      queryClient.invalidateQueries({ queryKey: ["document-settings"] });
+      queryClient.setQueryData(["document-settings"], response);
+      void queryClient.invalidateQueries({ queryKey: ["tax-document"] });
+      void queryClient.invalidateQueries({ queryKey: ["tds-return-preview"] });
     },
     onError: (error: any) =>
       toast.error(
@@ -283,7 +304,7 @@ export default function DocumentSettingsForm() {
       </div>
     );
   }
-  if (isError) {
+  if (isError && !data) {
     return (
       <Card>
         <CardContent className="text-destructive py-12 text-center">
@@ -295,8 +316,10 @@ export default function DocumentSettingsForm() {
 
   return (
     <form
+      noValidate
       onSubmit={handleSubmit((values) => {
-        if (canEdit) mutation.mutate(values);
+        if (canEdit && !mutation.isPending && !isUploading)
+          mutation.mutate(values);
       })}
       className="space-y-6 pb-12"
     >
@@ -316,13 +339,13 @@ export default function DocumentSettingsForm() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          {!formState.isDirty && (
+          {!hasUnsavedChanges && (
             <span className="flex items-center gap-1.5 text-xs text-emerald-600">
               <CheckCircle2 className="size-4" /> All changes saved
             </span>
           )}
           {canEdit && (
-            <Button type="submit" disabled={mutation.isPending}>
+            <Button type="submit" disabled={mutation.isPending || isUploading}>
               <Save className="mr-2 size-4" />
               {mutation.isPending ? "Saving..." : "Save Document Settings"}
             </Button>
@@ -336,7 +359,11 @@ export default function DocumentSettingsForm() {
         </div>
       )}
 
-      <Tabs defaultValue="numbering" className="space-y-5">
+      <Tabs
+        inert={mutation.isPending}
+        defaultValue="numbering"
+        className="space-y-5"
+      >
         <TabsList className="bg-card h-auto w-full justify-start overflow-x-auto rounded-lg border p-1">
           <TabsTrigger value="numbering">Fiscal & Numbering</TabsTrigger>
           <TabsTrigger value="assets">Official Assets</TabsTrigger>
@@ -344,11 +371,15 @@ export default function DocumentSettingsForm() {
           <TabsTrigger value="compliance">Compliance</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="numbering" className="space-y-5">
+        <TabsContent
+          value="numbering"
+          forceMount
+          className="space-y-5 data-[state=inactive]:hidden"
+        >
           <SectionCard
             icon={FileCheck2}
             title="Mushak 6.6 numbering"
-            description="Atomic sequence configuration used for newly issued certificates."
+            description="The next certificate uses at least the configured sequence and advances past existing numbers."
           >
             <InputField
               label="Certificate prefix"
@@ -357,7 +388,7 @@ export default function DocumentSettingsForm() {
               required
             />
             <InputField
-              label="Initial sequence"
+              label="Minimum next sequence"
               name="numbering.mushak66NextSequence"
               register={register}
               type="number"
@@ -426,7 +457,11 @@ export default function DocumentSettingsForm() {
           </SectionCard>
         </TabsContent>
 
-        <TabsContent value="assets" className="space-y-5">
+        <TabsContent
+          value="assets"
+          forceMount
+          className="space-y-5 data-[state=inactive]:hidden"
+        >
           <SectionCard
             icon={FileImage}
             title="Official document assets"
@@ -437,7 +472,7 @@ export default function DocumentSettingsForm() {
               canEdit={canEdit}
               assetKind="government-emblem"
               value={assets.governmentLogoUrl}
-              hint="Used at the top-left of Mushak 6.6 and other statutory NBR forms."
+              hint="Used at the top-left of Mushak 6.6."
               square
               onChange={(value) =>
                 setValue("assets.governmentLogoUrl", value, {
@@ -450,7 +485,7 @@ export default function DocumentSettingsForm() {
               canEdit={canEdit}
               assetKind="company-logo"
               value={assets.companyLogoUrl}
-              hint="Reserved for company-issued and future non-statutory document headers."
+              hint="Shown in TDS certificate headers."
               onChange={(value) =>
                 setValue("assets.companyLogoUrl", value, { shouldDirty: true })
               }
@@ -460,7 +495,7 @@ export default function DocumentSettingsForm() {
               canEdit={canEdit}
               assetKind="authorized-signature"
               value={assets.signatureUrl}
-              hint="Fallback signature for older documents."
+              hint="Used when the issuing user has no signature."
               onChange={(value) =>
                 setValue("assets.signatureUrl", value, { shouldDirty: true })
               }
@@ -470,7 +505,7 @@ export default function DocumentSettingsForm() {
               canEdit={canEdit}
               assetKind="official-seal"
               value={assets.sealUrl}
-              hint="Fallback seal for older documents."
+              hint="Used when the issuing user has no seal."
               square
               onChange={(value) =>
                 setValue("assets.sealUrl", value, { shouldDirty: true })
@@ -484,7 +519,11 @@ export default function DocumentSettingsForm() {
           </div>
         </TabsContent>
 
-        <TabsContent value="printing" className="space-y-5">
+        <TabsContent
+          value="printing"
+          forceMount
+          className="space-y-5 data-[state=inactive]:hidden"
+        >
           <SectionCard
             icon={Printer}
             title="Print layout"
@@ -504,24 +543,48 @@ export default function DocumentSettingsForm() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Paper size</Label>
+              <Label htmlFor="default-paper-size">Default paper size</Label>
               <Select
                 disabled={!canEdit}
-                value={printing.paperSize}
-                onValueChange={(value) =>
-                  setValue("printing.paperSize", value as "A4" | "Letter", {
-                    shouldDirty: true,
-                  })
-                }
+                value={printing.customPaperSizeId || printing.paperSize}
+                onValueChange={(value) => {
+                  if (Object.hasOwn(paperSizes, value)) {
+                    setValue("printing.paperSize", value as PaperSize, {
+                      shouldDirty: true,
+                    });
+                    setValue("printing.customPaperSizeId", undefined, {
+                      shouldDirty: true,
+                    });
+                  } else {
+                    setValue("printing.customPaperSizeId", value, {
+                      shouldDirty: true,
+                    });
+                  }
+                }}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="w-full" id="default-paper-size">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="A4">A4</SelectItem>
-                  <SelectItem value="Letter">Letter</SelectItem>
+                  {paperSizeNames.map((size) => (
+                    <SelectItem key={size} value={size}>
+                      {size}
+                    </SelectItem>
+                  ))}
+                  {customSizes
+                    .filter(({ name }) => name.trim())
+                    .map(({ id, name }) => (
+                      <SelectItem key={id} value={id}>
+                        {name.trim()}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
+              {formState.errors.printing?.customPaperSizeId && (
+                <p role="alert" className="text-destructive text-xs">
+                  {formState.errors.printing.customPaperSizeId.message}
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <Label>Orientation</Label>
@@ -546,7 +609,7 @@ export default function DocumentSettingsForm() {
               </Select>
             </div>
             <InputField
-              label="Print margin (mm)"
+              label="Standard paper margin (mm)"
               name="printing.marginMm"
               register={register}
               type="number"
@@ -573,10 +636,21 @@ export default function DocumentSettingsForm() {
               <Label>Statutory footer note</Label>
               <Textarea rows={4} {...register("printing.footerNote")} />
             </div>
+            <CustomPaperSizes
+              form={form}
+              canEdit={canEdit}
+              sizes={customSizes}
+              saving={mutation.isPending}
+              saveDisabled={!hasUnsavedChanges || isUploading}
+            />
           </SectionCard>
         </TabsContent>
 
-        <TabsContent value="compliance" className="space-y-5">
+        <TabsContent
+          value="compliance"
+          forceMount
+          className="space-y-5 data-[state=inactive]:hidden"
+        >
           <SectionCard
             icon={ShieldCheck}
             title="Issuance controls"
@@ -631,7 +705,7 @@ export default function DocumentSettingsForm() {
           <SectionCard
             icon={BadgeCheck}
             title="Compliance notifications"
-            description="Destination and timing for document reminders."
+            description="Send issuance notices to the compliance email. Deadline reminders require a due-date workflow."
           >
             <InputField
               label="Compliance email"
@@ -649,7 +723,8 @@ export default function DocumentSettingsForm() {
               <div>
                 <Label htmlFor="emailOnDocumentIssue">Email on issue</Label>
                 <p className="text-muted-foreground text-xs">
-                  Send a notification after a document is issued.
+                  Send a notification to the compliance email or the site admin
+                  email after issuance.
                 </p>
               </div>
               <Switch

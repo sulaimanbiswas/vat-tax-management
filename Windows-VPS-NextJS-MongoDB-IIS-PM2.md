@@ -1,10 +1,12 @@
 # Windows VPS Deployment Guide — VDS TDS Management
+
 ## Next.js (16.5.1) + MongoDB + IIS (Reverse Proxy + SSL) + PM2
 
 এই গাইডটি **VDS TDS Management** প্রজেক্টটিকে **Windows Server 2022 / 2019 VPS**-এ খুব সহজে ও নিরাপদভাবে Live করার জন্য ধাপে ধাপে সাজানো হয়েছে।
 
 > [!IMPORTANT]
 > **শুরু করার আগে এই ৪টি তথ্য ঠিক করে নিন** (পুরো গাইডে এগুলো ব্যবহার হবে):
+>
 > - **Domain:** `example.com` (আপনার আসল domain বসান, যেমন `tds.yourcompany.com`)
 > - **VPS Public IP:** `YOUR_VPS_PUBLIC_IPV4`
 > - **App Folder Name:** `vds-tds`
@@ -40,8 +42,8 @@ VPS-এ **Administrator** হিসেবে RDP করে নিচের স�
 4. **MongoDB Shell (`mongosh`)** — [mongodb.com/try/download/shell](https://www.mongodb.com/try/download/shell) (PATH-এ বা MongoDB bin ফোল্ডারে রাখুন)
 5. **MongoDB Database Tools** (Backup-এর `mongodump`/`mongorestore` এর জন্য) — [mongodb.com/try/download/database-tools](https://www.mongodb.com/try/download/database-tools)
 6. **IIS URL Rewrite 2.1** — [iis.net/downloads/microsoft/url-rewrite](https://www.iis.net/downloads/microsoft/url-rewrite)
-7. **IIS Application Request Routing (ARR 3.0)** — [iis.net/downloads/microsoft/application-request-routing](https://www.iis.net/downloads/microsoft/application-request-routing) *(আগে URL Rewrite, পরে ARR ইনস্টল করবেন)*
-8. **Win-ACME (Free Let's Encrypt SSL)** — [win-acme.com](https://www.win-acme.com/) *(ZIP ডাউনলোড করে `C:\Hosting\Tools\win-acme` ফোল্ডারে রাখবেন)*
+7. **IIS Application Request Routing (ARR 3.0)** — [iis.net/downloads/microsoft/application-request-routing](https://www.iis.net/downloads/microsoft/application-request-routing) _(আগে URL Rewrite, পরে ARR ইনস্টল করবেন)_
+8. **Win-ACME (Free Let's Encrypt SSL)** — [win-acme.com](https://www.win-acme.com/) _(ZIP ডাউনলোড করে `C:\Hosting\Tools\win-acme` ফোল্ডারে রাখবেন)_
 9. **Google Chrome বা Microsoft Edge** (PDF Export-এর জন্য — Windows Server-এ Edge আগে থেকেই থাকলে আলাদা Chrome না লাগতেও পারে; নিচে ধাপ ৫-এ যাচাই করা আছে)
 
 সব ইনস্টল শেষে **নতুন Administrator PowerShell** খুলে চেক করুন:
@@ -80,6 +82,7 @@ New-Item -ItemType Directory -Force `
 ```
 
 > [!NOTE]
+>
 > - `C:\Hosting\Apps\vds-tds` → প্রজেক্ট কোড, `.env.production.local`, `.next`, `node_modules`
 > - `C:\Hosting\Proxy\vds-tds\web.config` → IIS শুধু এই ফোল্ডারটি দেখবে (Source code বা `.env` কখনোই IIS-এর public folder-এ রাখবেন না)
 > - `C:\Hosting\Data\uploads` → ইউজারের আপলোড করা ফাইল (কোড আপডেট করলেও এই ফাইলগুলো নিরাপদ থাকবে)
@@ -123,7 +126,8 @@ exit
 ```powershell
 notepad "C:\Program Files\MongoDB\Server\8.0\bin\mongod.cfg"
 ```
-*(আপনার MongoDB ভার্সন `7.0` বা `8.0` অনুযায়ী ফোল্ডার নাম দেখে নেবেন।)*
+
+_(আপনার MongoDB ভার্সন `7.0` বা `8.0` অনুযায়ী ফোল্ডার নাম দেখে নেবেন।)_
 
 ফাইলটিতে `net:` ও `security:` অংশ এভাবে নিশ্চিত করুন (আগের duplicate key না রেখে):
 
@@ -220,6 +224,7 @@ mongosh --host 127.0.0.1 --username vdstds_user --authenticationDatabase vds_tds
 
 > [!IMPORTANT]
 > **পাসওয়ার্ড বদলানোর পর এই ২টি জায়গাতেও নতুন পাসওয়ার্ড আপডেট করবেন:**
+>
 > 1. `C:\Hosting\Apps\vds-tds\.env.production.local` → `MONGODB_URI` আপডেট করে `pm2 restart vds-tds --update-env` চালাবেন।
 > 2. `C:\Hosting\Scripts\mongo-backup.yml` → ব্যাকআপ URI-তে নতুন পাসওয়ার্ড বসাবেন।
 
@@ -316,6 +321,7 @@ EMAIL_FROM_ADDRESS="noreply@example.com"
 
 > [!WARNING]
 > **গুরুত্বপূর্ণ ৩টি বিষয়:**
+>
 > 1. `APP_URL` অবশ্যই **`https://`** দিয়ে হতে হবে (`http://` হলে Production-এ PDF Export কাজ করবে না এবং `www` vs non-`www` না মিললে POST/PUT/DELETE রিকোয়েস্ট `403 Invalid request origin` দিবে)।
 > 2. `SEED_ADMIN_PASSWORD` কমপক্ষে ৮ অক্ষরের হতে হবে এবং তাতে **বড় হাতের অক্ষর, ছোট হাতের অক্ষর, সংখ্যা ও একটি বিশেষ চিহ্ন** থাকতে হবে।
 > 3. `JWT_ACCESS_TOKEN_SECRET` অবশ্যই নতুন Random string হতে হবে (`your_` বা `your-` দিয়ে শুরু করলে অ্যাপ স্টার্ট হবে না)।
@@ -418,6 +424,7 @@ pm2 save
 ```
 
 এখন `taskschd.msc` খুলে **Create Task** করুন:
+
 - **General Tab:**
   - Name: `PM2 Auto Startup`
   - **Run whether user is logged on or not** সিলেক্ট করুন
@@ -447,7 +454,7 @@ $appcmd = "$env:windir\System32\inetsrv\appcmd.exe"
 & $appcmd set config -section:system.webServer/rewrite/allowedServerVariables /+"[name='HTTP_X_FORWARDED_HOST']" /commit:apphost
 ```
 
-*(বিকল্প: IIS Manager → Server Name → Application Request Routing Cache → Server Proxy Settings → Enable Proxy → Apply)*
+_(বিকল্প: IIS Manager → Server Name → Application Request Routing Cache → Server Proxy Settings → Enable Proxy → Apply)_
 
 ### ৮.২ IIS-এ নতুন Website তৈরি
 
@@ -455,7 +462,7 @@ $appcmd = "$env:windir\System32\inetsrv\appcmd.exe"
    - **Site name:** `VDS-TDS`
    - **Physical path:** `C:\Hosting\Proxy\vds-tds`
    - **Type:** `http` | **IP:** `All Unassigned` | **Port:** `80`
-   - **Host name:** `example.com` *(আপনার আসল domain)*
+   - **Host name:** `example.com` _(আপনার আসল domain)_
 2. সাইট তৈরি হলে ডানদিকে **Bindings → Add**:
    - Type: `http`, Port: `80`, Host name: `www.example.com`
 3. **Application Pools → `VDS-TDS`:**
@@ -534,10 +541,10 @@ New-NetFirewallRule -DisplayName "Web Server HTTPS" -Direction Inbound -Protocol
 
 আপনার Domain Registrar বা Cloudflare-এ নিচের রেকর্ড দিন:
 
-| Type | Name | Value | Proxy / TTL |
-|---|---|---|---|
-| `A` | `@` | `YOUR_VPS_PUBLIC_IPV4` | DNS Only (SSL নেওয়ার আগে) / Auto |
-| `CNAME` | `www` | `example.com` | DNS Only / Auto |
+| Type    | Name  | Value                  | Proxy / TTL                      |
+| ------- | ----- | ---------------------- | -------------------------------- |
+| `A`     | `@`   | `YOUR_VPS_PUBLIC_IPV4` | DNS Only (SSL নেওয়ার আগে) / Auto |
+| `CNAME` | `www` | `example.com`          | DNS Only / Auto                  |
 
 DNS আপডেট হয়েছে কি না VPS বা নিজের পিসি থেকে চেক করুন:
 
@@ -555,6 +562,7 @@ cd C:\Hosting\Tools\win-acme
 ```
 
 মেনু থেকে ধাপে ধাপে সিলেক্ট করুন:
+
 1. **`N`** → Create certificate (default settings)
 2. **`1`** → Single binding of an IIS site → **`VDS-TDS`** সিলেক্ট করুন → **`A`** (all bindings: `example.com` এবং `www.example.com`)
 3. ইমেইল দিন এবং Terms agree করুন।
@@ -563,6 +571,7 @@ cd C:\Hosting\Tools\win-acme
 ### ৯.৪ Force HTTPS ও Canonical Domain Redirect চালু করা
 
 SSL সফলভাবে ইনস্টল হওয়ার পর `C:\Hosting\Proxy\vds-tds\web.config` আপডেট করুন যাতে:
+
 1. সব `http://` ট্র্যাফিক `https://`-এ যায়, এবং
 2. কেউ `www.example.com` লিখলেও `https://example.com`-এ চলে যায় (তাহলে `APP_URL="https://example.com"`-এর সাথে মিলে যাবে এবং কোনো `Invalid request origin` এরর আসবে না)।
 
@@ -608,7 +617,7 @@ SSL সফলভাবে ইনস্টল হওয়ার পর `C:\Hosting\
 '@ | Set-Content C:\Hosting\Proxy\vds-tds\web.config -Encoding UTF8
 ```
 
-*(যদি Cloudflare ব্যবহার করেন তবে SSL/TLS মোড **Full (strict)** দেবেন, কখনোই Flexible দেবেন না।)*
+_(যদি Cloudflare ব্যবহার করেন তবে SSL/TLS মোড **Full (strict)** দেবেন, কখনোই Flexible দেবেন না।)_
 
 ---
 
@@ -624,7 +633,7 @@ uri: "mongodb://vdstds_user:YOUR_DB_PASSWORD@127.0.0.1:27017/vds_tds_db?authSour
 '@ | Set-Content C:\Hosting\Scripts\mongo-backup.yml -Encoding UTF8
 ```
 
-2. ব্যাকআপ স্ক্রিপ্ট তৈরি করুন (`C:\Hosting\Scripts\daily-backup.ps1`) *(আপনার `mongodump.exe` path প্রয়োজনে ঠিক করুন)*:
+2. ব্যাকআপ স্ক্রিপ্ট তৈরি করুন (`C:\Hosting\Scripts\daily-backup.ps1`) _(আপনার `mongodump.exe` path প্রয়োজনে ঠিক করুন)_:
 
 ```powershell
 @'
@@ -684,6 +693,7 @@ powershell -ExecutionPolicy Bypass -File C:\Hosting\Scripts\deploy-update.ps1
 ## ধাপ ১২: ফাইনাল চেকলিস্ট ও দরকারি কমান্ড
 
 ### ফাইনাল টেস্ট (সবগুলো নিজের ব্রাউজার ও ফোনে চেক করুন)
+
 - [ ] `https://example.com` এবং `http://www.example.com` → দুটোই সরাসরি `https://example.com`-এ খুলছে
 - [ ] Super Admin ইমেইল ও পাসওয়ার্ড দিয়ে **Login** হচ্ছে
 - [ ] একটি **File Upload** করে দেখা হয়েছে এবং ফাইল `C:\Hosting\Data\uploads`-এ সেভ হচ্ছে
@@ -692,21 +702,21 @@ powershell -ExecutionPolicy Bypass -File C:\Hosting\Scripts\deploy-update.ps1
 
 ### প্রতিদিন কাজে লাগবে এমন কমান্ড
 
-| কাজ | Command |
-|---|---|
-| অ্যাপ স্ট্যাটাস দেখা | `pm2 status` |
-| অ্যাপের লাইভ লগ দেখা | `pm2 logs vds-tds --lines 100` |
-| অ্যাপ রিস্টার্ট করা | `pm2 restart vds-tds --update-env` |
-| MongoDB স্ট্যাটাস / রিস্টার্ট | `Get-Service MongoDB` / `Restart-Service MongoDB` |
-| পোর্টগুলো শুনছে কি না চেক | `Get-NetTCPConnection -State Listen \| Where-Object { $_.LocalPort -in 80,443,3000,27017 }` |
-| দ্রুত আপডেট ডিপ্লয় | `powershell -ExecutionPolicy Bypass -File C:\Hosting\Scripts\deploy-update.ps1` |
+| কাজ                       | Command                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------- |
+| অ্যাপ স্ট্যাটাস দেখা         | `pm2 status`                                                                                |
+| অ্যাপের লাইভ লগ দেখা       | `pm2 logs vds-tds --lines 100`                                                              |
+| অ্যাপ রিস্টার্ট করা          | `pm2 restart vds-tds --update-env`                                                          |
+| MongoDB স্ট্যাটাস / রিস্টার্ট | `Get-Service MongoDB` / `Restart-Service MongoDB`                                           |
+| পোর্টগুলো শুনছে কি না চেক    | `Get-NetTCPConnection -State Listen \| Where-Object { $_.LocalPort -in 80,443,3000,27017 }` |
+| দ্রুত আপডেট ডিপ্লয়           | `powershell -ExecutionPolicy Bypass -File C:\Hosting\Scripts\deploy-update.ps1`             |
 
 ### কোনো এরর এলে কোথায় দেখবেন
 
-| সমস্যা | সমাধান / চেক |
-|---|---|
-| **502.3 Bad Gateway** | `pm2 status` দিয়ে দেখুন `vds-tds` online আছে কি না; পোর্ট 3000 চেক করুন |
-| **500.19 / 500.50** | URL Rewrite / ARR ইনস্টল আছে কি না এবং ধাপ ৮.১ এর `allowedServerVariables` কমান্ড চলেছে কি না দেখুন |
-| **403 Invalid request origin** | `.env.production.local`-এর `APP_URL` আর ব্রাউজারের URL (যেমন `https://example.com`) হুবহু এক হতে হবে; `www` redirect ঠিক আছে কি না দেখুন |
-| **Login কাজ করছে না** | HTTPS চালু আছে কি না দেখুন (`NODE_ENV=production`-এ `http://` তে login cookie সেভ হয় না) |
+| সমস্যা                          | সমাধান / চেক                                                                                                                                              |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **502.3 Bad Gateway**          | `pm2 status` দিয়ে দেখুন `vds-tds` online আছে কি না; পোর্ট 3000 চেক করুন                                                                                      |
+| **500.19 / 500.50**            | URL Rewrite / ARR ইনস্টল আছে কি না এবং ধাপ ৮.১ এর `allowedServerVariables` কমান্ড চলেছে কি না দেখুন                                                          |
+| **403 Invalid request origin** | `.env.production.local`-এর `APP_URL` আর ব্রাউজারের URL (যেমন `https://example.com`) হুবহু এক হতে হবে; `www` redirect ঠিক আছে কি না দেখুন                      |
+| **Login কাজ করছে না**          | HTTPS চালু আছে কি না দেখুন (`NODE_ENV=production`-এ `http://` তে login cookie সেভ হয় না)                                                                    |
 | **PDF Export এরর (500 / 503)** | ১) `APP_URL` অবশ্যই `https://` হতে হবে, ২) `CHROME_EXECUTABLE_PATH` সঠিক কি না দেখুন, ৩) VPS ভেতর থেকে `curl.exe -I https://example.com` কাজ করে কি না দেখুন |

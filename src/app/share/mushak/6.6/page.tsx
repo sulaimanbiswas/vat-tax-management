@@ -1,22 +1,20 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { format } from "date-fns";
-import { ArrowLeft, Copy, Download, Loader2, Printer } from "lucide-react";
+import {
+  certificateFormat,
+  certificateLayout,
+} from "@/lib/certificate-settings";
+import { ArrowLeft, Copy, Loader2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { fetchPublicTaxDocumentById } from "@/services/tax-document.service";
-import { downloadCertificatePdf } from "@/modules/pdf/browser-pdf";
+import { certificatePdfName } from "@/modules/pdf/browser-pdf";
+import { DocumentOutputActions } from "@/components/partial/document-output-actions";
 import type { ChallanSnapshot } from "@/modules/challan/challan-snapshot";
-
-const money = (value: unknown) =>
-  Number(value || 0).toLocaleString("en-BD", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
 
 const formatBin = (value: unknown) => {
   const digits = String(value || "")
@@ -31,7 +29,6 @@ function Mushak66Document() {
   const params = useSearchParams();
   const router = useRouter();
   const id = params.get("id") || "";
-  const [downloading, setDownloading] = useState(false);
   const {
     data: response,
     isLoading,
@@ -65,7 +62,13 @@ function Mushak66Document() {
   const company = taxDocument.companySnapshot || {};
   const items = taxDocument.items || [];
   const printSettings = company.printSettings || {};
-  const governmentLogo = company.governmentLogoUrl || company.logoUrl;
+  const governmentLogo = company.governmentLogoUrl;
+  const layout = certificateLayout(printSettings);
+  const { date, money, currency } = certificateFormat(
+    company.fiscalSettings,
+    "en-BD",
+  );
+  const currencyLabel = currency === "BDT" ? "টাকা" : currency;
   const binDigits = String(company.bin || "")
     .replace(/\D/g, "")
     .slice(0, 13)
@@ -79,69 +82,29 @@ function Mushak66Document() {
     toast.success("Certificate link copied");
   };
 
-  const printDocument = async () => {
-    const browserDocument = globalThis.document;
-    const fontSet = browserDocument?.fonts;
-
-    if (fontSet?.load) {
-      try {
-        await fontSet.load('16px "Kalpurush"');
-        await fontSet.ready;
-      } catch {
-        // Printing still works in browsers without a fully supported FontFaceSet.
-      }
-    }
-
-    const images = Array.from(
-      browserDocument?.querySelectorAll<HTMLImageElement>(
-        "#mushak-document img",
-      ) || [],
-    );
-    await Promise.all(
-      images.map(
-        (image) =>
-          new Promise<void>((resolve) => {
-            if (image.complete) {
-              resolve();
-              return;
-            }
-            image.addEventListener("load", () => resolve(), { once: true });
-            image.addEventListener("error", () => resolve(), { once: true });
-          }),
-      ),
-    );
-
-    window.print();
-  };
-
   return (
     <main className="min-h-screen bg-slate-100 px-3 py-6 text-black print:bg-white print:p-0">
       <style>{`
         .m66-sheet {
-          width: 210mm;
-          min-height: 297mm;
-          padding: 16mm 18mm 14mm;
+          width: ${layout.paper[0]}mm;
+          padding: ${layout.padding || "16mm 18mm 14mm"};
           box-sizing: border-box;
           background: white;
           color: #111;
           font-family: "Kalpurush", serif;
           font-size: 13.5px;
           line-height: 1.34;
-          display: flex;
-          flex-direction: column;
         }
         .m66-header {
           display: grid;
           grid-template-columns: 28mm 1fr 31mm;
-          align-items: start;
-          min-height: 24mm;
+          align-items: center;
+          break-inside: avoid;
         }
         .m66-emblem {
           width: 18mm;
-          height: 18mm;
-          margin-top: 5.5mm;
+          height: 14mm;
           object-fit: contain;
-          // filter: grayscale(1) contrast(1.08);
         }
         .m66-government { text-align: center; padding-top: 0.5mm; }
         .m66-government h2 { font-size: 16px; font-weight: 700; line-height: 1.2; }
@@ -156,14 +119,14 @@ function Mushak66Document() {
           font-weight: 700;
           line-height: 1.15;
         }
-        .m66-title { margin-top: 6mm; text-align: center; }
+        .m66-title { margin-top: 2mm; text-align: center; }
         .m66-title h1 { font-size: 17px; font-weight: 700; line-height: 1.15; }
         .m66-title p { margin-top: 1mm; font-size: 14px; }
-        .m66-identity { margin-top: 7mm; }
+        .m66-identity { margin-top: 3mm; }
         .m66-data-line {
           display: flex;
           align-items: flex-end;
-          min-height: 6mm;
+          padding-block: 0.5mm;
           white-space: nowrap;
         }
         .m66-data-label { flex: 0 0 auto; font-weight: 600; }
@@ -176,7 +139,7 @@ function Mushak66Document() {
           line-height: 1.1;
           white-space: normal;
         }
-        .m66-bin-row { display: flex; align-items: center; min-height: 7mm; }
+        .m66-bin-row { display: flex; align-items: center; padding-block: 0.5mm; }
         .m66-bin-boxes { display: inline-flex; margin-left: 1.5mm; }
         .m66-bin-group { display: inline-flex; }
         .m66-bin-separator {
@@ -203,22 +166,14 @@ function Mushak66Document() {
         .m66-certificate-row {
           display: grid;
           grid-template-columns: 1fr 0.82fr;
-          gap: 9mm;
-          margin-top: 8mm;
+          gap: 5mm;
+          margin-top: 2mm;
         }
         .m66-declaration {
-          margin: 5mm 0 2.5mm;
+          margin: 2.5mm 0 1.5mm;
           text-align: justify;
           font-size: 13.5px;
           line-height: 1.45;
-        }
-        .m66-note-marker {
-          display: inline-block;
-          margin: 0 0.25mm;
-          font-size: 0.68em;
-          line-height: 0;
-          vertical-align: super;
-          font-weight: 400;
         }
         .m66-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
         .m66-table th, .m66-table td {
@@ -228,7 +183,6 @@ function Mushak66Document() {
           line-height: 1.15;
         }
         .m66-table th { text-align: center; font-weight: 600; }
-        .m66-table td { min-height: 7mm; }
         .m66-column-numbers th { padding: 0.45mm; font-weight: 400; }
         .m66-bin-value {
           white-space: nowrap;
@@ -238,16 +192,16 @@ function Mushak66Document() {
           letter-spacing: -0.1mm;
         }
         .m66-signatory {
-          width: 92mm;
-          margin-top: 16mm;
+          width: min(100%, 107mm);
+          margin-top: 3mm;
           font-size: 13.5px;
           break-inside: avoid;
         }
         .m66-signatory-title { font-weight: 600; }
         .m66-signatory-fields {
           display: grid;
-          grid-template-columns: 7mm 50mm 50mm;
-          grid-template-rows: 19mm 7mm;
+          grid-template-columns: max-content minmax(0, 50mm) minmax(0, 1fr);
+          grid-template-rows: minmax(5mm, auto) auto;
           column-gap: 2mm;
           margin-top: 1.5mm;
         }
@@ -268,8 +222,8 @@ function Mushak66Document() {
         }
         .m66-signature-image {
           display: block;
-          max-width: 47mm;
-          max-height: 17mm;
+          max-width: 100%;
+          max-height: 13mm;
           object-fit: contain;
           object-position: left bottom;
         }
@@ -282,8 +236,8 @@ function Mushak66Document() {
         }
         .m66-seal-image {
           display: block;
-          max-width: 20mm;
-          max-height: 20mm;
+          max-width: min(100%, 20mm);
+          max-height: 15mm;
           object-fit: contain;
         }
         .m66-name-label {
@@ -297,34 +251,58 @@ function Mushak66Document() {
           grid-row: 2;
           min-width: 0;
           border-bottom: 1px dotted #111;
-          padding: 7px 1mm 0.5mm;
+          padding: 0.5mm 1mm;
         }
-        .m66-bottom-notes {
-          margin-top: auto;
-          padding-top: 9mm;
+        .m66-challans { margin-top: 3mm; }
+        .m66-custom-note {
+          margin-top: 2mm;
           font-size: 11.5px;
-          line-height: 1.55;
           break-inside: avoid;
         }
-        .m66-note-rule { width: 64mm; border-top: 1px solid #111; margin-bottom: 2mm; }
-        .m66-custom-note { margin-bottom: 2mm; text-align: left; }
+        [data-output-page] .m66-dots,
+        [data-output-page] .m66-table :is(th, td) { overflow-wrap: anywhere; }
+        [data-output-page] .m66-bin-value { white-space: normal; }
+        [data-output-compact] .m66-header {
+          grid-template-columns: minmax(0, 17%) minmax(0, 1fr) minmax(0, 25%);
+        }
+        [data-output-compact] .m66-tag {
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+        [data-output-compact] .m66-emblem { max-width: 100%; }
+        [data-output-compact] .m66-data-line,
+        [data-output-compact] .m66-bin-row { flex-wrap: wrap; }
+        [data-output-compact] .m66-data-label { white-space: normal; }
+        [data-output-compact] .m66-bin-boxes { flex: 0 1 auto; }
+        [data-output-compact] .m66-bin-box { width: 4.7mm; }
+        [data-output-compact] .m66-certificate-row {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 1mm;
+        }
+        [data-output-compact] .m66-signatory { max-width: 100%; }
+        [data-output-compact] .m66-signatory-fields {
+          grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr);
+        }
+        [data-output-compact] .m66-table :is(th, td) { padding-inline: 0.4mm; }
         @media screen {
           .m66-sheet { box-shadow: 0 10px 32px rgba(15, 23, 42, 0.12); }
         }
         @media print {
-          @page { size: A4 portrait; margin: 0; }
-          html, body { width: 210mm; margin: 0 !important; padding: 0 !important; background: white !important; }
+          @page { size: ${layout.size}; margin: 0; }
+          html, body { width: ${layout.paper[0]}mm; margin: 0 !important; padding: 0 !important; background: white !important; }
           .m66-sheet {
-            width: 210mm;
-            min-height: 297mm;
+            width: ${layout.paper[0]}mm;
             box-shadow: none;
-            padding: 16mm 18mm 14mm;
+            padding: ${layout.padding || "16mm 18mm 14mm"};
           }
           .m66-table thead { display: table-header-group; }
           .m66-table tr { break-inside: avoid; }
         }
       `}</style>
-      <div className="mx-auto mb-4 flex w-full max-w-[210mm] items-center justify-between print:hidden">
+      <div
+        className="mx-auto mb-4 flex w-full items-center justify-between print:hidden"
+        style={{ maxWidth: `${layout.paper[0]}mm` }}
+      >
         <Button variant="outline" onClick={() => router.push("/tax-documents")}>
           <ArrowLeft className="mr-2 size-4" /> Documents
         </Button>
@@ -332,21 +310,13 @@ function Mushak66Document() {
           <Button variant="outline" onClick={copyLink}>
             <Copy className="mr-2 size-4" /> Copy link
           </Button>
-          <Button onClick={printDocument}>
-            <Printer className="mr-2 size-4" /> Print
-          </Button>
-          <Button variant="secondary" disabled={downloading} onClick={async () => {
-            setDownloading(true);
-            try {
-              await downloadCertificatePdf("Mushak-6.6", taxDocument.documentNumber);
-            } catch {
-              toast.error("Could not download the PDF.");
-            } finally {
-              setDownloading(false);
+          <DocumentOutputActions
+            settings={taxDocument.outputSettings || printSettings}
+            loadSettings={async () =>
+              (await fetchPublicTaxDocumentById(id)).data.outputSettings
             }
-          }}>
-            <Download className="mr-2 size-4" /> {downloading ? "Preparing PDF…" : "Download PDF"}
-          </Button>
+            filename={certificatePdfName("Mushak-6.6", taxDocument.documentNumber)}
+          />
         </div>
       </div>
 
@@ -385,7 +355,9 @@ function Mushak66Document() {
           <div className="m66-data-line">
             <span className="m66-data-label">উৎসে কর কর্তনকারী সত্তার নাম:</span>
             <span className="m66-dots">
-              {company.nameBangla || company.legalName}
+              {[company.nameBangla, company.legalName]
+                .filter(Boolean)
+                .join(" / ")}
             </span>
           </div>
           <div className="m66-data-line">
@@ -428,9 +400,7 @@ function Mushak66Document() {
             </div>
             <div className="m66-data-line">
               <span className="m66-data-label">জারির তারিখ:</span>
-              <span className="m66-dots">
-                {format(new Date(taxDocument.issueDate), "dd-MM-yyyy")}
-              </span>
+              <span className="m66-dots">{date(taxDocument.issueDate)}</span>
             </div>
           </div>
         </section>
@@ -439,7 +409,7 @@ function Mushak66Document() {
           এই মর্মে প্রত্যয়ন করা যাইতেছে যে, আইনের ধারা ৪৯ অনুযায়ী উৎসে কর কর্তনযোগ্য
           সরবরাহ হইতে প্রযোজ্য মূল্য সংযোজন কর বাবদ উৎসে কর কর্তন করা হইল। কর্তনকৃত মূল্য
           সংযোজন করের অর্থ
-          <sup className="m66-note-marker">১</sup>[বুক ট্রান্সফার/ট্রেজারি চালানের]
+          [বুক ট্রান্সফার/ট্রেজারি চালানের]
           মাধ্যমে সরকারি কোষাগারে জমা প্রদান করা হইয়াছে। কপি এতদসঙ্গে সংযুক্ত করা হইল
           (প্রযোজ্য ক্ষেত্রে)।
         </p>
@@ -464,18 +434,17 @@ function Mushak66Document() {
               <th colSpan={2}>সরবরাহকারীর</th>
               <th colSpan={2}>সংশ্লিষ্ট কর চালানপত্র</th>
               <th rowSpan={2}>
-                মোট <sup className="m66-note-marker">২</sup>[পণ]
-                <sup className="m66-note-marker">৩</sup>
-                <br /> (টাকা)
+                মোট [পণ]
+                <br /> ({currencyLabel})
               </th>
               <th rowSpan={2}>
                 মূসকের পরিমাণ
-                <br /> (টাকা)
+                <br /> ({currencyLabel})
               </th>
               <th rowSpan={2}>
                 উৎসে কর্তনকৃত
                 <br /> মূসকের পরিমাণ
-                <br /> (টাকা)
+                <br /> ({currencyLabel})
               </th>
             </tr>
             <tr>
@@ -511,9 +480,9 @@ function Mushak66Document() {
                 </td>
                 <td className="text-center">
                   {item.mushak63Date
-                    ? format(new Date(item.mushak63Date), "dd-MM-yyyy")
+                    ? date(item.mushak63Date)
                     : item.invoiceDate
-                      ? format(new Date(item.invoiceDate), "dd-MM-yyyy")
+                      ? date(item.invoiceDate)
                       : "—"}
                 </td>
                 <td className="text-right">{money(item.invoiceAmount)}</td>
@@ -525,7 +494,7 @@ function Mushak66Document() {
         </table>
 
         {taxDocument.challanSnapshots?.length > 0 && (
-          <section style={{ marginTop: "8mm" }}>
+          <section className="m66-challans">
             <p>সংযুক্তি: সরকারি কোষাগারে জমার বিবরণ</p>
             <table className="m66-table" aria-label="চালানের বিবরণ">
               <thead>
@@ -533,8 +502,8 @@ function Mushak66Document() {
                   <th>চালান নম্বর</th>
                   <th>তারিখ</th>
                   <th>ব্যাংক / শাখা</th>
-                  <th>চালানের মোট টাকা</th>
-                  <th>সংশ্লিষ্ট টাকা</th>
+                  <th>চালানের মোট {currencyLabel}</th>
+                  <th>সংশ্লিষ্ট {currencyLabel}</th>
                 </tr>
               </thead>
               <tbody>
@@ -588,24 +557,9 @@ function Mushak66Document() {
           </div>
         </section>
 
-        <footer className="m66-bottom-notes">
-          <div className="m66-note-rule" />
-          {company.footerNote && (
-            <p className="m66-custom-note">{company.footerNote}</p>
-          )}
-          <p>
-            <sup className="m66-note-marker">১</sup> মূসক এসআরও নং-১৭৪, তারিখ:
-            ০১/০৬/২০২২
-          </p>
-          <p>
-            <sup className="m66-note-marker">২</sup> মূসক এসআরও নং-১৭৪, তারিখ:
-            ০১/০৬/২০২২
-          </p>
-          <p>
-            <sup className="m66-note-marker">৩</sup> মূসক ও সম্পূরক শুল্ক (যদি থাকে)
-            সহ মূল্য।
-          </p>
-        </footer>
+        {company.footerNote && (
+          <footer className="m66-custom-note">{company.footerNote}</footer>
+        )}
       </article>
     </main>
   );

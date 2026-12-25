@@ -71,22 +71,22 @@ Open [localhost:3000](http://localhost:3000) and sign in with an existing develo
 
 Use [.env.example](.env.example) for the sample values and [src/config/env.ts](src/config/env.ts) for the names read by the application. Keep secrets in your local `.env` or the deployment environment.
 
-| Variables                                                                                                                  | Purpose                                                                                                                             |
-| -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `MONGODB_URI`                                                                                                              | MongoDB connection string. Provide it for the build and the running application.                                                    |
-| `APP_NAME`, `TIMEZONE`                                                                                                     | Default site name and application timezone.                                                                                         |
-| `APP_URL`, `API_BASE_URL`                                                                                                  | Application origin and API URL. Use the public HTTPS origin for `APP_URL` and the same URL with `/api` appended for `API_BASE_URL`. |
-| `COMPANY_NAME`, `COMPANY_ADDRESS`, `COMPANY_BIN`                                                                           | Default legal company name, address, and BIN used by Company Settings.                                                              |
-| `JWT_ACCESS_TOKEN_SECRET` | Access-token signing secret. Generate it from at least 32 random bytes. |
-| `JWT_ACCESS_TOKEN_EXPIRES_IN`, `JWT_REFRESH_TOKEN_EXPIRES_IN` | Access and refresh lifetimes in seconds, up to 900 and 604800 respectively. |
-| `TRUSTED_CLIENT_IP_HEADER` | Optional canonical client IP header. Set it only when trusted ingress overwrites it with one validated IP and prevents direct access to the app server. Otherwise requests share the fallback network rate limit. |
-| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Credentials for `npm run seeder`. Use a reachable mailbox and a password with at least 8 characters, including uppercase, lowercase, a number, and a special character. |
-| `BCRYPT_SALT_ROUNDS`                                                                                                       | Password hashing cost.                                                                                                              |
-| `ADMIN_LOGIN_OTP_ENABLED` | Defaults to `false`. Set to `true` and configure SMTP to require email verification codes on new administrator sign-ins. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`                                                          | SMTP relay and optional credentials. Use `SMTP_USER` exactly as shown here.                                                         |
-| `EMAIL_FROM_NAME`, `EMAIL_FROM_ADDRESS`                                                                                    | Sender identity for outgoing email.                                                                                                 |
-| `CHROME_EXECUTABLE_PATH`                                                                                                   | Optional executable path for server-side PDF API consumers. The in-app Download PDF buttons work without it.                          |
-| `UPLOADS_DIR`                                                                                                              | Writable directory for uploaded assets. On a standard local Node.js run it defaults to `uploads/`.                                  |
+| Variables                                                         | Purpose                                                                                                                                                                                                           |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MONGODB_URI`                                                     | MongoDB connection string. Provide it for the build and the running application.                                                                                                                                  |
+| `APP_NAME`, `TIMEZONE`                                            | Default site name and application timezone.                                                                                                                                                                       |
+| `APP_URL`, `API_BASE_URL`                                         | Application origin and API URL. Use the public HTTPS origin for `APP_URL` and the same URL with `/api` appended for `API_BASE_URL`.                                                                               |
+| `COMPANY_NAME`, `COMPANY_ADDRESS`, `COMPANY_BIN`                  | Default legal company name, address, and BIN used by Company Settings.                                                                                                                                            |
+| `JWT_ACCESS_TOKEN_SECRET`                                         | Access-token signing secret. Generate it from at least 32 random bytes.                                                                                                                                           |
+| `JWT_ACCESS_TOKEN_EXPIRES_IN`, `JWT_REFRESH_TOKEN_EXPIRES_IN`     | Access and refresh lifetimes in seconds, up to 900 and 604800 respectively.                                                                                                                                       |
+| `TRUSTED_CLIENT_IP_HEADER`                                        | Optional canonical client IP header. Set it only when trusted ingress overwrites it with one validated IP and prevents direct access to the app server. Otherwise requests share the fallback network rate limit. |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`                         | Credentials for `npm run seeder`. Use a reachable mailbox and a password with at least 8 characters, including uppercase, lowercase, a number, and a special character.                                           |
+| `BCRYPT_SALT_ROUNDS`                                              | Password hashing cost.                                                                                                                                                                                            |
+| `ADMIN_LOGIN_OTP_ENABLED`                                         | Defaults to `false`. Set to `true` and configure SMTP to require email verification codes on new administrator sign-ins.                                                                                          |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | SMTP relay and optional credentials. Use `SMTP_USER` exactly as shown here.                                                                                                                                       |
+| `EMAIL_FROM_NAME`, `EMAIL_FROM_ADDRESS`                           | Sender identity for outgoing email.                                                                                                                                                                               |
+| `CHROME_EXECUTABLE_PATH`                                          | Optional executable path for server-side PDF API consumers. The in-app Download PDF buttons work without it.                                                                                                      |
+| `UPLOADS_DIR`                                                     | Writable directory for uploaded assets. On a standard local Node.js run it defaults to `uploads/`.                                                                                                                |
 
 ### Seed the first administrator
 
@@ -112,7 +112,7 @@ replication:
 Restart the MongoDB service from an Administrator PowerShell using `Restart-Service MongoDB`. Connect with `mongosh "mongodb://127.0.0.1:27017/admin?directConnection=true"` and initialize the single-member replica set once.
 
 ```js
-rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "localhost:27017" }] })
+rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "localhost:27017" }] });
 ```
 
 Once the member is primary, use the same database name in `MONGODB_URI` with `?replicaSet=rs0` and restart the app. [MongoDB standalone conversion guide](https://www.mongodb.com/docs/manual/tutorial/convert-standalone-to-replica-set/)
@@ -209,16 +209,16 @@ Generate external links from the issued document register. Links expire after 24
 
 ### Deployment files and runtime data
 
-| Path or resource                                      | Deployment role                                                                                                            |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `package.json`, `package-lock.json`, `next.config.ts` | Inputs for dependency installation, the Next.js build, and the start command.                                              |
-| `src/`, `public/`                                     | Application source and static assets.                                                                                      |
-| `.next/`                                              | Generated production build for the release.                                                                                |
-| Host environment or local `.env`                      | Configuration and secrets supplied to the build and runtime.                                                               |
-| MongoDB database                                      | Stores application records, roles, settings, and issued-document snapshots.                                                |
-| `UPLOADS_DIR`                                         | Stores runtime-uploaded site and document assets. Include it alongside MongoDB in the backup plan.                         |
+| Path or resource                                      | Deployment role                                                                                                                                                                               |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `package.json`, `package-lock.json`, `next.config.ts` | Inputs for dependency installation, the Next.js build, and the start command.                                                                                                                 |
+| `src/`, `public/`                                     | Application source and static assets.                                                                                                                                                         |
+| `.next/`                                              | Generated production build for the release.                                                                                                                                                   |
+| Host environment or local `.env`                      | Configuration and secrets supplied to the build and runtime.                                                                                                                                  |
+| MongoDB database                                      | Stores application records, roles, settings, and issued-document snapshots.                                                                                                                   |
+| `UPLOADS_DIR`                                         | Stores runtime-uploaded site and document assets. Include it alongside MongoDB in the backup plan.                                                                                            |
 | Chrome or Chromium                                    | Optional for integrations that call the server-side PDF API directly. For those integrations, install a sandboxed browser in the app runtime and give it access to the fixed HTTPS `APP_URL`. |
-| `.github/workflows/check.yml`                         | Verifies pull requests. Deployment is configured on the host.                                                              |
+| `.github/workflows/check.yml`                         | Verifies pull requests. Deployment is configured on the host.                                                                                                                                 |
 
 On Vercel, the current upload code falls back to temporary storage unless `UPLOADS_DIR` is provided. A production deployment that uses uploads needs persistent storage, and PDF generation still requires a compatible browser executable. [Vercel Functions runtime and filesystem](https://vercel.com/docs/functions/runtimes#file-system-support)
 

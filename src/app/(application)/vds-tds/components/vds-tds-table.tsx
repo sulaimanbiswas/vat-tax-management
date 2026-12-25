@@ -1,6 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useSiteFormatting } from "@/hooks/use-site-formatting";
+
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   downloadVdsTdsExcel,
@@ -83,9 +85,14 @@ const VdsTdsTable = ({
 }: {
   initialFilters?: Record<string, string>;
 }) => {
+  const { formatDate } = useSiteFormatting();
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
-  const [searchTerm, setSearchTerm] = useState(initialFilters.searchTerm || "");
+  const [searchInput, setSearchInput] = useState(
+    initialFilters.searchTerm || "",
+  );
+  const [searchTerm, setSearchTerm] = useState(searchInput.trim());
+  const searchPending = searchInput.trim() !== searchTerm;
   const router = useRouter();
   const [date, setDate] = useState<DateRange | undefined>(() => {
     const from = initialFilters.startFrom
@@ -123,6 +130,15 @@ const VdsTdsTable = ({
     date?.from || supplierId || vatCodeId || supplyType || status,
   );
 
+  useEffect(() => {
+    if (!searchPending) return;
+    const timer = window.setTimeout(() => {
+      setSearchTerm(searchInput.trim());
+      setPage(1);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [searchInput, searchPending]);
+
   const [dialogConfig, setDialogConfig] = useState<{
     isOpen: boolean;
     action: ActionType;
@@ -145,17 +161,20 @@ const VdsTdsTable = ({
       supplyType,
       status,
     ],
-    queryFn: () =>
-      fetchVdsTds({
-        page,
-        limit,
-        searchTerm,
-        date,
-        supplierId,
-        vatCodeId,
-        supplyType,
-        status,
-      }),
+    queryFn: ({ signal }) =>
+      fetchVdsTds(
+        {
+          page,
+          limit,
+          searchTerm,
+          date,
+          supplierId,
+          vatCodeId,
+          supplyType,
+          status,
+        },
+        signal,
+      ),
   });
 
   const vdsTdsList = data?.data || [];
@@ -253,6 +272,7 @@ const VdsTdsTable = ({
     setVatCodeId(null);
     setSupplyType(null);
     setStatus(null);
+    setSearchInput("");
     setSearchTerm("");
     setPage(1);
   };
@@ -377,6 +397,12 @@ const VdsTdsTable = ({
   return (
     <>
       <VdsTdsFilter
+        searchInput={searchInput}
+        onSearchChange={setSearchInput}
+        onSearchSubmit={() => {
+          setSearchTerm(searchInput.trim());
+          setPage(1);
+        }}
         date={date}
         setDate={handleDateChange}
         supplierId={supplierId}
@@ -390,7 +416,7 @@ const VdsTdsTable = ({
         onClearFilters={handleClearFilters}
       />
       <Card className="w-full max-w-full overflow-hidden pt-0 shadow-md">
-        <CardHeader className="bg-primary/5 flex items-start justify-between gap-4 border-b p-4 md:items-center">
+        <CardHeader className="bg-primary/5 flex flex-wrap items-center justify-between gap-3 border-b p-4">
           <div className="text-muted-foreground flex items-center gap-2 text-sm">
             <p>Show</p>
             <Select
@@ -414,23 +440,13 @@ const VdsTdsTable = ({
             <p>entries</p>
           </div>
 
-          {/* <InputGroup className="bg-background has-[[data-slot=input-group-control]:focus-visible]:border-primary h-9 w-3xs has-[[data-slot=input-group-control]:focus-visible]:border-2 has-[[data-slot=input-group-control]:focus-visible]:ring-0 md:max-w-xs">
-            <InputGroupInput
-              placeholder="Search supplier or invoice..."
-              className="text-sm"
-              value={searchTerm}
-              onChange={(e) => {
-                setSearchTerm(e.target.value);
-                setPage(1);
-              }}
-            />
-            <InputGroupAddon className="text-muted-foreground border-l-0 bg-transparent">
-              <Search className="size-4" />
-            </InputGroupAddon>
-          </InputGroup> */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="h-9 shrink-0 bg-white">
+              <Button
+                variant="outline"
+                disabled={searchPending}
+                className="h-9 shrink-0 bg-white"
+              >
                 <Printer className="text-primary mr-2 size-4" /> Reports
               </Button>
             </DropdownMenuTrigger>
@@ -551,17 +567,19 @@ const VdsTdsTable = ({
                       </TableCell>
 
                       <TableCell>
-                        <div>{item.invoiceNo}</div>
+                        <div>{item.invoiceNo || "—"}</div>
                         <div className="text-muted-foreground mt-0.5 text-xs">
                           <span className="text-foreground">
                             {item.invoiceDate
-                              ? format(
-                                  new Date(item.invoiceDate),
-                                  "dd MMM yyyy",
-                                )
+                              ? formatDate(item.invoiceDate)
                               : "-"}
                           </span>
                         </div>
+                        {item.mushakNo && (
+                          <div className="text-muted-foreground mt-0.5 text-xs">
+                            Mushak 6.3: {item.mushakNo}
+                          </div>
+                        )}
                       </TableCell>
 
                       <TableCell>

@@ -4,7 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSiteSettings } from "@/context/site-settings-context";
 
-export function WorkspaceBrand({ login = false }: { login?: boolean }) {
+export function WorkspaceBrand({
+  companyName,
+  login = false,
+}: {
+  companyName: string;
+  login?: boolean;
+}) {
   const { settings } = useSiteSettings();
   const { branding, general } = settings;
   const logo =
@@ -30,12 +36,12 @@ export function WorkspaceBrand({ login = false }: { login?: boolean }) {
           aria-hidden="true"
           className="grid h-10 w-12 shrink-0 place-items-center rounded-lg bg-[#004aa5] text-[17px] font-black tracking-tight text-white"
         >
-          YKK
+          {companyName.slice(0, 3).toUpperCase()}
         </span>
       )}
       <span className="min-w-0 leading-tight">
         <span className="block text-[13px] font-bold text-[#132740] sm:text-sm">
-          YKK Bangladesh Pte. Ltd.
+          {companyName}
         </span>
         <span className="mt-1 block text-[11px] font-medium text-[#52657b]">
           {general.shortName}
@@ -53,6 +59,11 @@ export function WorkspaceFooter({ login = false }: { login?: boolean }) {
     <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 text-xs leading-5 text-[#52657b]">
       <span>{footer.copyrightText || general.siteName}</span>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        {general.supportPhone && (
+          <a href={`tel:${general.supportPhone.replace(/[^+\d]/g, "")}`}>
+            {general.supportPhone}
+          </a>
+        )}
         {!login && footer.privacyPolicyUrl && (
           <a
             href={footer.privacyPolicyUrl}

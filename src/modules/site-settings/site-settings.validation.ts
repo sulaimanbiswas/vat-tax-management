@@ -1,4 +1,9 @@
 import z from "zod";
+import {
+  currencyCode,
+  dateFormatPattern,
+  timeZoneName,
+} from "@/lib/localization-validation";
 
 const optionalText = z.string().trim().max(5000).optional().or(z.literal(""));
 const optionalEmail = z.string().email().optional().or(z.literal(""));
@@ -59,9 +64,9 @@ export const siteSettingsSchema = z.object({
   }),
   localization: z.object({
     defaultLanguage: z.enum(["en", "bn"]),
-    timezone: z.string().trim().min(1),
-    dateFormat: z.string().trim().min(1),
-    currency: z.string().trim().length(3),
+    timezone: timeZoneName,
+    dateFormat: dateFormatPattern,
+    currency: currencyCode,
   }),
   seo: z.object({
     metaTitle: optionalText,
@@ -98,6 +103,7 @@ export const publicSiteSettings = ({
     tagline: general.tagline,
     description: general.description,
     siteUrl: general.siteUrl,
+    supportPhone: general.supportPhone,
   },
   branding,
   appearance,

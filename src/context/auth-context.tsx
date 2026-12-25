@@ -99,7 +99,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setLoading(true);
     try {
       const logoutRequest = () => api.post("/auth/logout");
-      if (navigator.locks) await navigator.locks.request("vds-tds-session-refresh", logoutRequest);
+      if (navigator.locks)
+        await navigator.locks.request("vds-tds-session-refresh", logoutRequest);
       else await logoutRequest();
       toast.success("Logout successful", {
         description: "You have successfully logged out.",

@@ -38,6 +38,14 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
               `© ${new Date().getFullYear()} ${settings.general.siteName}`}
           </span>
           <div className="flex flex-wrap gap-3">
+            {settings.general.supportPhone && (
+              <a
+                href={`tel:${settings.general.supportPhone.replace(/[^+\d]/g, "")}`}
+                className="hover:text-primary transition-colors"
+              >
+                {settings.general.supportPhone}
+              </a>
+            )}
             {settings.footer.privacyPolicyUrl && (
               <a
                 href={settings.footer.privacyPolicyUrl}

@@ -148,7 +148,7 @@ export const generateSelectablePdf = async (source: PdfSource) => {
   const key =
     "url" in source
       ? `${source.url.href}:${source.externalShare}`
-      : "tds-return";
+      : source.html;
   const activeJob = pdfJobs.get(key);
   if (activeJob) return activeJob;
   if (pdfJobs.size >= 2)

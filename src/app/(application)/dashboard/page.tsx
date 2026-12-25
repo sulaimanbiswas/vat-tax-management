@@ -1,8 +1,10 @@
 "use client";
 
+import { useSiteFormatting } from "@/hooks/use-site-formatting";
+
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { format, formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow } from "date-fns";
 import {
   Activity,
   ArrowRight,
@@ -37,13 +39,6 @@ import {
   fetchDashboardSummary,
 } from "@/services/dashboard.service";
 
-const compactNumber = new Intl.NumberFormat("en-BD", {
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
-
-const money = (value: number) => `৳ ${compactNumber.format(value || 0)}`;
-
 const humanizeAction = (value: string) =>
   value
     .replaceAll("_", " ")
@@ -69,6 +64,8 @@ const DashboardLoading = () => (
 );
 
 const Dashboard = () => {
+  const { formatDate, formatMoney } = useSiteFormatting();
+  const money = (value: number) => formatMoney(value, true);
   const { user } = useAuth();
   const { hasPermission } = usePermission();
   const canReadSummary = hasPermission(dashboardReadPermissions);
@@ -287,7 +284,7 @@ const Dashboard = () => {
                       </div>
                     </TableCell>
                     <TableCell className="text-muted-foreground hidden text-[11px] md:table-cell">
-                      {format(new Date(row.invoiceDate), "dd MMM yyyy")}
+                      {formatDate(row.invoiceDate)}
                     </TableCell>
                     <TableCell className="text-xs font-semibold">
                       {money(row.vdsAmount + row.tdsAmount)}

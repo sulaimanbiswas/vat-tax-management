@@ -1,10 +1,11 @@
 export const vdsTdsSearchableFields = [
+  "invoiceNo",
+  "mushakNo",
   "supplierName",
   "supplierBinNumber",
   "supplierAddress",
   "vatServiceCode",
-  "mushakNo",
-  "invoiceNo",
+  "remark",
 ];
 
 export const vdsTdsFilterableFields = [

@@ -1,3 +1,4 @@
+import dbConnect from "@/config/dbConnect";
 import ENV from "@/config/env";
 import { ApiError } from "@/errors/api-error";
 import CompanySettings from "./company-settings.model";
@@ -99,17 +100,22 @@ const getCompanySettings = async () => {
   };
 };
 
-const getOrCreateCompanySettings = async () => {
-  const existing = await CompanySettings.findOne({ singletonKey: "primary" });
-  if (existing) return existing;
-
+export const getWorkspaceCompany = async () => {
+  const fallback = {
+    name: ENV.COMPANY_NAME || "YKK Bangladesh Pte. Ltd.",
+    address: ENV.COMPANY_ADDRESS || "Dhaka Export Processing Zone, Savar",
+  };
   try {
-    return await CompanySettings.create(getDefaults());
+    await dbConnect();
+    const settings = await getCompanySettings();
+    return {
+      name: settings.company?.legalName || fallback.name,
+      address: settings.businessAddress?.addressLine1
+        ? formatSettingsAddress(settings.businessAddress)
+        : "",
+    };
   } catch {
-    throw new ApiError(
-      400,
-      "Complete company name, BIN and address in Settings before generating a tax document",
-    );
+    return fallback;
   }
 };
 
@@ -129,7 +135,6 @@ const updateCompanySettings = async (
 
 const companySettingsServices = {
   getCompanySettings,
-  getOrCreateCompanySettings,
   updateCompanySettings,
 };
 

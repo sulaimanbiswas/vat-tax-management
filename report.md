@@ -8,21 +8,21 @@ No tests, builds, scanners, or requests to the running application were executed
 
 ## Findings at a glance
 
-| ID | Severity | Finding |
-| --- | --- | --- |
-| 01 | Critical, deployment-dependent | The lockfile pins Next.js and Sharp to versions covered by critical vendor advisories |
-| 02 | Critical, configuration-dependent | Authentication accepts known JWT placeholder secrets if deployed as configured |
-| 03 | High | Password recovery uses weak OTP controls and can save an unusable password |
-| 04 | High | Existing sessions survive password changes and recovery |
-| 05 | High | A stolen session can change the account recovery address |
-| 06 | High | Public certificate links expose sensitive records and reusable signature assets |
-| 07 | High, deployment-dependent | The PDF renderer can make server-side requests to stored asset URLs |
-| 08 | Medium | Account creation returns the new user's password hash |
-| 09 | Medium | Login leaks account state and lacks application-level throttling |
-| 10 | Medium | PDF, query, export, and upload operations lack resource limits |
-| 11 | Medium | Login records can be rewritten and client IP attribution can be spoofed |
-| 12 | Low | API errors can expose database and infrastructure details |
-| 13 | Low, reachability unverified | ExcelJS pulls in an affected UUID package |
+| ID  | Severity                          | Finding                                                                               |
+| --- | --------------------------------- | ------------------------------------------------------------------------------------- |
+| 01  | Critical, deployment-dependent    | The lockfile pins Next.js and Sharp to versions covered by critical vendor advisories |
+| 02  | Critical, configuration-dependent | Authentication accepts known JWT placeholder secrets if deployed as configured        |
+| 03  | High                              | Password recovery uses weak OTP controls and can save an unusable password            |
+| 04  | High                              | Existing sessions survive password changes and recovery                               |
+| 05  | High                              | A stolen session can change the account recovery address                              |
+| 06  | High                              | Public certificate links expose sensitive records and reusable signature assets       |
+| 07  | High, deployment-dependent        | The PDF renderer can make server-side requests to stored asset URLs                   |
+| 08  | Medium                            | Account creation returns the new user's password hash                                 |
+| 09  | Medium                            | Login leaks account state and lacks application-level throttling                      |
+| 10  | Medium                            | PDF, query, export, and upload operations lack resource limits                        |
+| 11  | Medium                            | Login records can be rewritten and client IP attribution can be spoofed               |
+| 12  | Low                               | API errors can expose database and infrastructure details                             |
+| 13  | Low, reachability unverified      | ExcelJS pulls in an affected UUID package                                             |
 
 ## Findings and remediation
 
