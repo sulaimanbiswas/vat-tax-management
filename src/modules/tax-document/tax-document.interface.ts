@@ -13,6 +13,14 @@ export interface ITaxDocumentIssuer {
 }
 
 export interface ITaxDocument extends Document {
+  batchId?: string;
+  supplierRecipient?: { supplierId: string; name: string };
+  supplierDelivery?: {
+    status: "sending" | "sent" | "failed";
+    email: string;
+    sentAt?: Date;
+    sentBy: string;
+  };
   challanSnapshots?: ChallanSnapshot[];
   issuerSnapshot?: ITaxDocumentIssuer;
   documentType: string;

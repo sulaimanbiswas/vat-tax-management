@@ -29,6 +29,7 @@ function Mushak66Document() {
   const params = useSearchParams();
   const router = useRouter();
   const id = params.get("id") || "";
+  const supplierCopy = params.get("pdf") === "supplier";
   const {
     data: response,
     isLoading,
@@ -502,7 +503,7 @@ function Mushak66Document() {
                   <th>চালান নম্বর</th>
                   <th>তারিখ</th>
                   <th>ব্যাংক / শাখা</th>
-                  <th>চালানের মোট {currencyLabel}</th>
+                  {!supplierCopy && <th>চালানের মোট {currencyLabel}</th>}
                   <th>সংশ্লিষ্ট {currencyLabel}</th>
                 </tr>
               </thead>
@@ -517,7 +518,7 @@ function Mushak66Document() {
                           .filter(Boolean)
                           .join(", ")}
                       </td>
-                      <td>{money(challan.totalAmount)}</td>
+                      {!supplierCopy && <td>{money(challan.totalAmount)}</td>}
                       <td>{money(challan.certificateAmount)}</td>
                     </tr>
                   ),

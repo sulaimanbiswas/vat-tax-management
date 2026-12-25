@@ -74,7 +74,10 @@ import { usePermission } from "@/hooks/use-permission";
 import { format, isValid, parseISO } from "date-fns";
 import VdsTdsFilter from "./vds-tds-filter";
 import { DateRange } from "react-day-picker";
-import { generateTaxDocument } from "@/services/tax-document.service";
+import {
+  generateMushakBatch,
+  generateTaxDocument,
+} from "@/services/tax-document.service";
 
 import { copyText, formatAssessmentSummary } from "./assessment-summary";
 
@@ -119,11 +122,18 @@ const VdsTdsTable = ({
   const { hasPermission } = usePermission();
   const queryClient = useQueryClient();
   const generatedDocumentTab = useRef<Window | null>(null);
+  const batchAttempt = useRef<{ filters: string; batchId: string } | null>(
+    null,
+  );
 
   const canUpdateVdsTds = hasPermission([PERMISSIONS.UPDATE_VDS_TDS]);
   const canDeleteVdsTds = hasPermission([PERMISSIONS.SOFT_DELETE_VDS_TDS]);
   const canCreateVdsTds = hasPermission([PERMISSIONS.CREATE_VDS_TDS]);
   const canCreateTaxDocument = hasPermission([PERMISSIONS.CREATE_TAX_DOCUMENT]);
+  const canReviewDocuments = hasPermission([
+    PERMISSIONS.READ_ALL_TAX_DOCUMENT,
+    PERMISSIONS.READ_OWN_TAX_DOCUMENT,
+  ]);
   const tableColumnCount = 9;
 
   const hasActiveFilters = Boolean(
@@ -302,27 +312,56 @@ const VdsTdsTable = ({
     setPage(1);
   };
 
+  const certificateFilters = {
+    ...(supplierId ? { supplierId } : {}),
+    ...(vatCodeId ? { vatCodeId } : {}),
+    ...(supplyType ? { supplyType: supplyType as "goods" | "services" } : {}),
+    ...(status
+      ? { status: status as "draft" | "finalized" | "cancelled" }
+      : {}),
+    ...(searchTerm ? { searchTerm } : {}),
+    ...(date?.from ? { startFrom: format(date.from, "yyyy-MM-dd") } : {}),
+    ...(date?.from
+      ? { endTo: format(date.to ?? date.from, "yyyy-MM-dd") }
+      : {}),
+  };
+
+  const batchMutation = useMutation({
+    mutationFn: generateMushakBatch,
+    onSuccess: ({ batchId, count }) => {
+      batchAttempt.current = null;
+      void queryClient.invalidateQueries({ queryKey: ["tax-documents"] });
+      toast.success(
+        `${count} supplier certificate${count === 1 ? "" : "s"} issued`,
+      );
+      router.push(`/tax-documents?batchId=${batchId}`);
+    },
+    onError: (error: any) =>
+      toast.error(
+        error?.response?.data?.message ||
+          "Could not issue supplier certificates.",
+      ),
+  });
+
+  const issueSupplierBatch = () => {
+    if (batchMutation.isPending) return;
+    const filters = JSON.stringify(certificateFilters);
+    if (batchAttempt.current?.filters !== filters) {
+      batchAttempt.current = { filters, batchId: crypto.randomUUID() };
+    }
+    batchMutation.mutate({
+      filters: certificateFilters,
+      batchId: batchAttempt.current.batchId,
+    });
+  };
+
   const handleGenerateReport = (type: string) => {
     if (!canCreateTaxDocument) return;
     if (type !== "6.6" && type !== "tds") return;
     generatedDocumentTab.current = window.open("about:blank", "_blank");
     generateDocumentMutation.mutate({
       documentType: type === "tds" ? "tds-certificate" : "mushak-6.6",
-      filters: {
-        ...(supplierId ? { supplierId } : {}),
-        ...(vatCodeId ? { vatCodeId } : {}),
-        ...(supplyType
-          ? { supplyType: supplyType as "goods" | "services" }
-          : {}),
-        ...(status
-          ? { status: status as "draft" | "finalized" | "cancelled" }
-          : {}),
-        ...(searchTerm ? { searchTerm } : {}),
-        ...(date?.from ? { startFrom: format(date.from, "yyyy-MM-dd") } : {}),
-        ...(date?.from
-          ? { endTo: format(date.to ?? date.from, "yyyy-MM-dd") }
-          : {}),
-      },
+      filters: certificateFilters,
     });
   };
 
@@ -455,6 +494,20 @@ const VdsTdsTable = ({
               <DropdownMenuSeparator />
               {canCreateTaxDocument && (
                 <>
+                  {canReviewDocuments && (
+                    <DropdownMenuItem
+                      onClick={issueSupplierBatch}
+                      disabled={
+                        batchMutation.isPending ||
+                        generateDocumentMutation.isPending
+                      }
+                    >
+                      <FileText className="mr-2 size-4" />
+                      {batchMutation.isPending
+                        ? "Issuing supplier certificates…"
+                        : "Mushak 6.6 per supplier"}
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem
                     onClick={() => handleGenerateReport("6.6")}
                     className="cursor-pointer"

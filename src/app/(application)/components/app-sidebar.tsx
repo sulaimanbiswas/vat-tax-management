@@ -43,6 +43,7 @@ const getActiveTitle = (pathname: string) => {
   for (const group of navigationGroups) {
     for (const item of group.items) {
       if (
+        !item.hideSubmenu &&
         item.items &&
         item.items.some((subItem) => checkIsActive(subItem.url, pathname))
       ) {
@@ -149,7 +150,7 @@ export function AppSidebar({
                   checkIsActive(sub.url, pathname),
                 );
 
-                return item.items ? (
+                return item.items && !item.hideSubmenu ? (
                   <Collapsible
                     key={item.title}
                     asChild

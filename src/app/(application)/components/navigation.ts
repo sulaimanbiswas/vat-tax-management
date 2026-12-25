@@ -9,6 +9,7 @@ import {
   LucideIcon,
   Palette,
   ShieldCog,
+  Settings,
   RotateCcw,
   Truck,
   User,
@@ -25,11 +26,62 @@ export interface NavigationItem {
   allPermissions?: string[];
   keywords?: string[];
   items?: NavigationItem[];
+  hideSubmenu?: boolean;
 }
 
 export interface NavigationGroup {
   label: string;
   items: NavigationItem[];
+}
+
+const settingsSections: NavigationItem[] = [
+  {
+    title: "Company",
+    url: "/settings/company",
+    icon: Building2,
+    keywords: ["company", "organization", "business settings", "bin", "tin"],
+    permissions: settingsPermissions.company.view,
+  },
+  {
+    title: "Documents",
+    url: "/settings/documents",
+    icon: Files,
+    keywords: ["documents", "template", "certificate settings", "print layout"],
+    permissions: settingsPermissions.document.view,
+  },
+  {
+    title: "Site",
+    url: "/settings/site",
+    icon: Palette,
+    keywords: ["site", "branding", "theme", "appearance"],
+    permissions: settingsPermissions.site.view,
+  },
+  {
+    title: "Supplier PSR",
+    url: "/settings/psr",
+    icon: RotateCcw,
+    keywords: ["supplier", "psr", "tax return", "reset", "undo"],
+    allPermissions: settingsPermissions.supplierPsr,
+  },
+];
+
+function canViewNavigationItem(
+  item: NavigationItem,
+  hasPermission: (permissions: string[]) => boolean,
+) {
+  return (
+    (!item.permissions || hasPermission(item.permissions)) &&
+    (!item.allPermissions ||
+      item.allPermissions.every((permission) => hasPermission([permission])))
+  );
+}
+
+export function getVisibleSettingsSections(
+  hasPermission: (permissions: string[]) => boolean,
+) {
+  return settingsSections.filter((section) =>
+    canViewNavigationItem(section, hasPermission),
+  );
 }
 
 export const navigationGroups: NavigationGroup[] = [
@@ -119,32 +171,11 @@ export const navigationGroups: NavigationGroup[] = [
     label: "Settings",
     items: [
       {
-        title: "Company Settings",
-        url: "/company-settings",
-        icon: Building2,
-        keywords: ["company", "organization", "business settings"],
-        permissions: settingsPermissions.company.view,
-      },
-      {
-        title: "Document Settings",
-        url: "/document-settings",
-        icon: Files,
-        keywords: ["documents", "template", "certificate settings"],
-        permissions: settingsPermissions.document.view,
-      },
-      {
-        title: "Supplier PSR",
-        url: "/settings/psr",
-        icon: RotateCcw,
-        keywords: ["supplier", "psr", "tax return", "reset", "undo"],
-        allPermissions: settingsPermissions.supplierPsr,
-      },
-      {
-        title: "Site Settings",
-        url: "/site-settings",
-        icon: Palette,
-        keywords: ["site", "branding", "theme", "appearance"],
-        permissions: settingsPermissions.site.view,
+        title: "Settings",
+        url: "/settings",
+        icon: Settings,
+        items: settingsSections,
+        hideSubmenu: true,
       },
     ],
   },
@@ -179,9 +210,7 @@ export function getVisibleNavigationGroups(
   hasPermission: (permissions: string[]) => boolean,
 ) {
   const canView = (item: NavigationItem) =>
-    (!item.permissions || hasPermission(item.permissions)) &&
-    (!item.allPermissions ||
-      item.allPermissions.every((permission) => hasPermission([permission])));
+    canViewNavigationItem(item, hasPermission);
 
   return navigationGroups
     .map((group) => {

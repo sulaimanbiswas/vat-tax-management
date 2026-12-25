@@ -47,10 +47,16 @@ import { Input } from "@/components/ui/input";
 import { PERMISSIONS } from "@/constants/permission";
 import { usePermission } from "@/hooks/use-permission";
 import { toast } from "sonner";
+import { SupplierEmailDialog } from "./supplier-email-dialog";
 
-export default function GeneratedDocumentsTable() {
+export default function GeneratedDocumentsTable({
+  batchId,
+}: {
+  batchId?: string;
+}) {
   const { formatDate } = useSiteFormatting();
   const [page, setPage] = useState(1);
+  const [emailDocument, setEmailDocument] = useState<string | null>(null);
   const [selectedDocument, setSelectedDocument] = useState<any | null>(null);
   const [shareLink, setShareLink] = useState("");
   const [documentToRevoke, setDocumentToRevoke] = useState<string | null>(null);
@@ -60,8 +66,8 @@ export default function GeneratedDocumentsTable() {
   const canShare = hasPermission([PERMISSIONS.CREATE_TAX_DOCUMENT]);
   const limit = 10;
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["tax-documents", page],
-    queryFn: () => fetchTaxDocuments({ page, limit }),
+    queryKey: ["tax-documents", batchId, page],
+    queryFn: () => fetchTaxDocuments({ page, limit, batchId }),
   });
   const documents: any[] = data?.data || [];
   const totalPages = Math.ceil((data?.meta?.total || 0) / limit);
@@ -114,13 +120,29 @@ export default function GeneratedDocumentsTable() {
 
   return (
     <div className="space-y-6">
+      {emailDocument && (
+        <SupplierEmailDialog
+          id={emailDocument}
+          onClose={() => setEmailDocument(null)}
+        />
+      )}
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">
           Generated Tax Documents
         </h1>
         <p className="text-muted-foreground mt-1 text-sm">
-          Permanent, numbered snapshots of issued Mushak and TDS forms.
+          {batchId
+            ? "Review and send the certificates from this supplier batch."
+            : "Permanent, numbered snapshots of issued Mushak and TDS forms."}
         </p>
+        {batchId && (
+          <Link
+            href="/tax-documents"
+            className="text-primary text-sm underline"
+          >
+            View all documents
+          </Link>
+        )}
       </div>
       <Card>
         <CardHeader className="border-b">
@@ -177,6 +199,11 @@ export default function GeneratedDocumentsTable() {
                   <TableRow key={doc._id}>
                     <TableCell className="font-medium">
                       {doc.documentNumber}
+                      {doc.supplierRecipient?.name && (
+                        <p className="text-muted-foreground text-xs">
+                          {doc.supplierRecipient.name}
+                        </p>
+                      )}
                     </TableCell>
                     <TableCell>
                       {doc.documentType === "tds-certificate"
@@ -208,6 +235,15 @@ export default function GeneratedDocumentsTable() {
                       >
                         {doc.status}
                       </Badge>
+                      {doc.supplierDelivery && (
+                        <p className="text-muted-foreground mt-1 text-xs">
+                          {doc.supplierDelivery.status === "sent"
+                            ? `Emailed ${formatDate(doc.supplierDelivery.sentAt, true)}`
+                            : doc.supplierDelivery.status === "sending"
+                              ? "Email in progress"
+                              : "Email failed"}
+                        </p>
+                      )}
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center justify-end gap-2">
@@ -220,6 +256,20 @@ export default function GeneratedDocumentsTable() {
                             <ExternalLink className="size-4" /> Open
                           </Link>
                         </Button>
+                        {canShare &&
+                          doc.status === "issued" &&
+                          doc.documentType === "mushak-6.6" &&
+                          doc.supplierRecipient && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setEmailDocument(doc._id)}
+                            >
+                              {doc.supplierDelivery?.status === "sent"
+                                ? "Email details"
+                                : "Email supplier"}
+                            </Button>
+                          )}
                         {canShare && doc.status === "issued" && (
                           <Button
                             size="sm"

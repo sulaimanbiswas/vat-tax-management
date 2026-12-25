@@ -2,7 +2,12 @@ import PermissionGuard from "@/components/guard/permission-guard";
 import { PERMISSIONS } from "@/constants/permission";
 import GeneratedDocumentsTable from "./components/generated-documents-table";
 
-export default function TaxDocumentsPage() {
+export default async function TaxDocumentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ batchId?: string | string[] }>;
+}) {
+  const { batchId } = await searchParams;
   return (
     <PermissionGuard
       permissions={[
@@ -10,7 +15,10 @@ export default function TaxDocumentsPage() {
         PERMISSIONS.READ_OWN_TAX_DOCUMENT,
       ]}
     >
-      <GeneratedDocumentsTable />
+      <GeneratedDocumentsTable
+        key={typeof batchId === "string" ? batchId : "all"}
+        batchId={typeof batchId === "string" ? batchId : undefined}
+      />
     </PermissionGuard>
   );
 }

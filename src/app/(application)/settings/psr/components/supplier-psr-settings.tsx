@@ -3,7 +3,14 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import { RotateCcw, Undo2 } from "lucide-react";
+import {
+  CircleAlert,
+  ClipboardCheck,
+  History,
+  Loader2,
+  RotateCcw,
+  Undo2,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -12,6 +19,7 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogMedia,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -24,7 +32,6 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ConfirmDialog } from "@/components/partial/confirm-dialog";
 import {
   fetchUndoableSupplierPsrResets,
   resetOutdatedSupplierPsr,
@@ -49,6 +56,7 @@ export default function SupplierPsrSettings() {
   const [undoBatch, setUndoBatch] = useState<{
     batchId: string;
     supplierCount: number;
+    financialYear: string;
   } | null>(null);
   const history = useQuery({
     queryKey: resetHistoryKey,
@@ -78,100 +86,146 @@ export default function SupplierPsrSettings() {
       );
       await refreshSuppliers();
     },
-    onError: (error) =>
-      toast.error("Could not reset supplier PSR.", {
-        description: errorDetail(error),
-      }),
   });
 
   const undo = useMutation({
     mutationFn: undoSupplierPsrReset,
     onSuccess: async ({ data: { restoredCount } }) => {
+      setUndoBatch(null);
       toast.success(`PSR restored for ${supplierLabel(restoredCount)}.`);
       await refreshSuppliers();
     },
-    onError: async (error) => {
-      toast.error("Could not undo the PSR reset.", {
-        description: errorDetail(error),
-      });
+    onError: async () => {
       await queryClient.invalidateQueries({ queryKey: resetHistoryKey });
     },
   });
   const busy = reset.isPending || undo.isPending;
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-5">
-      <h1 className="text-2xl font-semibold tracking-tight">
-        Supplier PSR Settings
-      </h1>
+    <div className="space-y-6 pb-12">
+      <header className="bg-card rounded-xl border p-5 shadow-sm">
+        <div className="flex items-start gap-3">
+          <div className="bg-primary text-primary-foreground shrink-0 rounded-xl p-3">
+            <ClipboardCheck className="size-6" aria-hidden="true" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              Supplier PSR Settings
+            </h1>
+            <p className="text-muted-foreground mt-1 text-sm">
+              Manage supplier proof of submission of return (PSR) records by
+              assessment year.
+            </p>
+          </div>
+        </div>
+      </header>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Reset outdated PSR</CardTitle>
-          <CardDescription>
-            Set PSR Submit to No for suppliers whose saved PSR is outside the
-            current assessment year.
-          </CardDescription>
+      <Card className="border-border/70 shadow-sm">
+        <CardHeader className="bg-muted/25 border-b">
+          <div className="flex items-start gap-3">
+            <div className="bg-primary/10 text-primary shrink-0 rounded-lg p-2">
+              <RotateCcw className="size-5" aria-hidden="true" />
+            </div>
+            <div>
+              <CardTitle className="text-base">Reset outdated PSR</CardTitle>
+              <CardDescription className="mt-1">
+                Set PSR Submit to No for suppliers whose saved PSR is outside
+                the current assessment year.
+              </CardDescription>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-muted-foreground text-sm">
+            The reset can be undone for one month.
+          </p>
           <Button
             type="button"
             variant="outline"
             disabled={busy}
-            onClick={() => setResetOpen(true)}
+            className="shrink-0"
+            onClick={() => {
+              reset.reset();
+              setResetOpen(true);
+            }}
           >
-            <RotateCcw />
-            Reset Outdated PSR
+            <RotateCcw className="size-4" />
+            Reset outdated PSR
           </Button>
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Undo a reset</CardTitle>
-          <CardDescription>
-            Each reset can be undone for one month. Suppliers whose PSR was
-            edited after the reset are skipped.
-          </CardDescription>
+      <Card className="border-border/70 shadow-sm">
+        <CardHeader className="bg-muted/25 border-b">
+          <div className="flex items-start gap-3">
+            <div className="bg-primary/10 text-primary shrink-0 rounded-lg p-2">
+              <History className="size-5" aria-hidden="true" />
+            </div>
+            <div>
+              <CardTitle className="text-base">Reset history</CardTitle>
+              <CardDescription className="mt-1">
+                Undo an eligible reset. Suppliers whose PSR was edited after
+                that reset are skipped.
+              </CardDescription>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="py-5">
           {history.isPending ? (
-            <p role="status" className="text-muted-foreground text-sm">
+            <p
+              role="status"
+              className="text-muted-foreground flex items-center gap-2 text-sm"
+            >
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
               Loading resets…
             </p>
           ) : history.isError ? (
-            <div className="flex items-center gap-3">
-              <p role="alert" className="text-sm">
+            <div className="flex flex-wrap items-center gap-3">
+              <p
+                role="alert"
+                className="text-destructive flex items-center gap-2 text-sm"
+              >
+                <CircleAlert className="size-4" aria-hidden="true" />
                 Could not load reset history.
               </p>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
+                disabled={history.isFetching}
                 onClick={() => history.refetch()}
               >
                 Retry
               </Button>
             </div>
           ) : !history.data?.data.length ? (
-            <p className="text-muted-foreground text-sm">
+            <div className="border-border/70 text-muted-foreground rounded-lg border border-dashed px-4 py-6 text-center text-sm">
               No resets are available to undo.
-            </p>
+            </div>
           ) : (
             <ul className="divide-y rounded-md border">
               {history.data.data.map((batch) => (
                 <li
                   key={batch.batchId}
-                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                  className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="space-y-1">
                     <p className="text-sm font-medium">
-                      {supplierLabel(batch.supplierCount)} ·{" "}
-                      {dateTime.format(new Date(batch.resetAt))}
+                      {supplierLabel(batch.supplierCount)} · AY{" "}
+                      {batch.financialYear}
                     </p>
                     <p className="text-muted-foreground text-xs">
-                      FY {batch.financialYear} · Undo until{" "}
-                      {dateTime.format(new Date(batch.expiresAt))} (Dhaka time)
+                      Reset on{" "}
+                      <time dateTime={batch.resetAt}>
+                        {dateTime.format(new Date(batch.resetAt))}
+                      </time>
+                    </p>
+                    <p className="text-muted-foreground text-xs">
+                      Undo until{" "}
+                      <time dateTime={batch.expiresAt}>
+                        {dateTime.format(new Date(batch.expiresAt))}
+                      </time>{" "}
+                      (Dhaka time)
                     </p>
                   </div>
                   <Button
@@ -179,7 +233,11 @@ export default function SupplierPsrSettings() {
                     variant="outline"
                     size="sm"
                     disabled={busy}
-                    onClick={() => setUndoBatch(batch)}
+                    className="shrink-0"
+                    onClick={() => {
+                      undo.reset();
+                      setUndoBatch(batch);
+                    }}
                   >
                     <Undo2 />
                     Undo reset
@@ -202,6 +260,9 @@ export default function SupplierPsrSettings() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
+            <AlertDialogMedia className="bg-destructive/10 text-destructive">
+              <RotateCcw aria-hidden="true" />
+            </AlertDialogMedia>
             <AlertDialogTitle>Reset outdated supplier PSR?</AlertDialogTitle>
             <AlertDialogDescription>
               This changes PSR Submit to No for all suppliers with outdated PSR.
@@ -218,7 +279,7 @@ export default function SupplierPsrSettings() {
           >
             <div className="space-y-2">
               <Label htmlFor="psr-reset-confirmation">
-                Type <strong>&ldquo;confirm&ldquo;</strong> to continue
+                Type <strong>confirm</strong> to continue
               </Label>
               <Input
                 id="psr-reset-confirmation"
@@ -229,6 +290,11 @@ export default function SupplierPsrSettings() {
                 autoCapitalize="none"
                 spellCheck={false}
               />
+              {reset.isError && (
+                <p role="alert" className="text-destructive text-sm">
+                  {errorDetail(reset.error) || "Could not reset supplier PSR."}
+                </p>
+              )}
             </div>
             <AlertDialogFooter>
               <AlertDialogCancel
@@ -250,16 +316,45 @@ export default function SupplierPsrSettings() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <ConfirmDialog
-        isOpen={Boolean(undoBatch)}
-        onClose={() => setUndoBatch(null)}
-        onConfirm={() => {
-          if (undoBatch && !busy) undo.mutate(undoBatch.batchId);
+      <AlertDialog
+        open={Boolean(undoBatch)}
+        onOpenChange={(open) => {
+          if (!open && !undo.isPending) setUndoBatch(null);
         }}
-        title="Undo this PSR reset?"
-        description="Restore PSR Submit to Yes for the suppliers still eligible in this reset."
-        confirmText="Undo reset"
-      />
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogMedia className="bg-primary/10 text-primary">
+              <Undo2 aria-hidden="true" />
+            </AlertDialogMedia>
+            <AlertDialogTitle>Undo this PSR reset?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Restore PSR Submit to Yes for eligible suppliers in the{" "}
+              {undoBatch?.financialYear} reset of{" "}
+              {supplierLabel(undoBatch?.supplierCount ?? 0)}.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {undo.isError && (
+            <p role="alert" className="text-destructive text-sm">
+              {errorDetail(undo.error) || "Could not undo the PSR reset."}
+            </p>
+          )}
+          <AlertDialogFooter>
+            <AlertDialogCancel variant="outline" disabled={undo.isPending}>
+              Cancel
+            </AlertDialogCancel>
+            <Button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                if (undoBatch && !busy) undo.mutate(undoBatch.batchId);
+              }}
+            >
+              {undo.isPending ? "Restoring…" : "Undo reset"}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

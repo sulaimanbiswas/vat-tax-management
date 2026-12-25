@@ -9,7 +9,16 @@ export class MailDeliveryError extends Error {
   }
 }
 
-export const sendEmail = async (to: string, subject: string, html: string) => {
+export const sendEmail = async (
+  to: string,
+  subject: string,
+  html: string,
+  attachments?: Array<{
+    filename: string;
+    content: Buffer;
+    contentType: string;
+  }>,
+) => {
   const host = ENV.SMTP_HOST?.trim();
   const port = Number(ENV.SMTP_PORT);
   if (
@@ -54,6 +63,7 @@ export const sendEmail = async (to: string, subject: string, html: string) => {
       to,
       subject,
       html,
+      attachments,
     });
   } catch {
     console.error("Mail delivery failed");

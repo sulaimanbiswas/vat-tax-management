@@ -61,6 +61,7 @@ export const fetchTaxDocuments = async (filters: {
   page?: number;
   limit?: number;
   documentType?: string;
+  batchId?: string;
 }) => {
   const response = await api.get<IApiResponse<ITaxDocument[]>>(
     "/tax-document",
@@ -74,4 +75,33 @@ export const deleteTaxDocument = async (id: string) => {
     `/tax-document/${id}`,
   );
   return response.data;
+};
+
+export const generateMushakBatch = async (payload: {
+  batchId: string;
+  filters: IGenerateTaxDocumentPayload["filters"];
+}) => {
+  const { data } = await api.post<
+    IApiResponse<{ batchId: string; count: number }>
+  >("/tax-document/mushak-batch", payload);
+  return data.data;
+};
+
+export const fetchMushakEmailRecipient = async (id: string) => {
+  const { data } = await api.get<
+    IApiResponse<{
+      name: string;
+      email: string | null;
+      documentNumber: string;
+      delivery?: ITaxDocument["supplierDelivery"];
+    }>
+  >(`/tax-document/${id}/supplier-email`);
+  return data.data;
+};
+
+export const sendMushakEmail = async (id: string, email: string) => {
+  const { data } = await api.post<
+    IApiResponse<ITaxDocument["supplierDelivery"]>
+  >(`/tax-document/${id}/supplier-email`, { email });
+  return data;
 };
