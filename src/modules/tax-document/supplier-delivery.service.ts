@@ -3,7 +3,8 @@ import { z } from "zod";
 import { isObjectIdOrHexString } from "mongoose";
 import { ApiError } from "@/errors/api-error";
 import { sendEmail } from "@/helpers/sendEmail";
-import { escapeHtml } from "@/lib/escape-html";
+import { getMushakEmailTemplate } from "@/modules/message-settings/message-settings.service";
+import { renderMushakEmail } from "@/modules/message-settings/mushak-email-template";
 import { renderTaxDocumentPdf } from "@/modules/pdf/tax-document-pdf";
 import Supplier from "@/modules/supplier/supplier.model";
 import TaxDocument from "./tax-document.model";
@@ -20,7 +21,7 @@ const loadDelivery = async (id: string, ownerId?: string) => {
   };
   const document = await TaxDocument.findOne(scope)
     .select(
-      "documentNumber items.supplierId items.supplierName supplierDelivery",
+      "documentNumber items.supplierId items.supplierName items.supplierAddress supplierDelivery",
     )
     .lean();
   if (!document) throw new ApiError(404, "Mushak 6.6 certificate not found");
@@ -108,9 +109,10 @@ export async function sendMushakToSupplier(
       }),
     );
     const pdf = await renderTaxDocumentPdf(id, certificate, false, true);
-    const supplier = await Supplier.findById(supplierId)
-      .select("primaryEmail")
-      .lean();
+    const [template, supplier] = await Promise.all([
+      getMushakEmailTemplate(),
+      Supplier.findById(supplierId).select("primaryEmail").lean(),
+    ]);
     if (supplier?.primaryEmail?.trim() !== expectedEmail)
       throw new ApiError(
         409,
@@ -118,10 +120,20 @@ export async function sendMushakToSupplier(
       );
 
     const number = document.documentNumber;
+    const { subject, html } = renderMushakEmail(template, {
+      "certificate.number": number,
+      "supplier.name": recipient.name,
+      "supplier.email": recipient.email,
+      "supplier.bin": certificate.items[0]?.supplierBinNumber,
+      "supplier.address": document.items[0]?.supplierAddress,
+      "company.name": certificate.companySnapshot.legalName,
+      "company.bin": certificate.companySnapshot.bin,
+      "company.address": certificate.companySnapshot.address,
+    });
     await sendEmail(
       recipient.email,
-      `Mushak 6.6 · ${number}`,
-      `<p>Please find attached your Mushak 6.6 certificate ${escapeHtml(number)}.</p>`,
+      subject,
+      html,
       [
         {
           filename: `Mushak-6.6-${number.replace(/[^a-zA-Z0-9._-]+/g, "-")}.pdf`,

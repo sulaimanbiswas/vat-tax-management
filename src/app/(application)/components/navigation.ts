@@ -8,6 +8,7 @@ import {
   Home,
   LucideIcon,
   Mail,
+  MessageSquare,
   Palette,
   ShieldCog,
   Settings,
@@ -63,6 +64,13 @@ const settingsSections: NavigationItem[] = [
     url: "/settings/smtp",
     icon: Mail,
     keywords: ["email", "mail server", "delivery", "smtp"],
+    adminOnly: true,
+  },
+  {
+    title: "Message Settings",
+    url: "/settings/messages",
+    icon: MessageSquare,
+    keywords: ["mushak 6.6", "email template", "supplier email", "tokens"],
     adminOnly: true,
   },
   {

@@ -30,6 +30,7 @@
     "jsonwebtoken": "^9.0.3",
     "jspdf": "^4.2.1",
     "lucide-react": "^1.25.0",
+    "markdown-it": "^15.2.2",
     "mongoose": "^9.7.4",
     "motion": "^12.42.2",
     "next": "16.5.1",
