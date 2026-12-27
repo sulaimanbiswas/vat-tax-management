@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/sidebar";
 import { NavUser } from "./nav-user";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/context/auth-context";
 import { usePermission } from "@/hooks/use-permission";
 import { useState } from "react";
 import {
@@ -43,6 +44,7 @@ const getActiveTitle = (pathname: string) => {
   for (const group of navigationGroups) {
     for (const item of group.items) {
       if (
+        !item.hideSubmenu &&
         item.items &&
         item.items.some((subItem) => checkIsActive(subItem.url, pathname))
       ) {
@@ -59,6 +61,7 @@ export function AppSidebar({
 }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
   const { hasPermission } = usePermission();
+  const { user } = useAuth();
   const { settings } = useSiteSettings();
 
   const [openItem, setOpenItem] = useState<string | null>(() =>
@@ -75,7 +78,10 @@ export function AppSidebar({
     }
   }
 
-  const filteredGroups = getVisibleNavigationGroups(hasPermission);
+  const filteredGroups = getVisibleNavigationGroups(
+    hasPermission,
+    user?.type === "admin",
+  );
 
   return (
     <Sidebar
@@ -149,7 +155,7 @@ export function AppSidebar({
                   checkIsActive(sub.url, pathname),
                 );
 
-                return item.items ? (
+                return item.items && !item.hideSubmenu ? (
                   <Collapsible
                     key={item.title}
                     asChild

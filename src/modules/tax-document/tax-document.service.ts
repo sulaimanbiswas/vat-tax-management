@@ -2,7 +2,7 @@ import { subYears } from "date-fns";
 import { documentOutputSettings } from "@/lib/paper-sizes";
 import { buildTdsRecipients, recoverTdsRecipients } from "./tds-snapshot";
 import { createHash, randomBytes } from "node:crypto";
-import { isObjectIdOrHexString } from "mongoose";
+import mongoose, { isObjectIdOrHexString, type ClientSession } from "mongoose";
 import Challan from "@/modules/challan/challan.model";
 import {
   snapshotChallans,
@@ -89,6 +89,7 @@ const createCertificate = async (
   payload: IGenerateTaxDocumentPayload,
   userId: string,
   restrictToOwnRecords: boolean,
+  batchId?: string,
 ) => {
   const isTds = payload.documentType === "tds-certificate";
   const label = isTds ? "TDS certificate" : "Mushak 6.6";
@@ -131,7 +132,9 @@ const createCertificate = async (
   );
   const hasFilters = Object.keys(suppliedFilters).length > 0;
   const effectiveFilters = { ...suppliedFilters };
-  const selectionMode = hasFilters ? "filtered" : "previous-month";
+  const selectionMode: "filtered" | "previous-month" = hasFilters
+    ? "filtered"
+    : "previous-month";
 
   if (!hasFilters) {
     const previousMonth = getPreviousCalendarMonth(
@@ -236,12 +239,7 @@ const createCertificate = async (
       );
     }
   }
-  const challanSnapshots = snapshotChallans(
-    linkedChallans,
-    records.map((record) => String(record._id)),
-    taxType,
-  );
-  let tdsRecipients;
+  let tdsRecipients: ReturnType<typeof buildTdsRecipients> | undefined;
   if (isTds) {
     const [suppliers, services] = await Promise.all([
       Supplier.find({
@@ -275,40 +273,6 @@ const createCertificate = async (
   const counterKey = documentSettings.numbering.resetSequenceEachFiscalYear
     ? `${payload.documentType}:${fiscalYear}`
     : `${payload.documentType}:continuous`;
-  const latest = await TaxDocument.findOne({
-    documentType: payload.documentType,
-    ...(documentSettings.numbering.resetSequenceEachFiscalYear
-      ? { fiscalYear }
-      : {}),
-  })
-    .sort({ sequence: -1 })
-    .select("sequence")
-    .lean();
-  await TaxDocumentCounter.updateOne(
-    { key: counterKey },
-    {
-      $max: {
-        sequence: Math.max(
-          latest?.sequence ?? 0,
-          isTds ? 0 : documentSettings.numbering.mushak66NextSequence - 1,
-        ),
-      },
-    },
-    { upsert: true, setDefaultsOnInsert: false },
-  );
-  const counter = await TaxDocumentCounter.findOneAndUpdate(
-    { key: counterKey },
-    { $inc: { sequence: 1 } },
-    { returnDocument: "after" },
-  );
-  if (!counter) throw new ApiError(500, "Failed to generate document number");
-  const sequence = Number(counter.sequence);
-  const documentNumber = [
-    isTds ? "TDS" : documentSettings.numbering.mushak66Prefix,
-    fiscalYear,
-    String(sequence).padStart(documentSettings.numbering.sequencePadding, "0"),
-  ].join("/");
-
   const companySnapshot = {
     legalName: companySettings.company.legalName,
     tradingName: companySettings.company.tradingName,
@@ -370,68 +334,155 @@ const createCertificate = async (
     sourceStatus: record.status,
   }));
 
-  const totals = items.reduce(
-    (sum, item) => ({
-      recordCount: sum.recordCount + 1,
-      invoiceAmount: sum.invoiceAmount + Number(item.invoiceAmount),
-      vatAmount: sum.vatAmount + Number(item.vatAmount),
-      vdsAmount: sum.vdsAmount + Number(item.vdsAmount),
-      tdsAmount: sum.tdsAmount + Number(item.tdsAmount),
-      netPayableAmount: sum.netPayableAmount + Number(item.netPayableAmount),
-    }),
-    {
-      recordCount: 0,
-      invoiceAmount: 0,
-      vatAmount: 0,
-      vdsAmount: 0,
-      tdsAmount: 0,
-      netPayableAmount: 0,
-    },
-  );
-  for (const key of [
-    "invoiceAmount",
-    "vatAmount",
-    "vdsAmount",
-    "tdsAmount",
-    "netPayableAmount",
-  ] as const) {
-    totals[key] = round(totals[key]);
+  const recipients = new Map<string, typeof items>();
+  for (const item of items) {
+    if (batchId && !isObjectIdOrHexString(item.supplierId)) {
+      throw new ApiError(
+        409,
+        "Every assessment in a supplier batch must have a valid supplier.",
+      );
+    }
+    const key = String(item.supplierId);
+    const group = recipients.get(key);
+    if (group) group.push(item);
+    else recipients.set(key, [item]);
   }
+  const groups = batchId ? [...recipients.values()] : [items];
 
-  const document = await TaxDocument.create({
-    challanSnapshots,
-    documentType: payload.documentType,
-    ...(isTds ? { tdsRecipients, issuerSnapshot } : {}),
-    documentNumber,
-    sequence,
-    fiscalYear,
-    issueDate,
-    periodStart: effectiveFilters.startFrom
-      ? createDateInTimezone(
-          effectiveFilters.startFrom,
-          false,
-          documentSettings.fiscal.timezone,
-        )
-      : undefined,
-    periodEnd: effectiveFilters.endTo
-      ? createDateInTimezone(
-          effectiveFilters.endTo,
-          true,
-          documentSettings.fiscal.timezone,
-        )
-      : undefined,
-    selectionMode,
-    filters: effectiveFilters,
-    companySnapshot,
-    items,
-    sourceRecordIds: records.map((record) => record._id),
-    totals,
-    status: "issued",
-    createdBy: userId,
-  });
+  const persist = async (session?: ClientSession) => {
+    if (batchId) {
+      const existing = await TaxDocument.find({ batchId, createdBy: userId })
+        .select("documentNumber")
+        .session(session ?? null);
+      if (existing.length) return { documents: existing, issued: false };
+    }
+    const latest = await TaxDocument.findOne({
+      documentType: payload.documentType,
+      ...(documentSettings.numbering.resetSequenceEachFiscalYear
+        ? { fiscalYear }
+        : {}),
+    })
+      .sort({ sequence: -1 })
+      .select("sequence")
+      .session(session ?? null)
+      .lean();
+    await TaxDocumentCounter.updateOne(
+      { key: counterKey },
+      {
+        $max: {
+          sequence: Math.max(
+            latest?.sequence ?? 0,
+            isTds ? 0 : documentSettings.numbering.mushak66NextSequence - 1,
+          ),
+        },
+      },
+      { upsert: true, setDefaultsOnInsert: false, session },
+    );
+    const counter = await TaxDocumentCounter.findOneAndUpdate(
+      { key: counterKey },
+      { $inc: { sequence: groups.length } },
+      { returnDocument: "after", session },
+    );
+    if (!counter) throw new ApiError(500, "Failed to generate document number");
+    const inputs = groups.map((group, index) => {
+      const sequence = Number(counter.sequence) - groups.length + index + 1;
+      const documentNumber = [
+        isTds ? "TDS" : documentSettings.numbering.mushak66Prefix,
+        fiscalYear,
+        String(sequence).padStart(
+          documentSettings.numbering.sequencePadding,
+          "0",
+        ),
+      ].join("/");
+      const snapshots = snapshotChallans(
+        linkedChallans,
+        group.map((item) => String(item.sourceRecordId)),
+        taxType,
+      );
+      const totals = group.reduce(
+        (sum, item) => ({
+          recordCount: sum.recordCount + 1,
+          invoiceAmount: sum.invoiceAmount + Number(item.invoiceAmount),
+          vatAmount: sum.vatAmount + Number(item.vatAmount),
+          vdsAmount: sum.vdsAmount + Number(item.vdsAmount),
+          tdsAmount: sum.tdsAmount + Number(item.tdsAmount),
+          netPayableAmount:
+            sum.netPayableAmount + Number(item.netPayableAmount),
+        }),
+        {
+          recordCount: 0,
+          invoiceAmount: 0,
+          vatAmount: 0,
+          vdsAmount: 0,
+          tdsAmount: 0,
+          netPayableAmount: 0,
+        },
+      );
+      for (const key of [
+        "invoiceAmount",
+        "vatAmount",
+        "vdsAmount",
+        "tdsAmount",
+        "netPayableAmount",
+      ] as const) {
+        totals[key] = round(totals[key]);
+      }
+      return {
+        challanSnapshots: snapshots,
+        ...(batchId ? { batchId } : {}),
+        ...(!isTds && (batchId || recipients.size === 1)
+          ? {
+              supplierRecipient: {
+                supplierId: String(group[0].supplierId),
+                name: group[0].supplierName,
+              },
+            }
+          : {}),
+        documentType: payload.documentType,
+        ...(isTds ? { tdsRecipients, issuerSnapshot } : {}),
+        documentNumber,
+        sequence,
+        fiscalYear,
+        issueDate,
+        periodStart: effectiveFilters.startFrom
+          ? createDateInTimezone(
+              effectiveFilters.startFrom,
+              false,
+              documentSettings.fiscal.timezone,
+            )
+          : undefined,
+        periodEnd: effectiveFilters.endTo
+          ? createDateInTimezone(
+              effectiveFilters.endTo,
+              true,
+              documentSettings.fiscal.timezone,
+            )
+          : undefined,
+        selectionMode,
+        filters: batchId
+          ? { ...effectiveFilters, supplierId: String(group[0].supplierId) }
+          : effectiveFilters,
+        companySnapshot,
+        items: group,
+        sourceRecordIds: group.map((item) => item.sourceRecordId),
+        totals,
+        status: "issued" as const,
+        createdBy: userId,
+      };
+    });
+    const documents = session
+      ? await TaxDocument.insertMany(inputs, { session })
+      : [await TaxDocument.create(inputs[0])];
+    return { documents, issued: true };
+  };
+
+  const { documents, issued } = batchId
+    ? await mongoose.connection.transaction((session) => persist(session))
+    : await persist();
+
   const { emailOnDocumentIssue, complianceEmail } =
     documentSettings.notifications;
-  if (emailOnDocumentIssue) {
+  if (issued && emailOnDocumentIssue) {
     try {
       const recipient =
         complianceEmail ||
@@ -440,14 +491,16 @@ const createCertificate = async (
         await sendEmail(
           recipient,
           `${label} issued`,
-          `<p>${escapeHtml(label)} ${escapeHtml(documentNumber)} has been issued.</p>`,
+          batchId
+            ? `<p>${documents.length} supplier Mushak 6.6 certificates have been issued.</p>`
+            : `<p>${escapeHtml(label)} ${escapeHtml(documents[0].documentNumber)} has been issued.</p>`,
         );
       }
     } catch {
       // A failed notification must not trigger duplicate issuance.
     }
   }
-  return document;
+  return documents;
 };
 
 const generateTaxDocument = async (
@@ -456,9 +509,34 @@ const generateTaxDocument = async (
   restrictToOwnRecords: boolean,
 ) => {
   if (["mushak-6.6", "tds-certificate"].includes(payload.documentType)) {
-    return createCertificate(payload, userId, restrictToOwnRecords);
+    const [document] = await createCertificate(
+      payload,
+      userId,
+      restrictToOwnRecords,
+    );
+    return document;
   }
   throw new ApiError(400, "Unsupported tax document type");
+};
+
+const generateMushakBatch = async (
+  filters: IGenerateTaxDocumentPayload["filters"],
+  batchId: string,
+  userId: string,
+  restrictToOwnRecords: boolean,
+) => {
+  const existing = await TaxDocument.countDocuments({
+    batchId,
+    createdBy: userId,
+  });
+  if (existing) return { batchId, count: existing };
+  const documents = await createCertificate(
+    { documentType: "mushak-6.6", filters },
+    userId,
+    restrictToOwnRecords,
+    batchId,
+  );
+  return { batchId, count: documents.length };
 };
 
 const getTaxDocumentById = async (
@@ -602,10 +680,12 @@ const getTaxDocuments = async (
   userId: string,
   canReadAll: boolean,
   documentType?: string,
+  batchId?: string,
 ) => {
   const query: Record<string, unknown> = {};
   if (!canReadAll) query.createdBy = userId;
   if (documentType) query.documentType = documentType;
+  if (batchId) query.batchId = batchId;
   const [data, total] = await Promise.all([
     TaxDocument.find(query)
       .select(
@@ -889,6 +969,7 @@ export type TaxDocumentCertificate = Awaited<
 
 const taxDocumentServices = {
   generateTaxDocument,
+  generateMushakBatch,
   getTaxDocumentById,
   getPublicTaxDocumentById,
   updateDocumentShare,

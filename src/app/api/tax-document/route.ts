@@ -6,6 +6,7 @@ import taxDocumentServices from "@/modules/tax-document/tax-document.service";
 import { generateTaxDocumentSchema } from "@/modules/tax-document/tax-document.validation";
 import { catchAsync } from "@/shared/catchAsync";
 import sendResponse from "@/shared/sendResponse";
+import { z } from "zod";
 import { NextRequest } from "next/server";
 
 export const POST = catchAsync(async (request: NextRequest) => {
@@ -65,6 +66,10 @@ export const GET = catchAsync(async (request: NextRequest) => {
     userId,
     canReadAll,
     request.nextUrl.searchParams.get("documentType") || undefined,
+    z
+      .uuid()
+      .optional()
+      .parse(request.nextUrl.searchParams.get("batchId") ?? undefined),
   );
   return sendResponse({
     statusCode: 200,

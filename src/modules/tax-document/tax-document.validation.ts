@@ -29,3 +29,8 @@ export const generateTaxDocumentSchema = z
       });
     }
   });
+
+export const generateMushakBatchSchema = z.object({
+  batchId: z.uuid(),
+  filters: generateTaxDocumentSchema.shape.filters,
+}).strict();

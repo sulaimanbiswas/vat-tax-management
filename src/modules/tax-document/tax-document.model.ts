@@ -4,6 +4,9 @@ import { ITaxDocument, TaxDocumentModel } from "./tax-document.interface";
 const TaxDocumentSchema = new Schema<ITaxDocument>(
   {
     documentType: { type: String, required: true, index: true },
+    batchId: String,
+    supplierRecipient: Schema.Types.Mixed,
+    supplierDelivery: Schema.Types.Mixed,
     documentNumber: {
       type: String,
       required: true,
@@ -57,6 +60,10 @@ const TaxDocumentSchema = new Schema<ITaxDocument>(
 );
 
 TaxDocumentSchema.index({ documentType: 1, fiscalYear: 1, sequence: 1 });
+TaxDocumentSchema.index(
+  { batchId: 1, createdBy: 1 },
+  { partialFilterExpression: { batchId: { $exists: true } } },
+);
 
 const TaxDocument =
   (models.TaxDocument as TaxDocumentModel) ||
@@ -75,6 +82,15 @@ if (
     challanSnapshots: { type: [Schema.Types.Mixed], default: undefined },
     tdsDetails: Schema.Types.Mixed,
     tdsRecipients: { type: [Schema.Types.Mixed], default: undefined },
+  });
+  TaxDocument.recompileSchema();
+}
+
+if (!TaxDocument.schema.path("batchId")) {
+  TaxDocument.schema.add({
+    batchId: String,
+    supplierRecipient: Schema.Types.Mixed,
+    supplierDelivery: Schema.Types.Mixed,
   });
   TaxDocument.recompileSchema();
 }

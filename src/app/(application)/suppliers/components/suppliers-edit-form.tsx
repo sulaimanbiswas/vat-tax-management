@@ -41,7 +41,13 @@ import {
 } from "lucide-react";
 import { useRouter } from "nextjs-toploader/app";
 import React, { useState } from "react";
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import {
+  Controller,
+  useFieldArray,
+  useForm,
+  type FieldError,
+  type SubmitErrorHandler,
+} from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
 import SupplierPsrFields from "./supplier-psr-fields";
@@ -51,6 +57,37 @@ const STEPS = [
   { id: 2, title: "Address", description: "Location & billing" },
   { id: 3, title: "Legal & Finance", description: "Tax & terms" },
   { id: 4, title: "Bank & Notes", description: "Payment details" },
+];
+
+type SupplierFormValues = z.infer<typeof createSupplierZodSchema>;
+
+const stepFields: readonly (readonly string[])[] = [
+  [
+    "companyName",
+    "displayName",
+    "website",
+    "primaryPhone",
+    "primaryEmail",
+    "supplierType",
+    "supplierCategory",
+    "supplyType",
+    "contactPersons",
+  ],
+  ["address"],
+  [
+    "binNumber",
+    "tinNumber",
+    "tradeLicenseNo",
+    "psrSubmitted",
+    "psrFinancialYear",
+    "psrAssessmentYear",
+    "paymentTerms",
+    "currency",
+    "creditLimit",
+    "defaultVatRate",
+    "defaultTaxRate",
+  ],
+  ["bankDetails", "notes"],
 ];
 
 interface SuppliersEditFormProps {
@@ -119,7 +156,7 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
     status: "active" as "active" | "inactive",
   };
 
-  const form = useForm<z.infer<typeof createSupplierZodSchema>>({
+  const form = useForm<SupplierFormValues>({
     resolver: zodResolver(createSupplierZodSchema) as any,
     mode: "onTouched",
     defaultValues: defaultFormValues,
@@ -172,7 +209,8 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
 
   const { dirtyFields } = form.formState;
 
-  const onSubmit = async (data: z.infer<typeof createSupplierZodSchema>) => {
+  const onSubmit = (data: SupplierFormValues) => {
+    if (isPending || !supplierData) return;
     const { psrSubmitted, psrFinancialYear, ...supplierFields } = data;
     const payload = {
       ...supplierFields,
@@ -185,6 +223,27 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
         data.bankDetails?.accountNumber === "" ? undefined : data.bankDetails,
     };
     editSupplier(payload);
+  };
+
+  const onInvalid: SubmitErrorHandler<SupplierFormValues> = (errors) => {
+    const invalidFields = Object.keys(errors);
+    const stepIndex = stepFields.findIndex((fields) =>
+      fields.some((field) => invalidFields.includes(field)),
+    );
+    if (stepIndex >= 0) {
+      setCurrentStep(STEPS[stepIndex].id);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    const psrError = (
+      errors as typeof errors & { psrAssessmentYear?: FieldError }
+    ).psrAssessmentYear;
+    if (psrError?.message)
+      form.setError("psrFinancialYear", { message: psrError.message });
+    toast.error(
+      stepIndex >= 0
+        ? `Check the highlighted fields in ${STEPS[stepIndex].title} before saving.`
+        : "Some saved supplier details are invalid. Review the supplier information before saving.",
+    );
   };
 
   const handleNext = async (e?: React.MouseEvent) => {
@@ -305,10 +364,7 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
         id="suppliers-edit-form"
         onSubmit={(e) => e.preventDefault()}
         onKeyDown={(e) => {
-          if (
-            e.key === "Enter" &&
-            (e.target as HTMLElement).tagName !== "TEXTAREA"
-          ) {
+          if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
             e.preventDefault();
           }
         }}
@@ -1088,11 +1144,12 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
 
         <Separator className="col-span-full my-6" />
 
-        <div className="flex w-full items-center justify-between pb-6">
+        <div className="flex w-full flex-wrap items-center justify-between gap-3 pb-6">
           <Button
             type="button"
             variant="outline"
             className="min-w-30"
+            disabled={isPending}
             onClick={() => {
               if (currentStep === 1) {
                 form.reset();
@@ -1110,16 +1167,12 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
             {currentStep === 1 ? "Cancel" : "Previous"}
           </Button>
 
-          {currentStep < STEPS.length ? (
-            <Button type="button" onClick={handleNext} className="min-w-30">
-              Next Step <ChevronRight className="size-4" />
-            </Button>
-          ) : (
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             <Button
               type="button"
-              disabled={isPending}
-              className="min-w-37.5"
-              onClick={form.handleSubmit(onSubmit)}
+              variant={currentStep < STEPS.length ? "outline" : "default"}
+              disabled={isPending || !supplierData}
+              onClick={form.handleSubmit(onSubmit, onInvalid)}
             >
               {isPending ? (
                 <>
@@ -1127,11 +1180,16 @@ const SuppliersEditForm = ({ supplierId }: SuppliersEditFormProps) => {
                 </>
               ) : (
                 <>
-                  <Check className="size-4" /> Update & Finish
+                  <Check className="size-4" /> Save and Close
                 </>
               )}
             </Button>
-          )}
+            {currentStep < STEPS.length && (
+              <Button type="button" onClick={handleNext} disabled={isPending}>
+                Next Step <ChevronRight className="size-4" />
+              </Button>
+            )}
+          </div>
         </div>
       </form>
     </div>

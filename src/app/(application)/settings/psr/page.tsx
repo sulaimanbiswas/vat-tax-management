@@ -1,6 +1,6 @@
 import PermissionGuard from "@/components/guard/permission-guard";
 import { settingsPermissions } from "@/constants/settings-permissions";
-import SupplierPsrSettings from "../components/supplier-psr-settings";
+import SupplierPsrSettings from "./components/supplier-psr-settings";
 
 export const metadata = { title: "Supplier PSR Settings" };
 
