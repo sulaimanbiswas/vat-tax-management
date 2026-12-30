@@ -9,6 +9,7 @@ export interface IVdsTds extends Document {
 
   supplierName: string;
   supplierBinNumber?: string;
+  supplierTinNumber?: string;
   supplierAddress?: string;
   vatServiceCode?: string;
 
@@ -47,6 +48,7 @@ export interface ICreateVdsTdsPayload {
 
   supplierName: string;
   supplierBinNumber?: string;
+  supplierTinNumber?: string;
   supplierAddress?: string;
   vatServiceCode?: string;
 
@@ -77,6 +79,7 @@ export interface IEditVdsTdsPayload {
 
   supplierName?: string;
   supplierBinNumber?: string;
+  supplierTinNumber?: string;
   supplierAddress?: string;
   vatServiceCode?: string;
 

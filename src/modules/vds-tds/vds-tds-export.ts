@@ -129,7 +129,7 @@ export async function createExportWorkbook(
     return {
       ...record,
       supplierTinNumber:
-        supplier?.tinNumber ?? record.supplierTinNumber ?? null,
+        record.supplierTinNumber ?? supplier?.tinNumber ?? null,
       vatServiceCode: record.vatServiceCode || vatCode?.serviceCode || null,
       vatServiceName: vatCode?.serviceName ?? record.vatServiceName ?? null,
       vatSection: vatCode?.section ?? record.vatSection ?? null,
