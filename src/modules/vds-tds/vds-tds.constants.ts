@@ -23,6 +23,7 @@ export const vdsTdsDefaultSelectFields = [
   "vatCodeId",
   "supplierName",
   "supplierBinNumber",
+  "supplierTinNumber",
   "supplierAddress",
   "vatServiceCode",
   "supplyType",

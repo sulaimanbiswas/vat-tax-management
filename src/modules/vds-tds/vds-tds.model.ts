@@ -21,6 +21,9 @@ const VdsTdsSchema: Schema<IVdsTds> = new Schema(
     supplierBinNumber: {
       type: String,
     },
+    supplierTinNumber: {
+      type: String,
+    },
     supplierAddress: {
       type: String,
     },

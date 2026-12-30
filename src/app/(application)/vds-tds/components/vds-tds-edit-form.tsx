@@ -77,6 +77,14 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
     enabled: !!vdsTdsId,
   });
   const existingData = vdsTdsResponse?.data;
+  const existingSupplier = existingData?.supplierId;
+  const existingSupplierTin =
+    existingSupplier &&
+    typeof existingSupplier === "object" &&
+    "tinNumber" in existingSupplier &&
+    typeof existingSupplier.tinNumber === "string"
+      ? existingSupplier.tinNumber
+      : "";
 
   const { data: suppliersResponse, isLoading: isSuppliersLoading } = useQuery({
     queryKey: ["suppliers-search", supplierSearch],
@@ -99,6 +107,7 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
       vatCodeId: "",
       supplierName: "",
       supplierBinNumber: "",
+      supplierTinNumber: "",
       supplierAddress: "",
       vatServiceCode: "",
       supplyType: "goods",
@@ -129,6 +138,8 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
             "",
           supplierName: existingData.supplierName || "",
           supplierBinNumber: existingData.supplierBinNumber || "",
+          supplierTinNumber:
+            existingData.supplierTinNumber ?? existingSupplierTin,
           supplierAddress: existingData.supplierAddress || "",
           vatServiceCode: existingData.vatServiceCode || "",
           supplyType: existingData.supplyType || "goods",
@@ -169,6 +180,9 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
       shouldValidate: true,
     });
     form.setValue("supplierBinNumber", supplier.binNumber || "", {
+      shouldValidate: true,
+    });
+    form.setValue("supplierTinNumber", supplier.tinNumber || "", {
       shouldValidate: true,
     });
     form.setValue(
@@ -305,7 +319,7 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
               </FieldLabel>
               <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary has-[[data-slot=input-group-control]:focus-visible]:ring-1">
                 <InputGroupInput
-                  placeholder="Type name, phone or BIN to change..."
+                  placeholder="Type name, phone, BIN or TIN to change..."
                   value={supplierSearch}
                   onChange={(e) => {
                     setSupplierSearch(e.target.value);
@@ -340,7 +354,8 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
                         </div>
                         <div className="text-muted-foreground mt-0.5 text-xs">
                           Phone: {sup.primaryPhone || "N/A"} | BIN:{" "}
-                          {sup.binNumber || "N/A"}
+                          {sup.binNumber || "N/A"} | TIN:{" "}
+                          {sup.tinNumber || "N/A"}
                         </div>
                       </div>
                     ))
@@ -360,7 +375,10 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
               name="supplierName"
               control={form.control}
               render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
+                <Field
+                  data-invalid={fieldState.invalid}
+                  className="col-span-full"
+                >
                   <FieldLabel htmlFor="supplierName">
                     Supplier Name <span className="text-destructive">*</span>
                   </FieldLabel>
@@ -392,6 +410,26 @@ const VdsTdsEditForm = ({ vdsTdsId }: VdsTdsEditFormProps) => {
                   <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary bg-muted/20 has-[[data-slot=input-group-control]:focus-visible]:ring-1">
                     <InputGroupInput
                       id="supplierBinNumber"
+                      placeholder="Auto-filled"
+                      {...field}
+                      value={field.value ?? ""}
+                    />
+                  </InputGroup>
+                </Field>
+              )}
+            />
+
+            <Controller
+              name="supplierTinNumber"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="supplierTinNumber">
+                    TIN Number
+                  </FieldLabel>
+                  <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-primary bg-muted/20 has-[[data-slot=input-group-control]:focus-visible]:ring-1">
+                    <InputGroupInput
+                      id="supplierTinNumber"
                       placeholder="Auto-filled"
                       {...field}
                       value={field.value ?? ""}
